@@ -4,6 +4,18 @@ Each entry: decision, options, measured evidence, choice, why, what would revers
 `date -u` (tts), which runs 48 min 21 s behind real UTC (measured 2026-12-15 against an HTTPS `Date` header:
 machine 05:10:56Z, header 05:59:17 GMT). Real UTC = machine + 0:48:21.
 
+## D25. G1 stopped on the shared GPU1; rerun when GPU1 is free (machine 20:24Z)
+
+- Evidence: G1 on the shared GPU1 (D24) reached 10 649 600 steps in 19.3 min (first evaluation at 6.2 min). Its own ETA
+  was 343.7 min more, about 363 min in all, against the 6.0 h (360 min) cap. D24's reversal condition was met.
+- Options: (a) run on and evaluate the last checkpoint at the cap; (b) stop now and rerun when GPU1 is free; (c) raise
+  the cap.
+- Choice: (b), Arman's decision. G1 was stopped at 20:23:59Z (wrapper first, so no false failure row). The partial run
+  is kept as `humanoid/runs/G1_stopped1` and `humanoid/runs_G1_stopped1_train.log`. `scripts/queue_G1_rerun.sh` (tmux
+  run-go2-g1r) starts G1 again once GPU1 has run no other compute process for 10 checks in a row, 60 s apart. The
+  6.0 h cap, configuration and evaluation are unchanged.
+- Reverse if: GPU1 stays busy with other work for long. Then Arman decides between a shared run and waiting.
+
 ## D24. G1 starts on a shared GPU1 (machine 19:58Z)
 
 - Evidence: at about 19:36Z a job from another project (attitude-inductive-bias, `aib.train --kind bb --seed 1`, PID 1511122,
