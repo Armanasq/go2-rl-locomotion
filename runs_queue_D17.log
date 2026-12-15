@@ -33,3 +33,4 @@ runs/N_s0/sim2sim_trace_0.5_0_0.json 0.0 0.002655989694455574 True True
 [15:39:34Z] step           0 (  0.0%) wall    0.9 min ETA    nan min | eval reward     3.34 len  619.7 | sps       nan std nan v_loss nan
 [15:46:04Z] step  22,937,600 ( 11.5%) wall    7.4 min ETA   56.9 min | eval reward    27.09 len  981.9 | sps    907406 std 0.271 v_loss 0.0007
 [15:51:13Z] step  45,875,200 ( 22.9%) wall   12.5 min ETA   42.1 min | eval reward    41.59 len  970.5 | sps    854926 std 0.339 v_loss 0.0015
+[15:55:11Z] step  68,812,800 ( 34.4%) wall   16.5 min ETA   31.4 min | eval reward    44.78 len  999.8 | sps   1193207 std 0.348 v_loss 0.0015

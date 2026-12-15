@@ -22,3 +22,6 @@ Failed to import mujoco_warp: No module named 'warp.context'
 /home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
   return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
 [15:44:58Z] step   5,079,040 ( 50.8%) wall   29.3 min ETA   28.4 min | eval reward    -3.22 len   42.9 | sps      9355
+[15:55:03Z] step  10,158,080 (101.6%) wall   39.4 min ETA   -0.6 min | eval reward    -2.79 len   51.5 | sps     10241
+done in 39.4 min
+EXIT 0

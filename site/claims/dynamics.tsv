@@ -1,0 +1,191 @@
+claim	value on page	source file	how checked
+epoch length (env steps)	2 293 760	dynamics/style.py; brax train.py	14 training steps x 163 840 (config batch); K1 checks step = k x 2 293 760 for all 91
+number of Cd checkpoints	91	runs/Cd/battery/ckpt_*/summary.json	counted (K1)
+final checkpoint step	206 438 400	runs/Cd/battery/ckpt_00206438400/summary.json	step field
+num_evals / num_resets_per_eval	91 / 1 (C: 10 / 10)	scripts/pipeline_Cd.sh; DECISIONS D16; brax 0.14.2 train.py default	read
+Cd final P2 mean speed error	0.0117 m/s	results.json	Cd fixed exy_mean 0.011731
+C final P2 mean speed error	0.0120 m/s	results.json	C exy_mean 0.011955
+Cd and C pass P1 to P4	PASS	results.json	read
+policy 20 ms, PD 4 ms, physics 2 ms	20 / 4 / 2 ms	dynamics/battery.py	constants read
+fall definition	base < 0.15 m or tilt > 60 deg	dynamics/battery.py	read
+logging rates	50 Hz joints/actions, 250 Hz contacts	dynamics/battery.py	read
+stance threshold	1 N	dynamics/battery.py	F_CONTACT = 1.0
+rollouts per checkpoint	98 (1+10+19+65+3)	dynamics/battery.py	counted from test definitions
+rollouts in the run	8918	hand calculation	98 x 91
+B1 course segments	stand 2; vx 0.5 4; vx 1.0 4; wz 0.8 3; vy 0.4 3; vx -0.5 3; vx 0.5 wz 0.5 4; stand 3 (26 s)	dynamics/battery.py	COURSE read
+B2 pushes	10-50 N s both directions at t = 2 s, 6 s rollout, 0.5 m/s	dynamics/battery.py	read
+B3 grid	19 commands, 6 s, scored 2-6 s	dynamics/battery.py	GRID read; 11 vx + 4 vy + 4 wz
+B4 terrain	13 settings x 5 seeds, version 2, 1 s stand + 9 s at 0.5 m/s	dynamics/battery.py; dynamics/terrain.py	read; summary B4_terrain_version = 2
+B5 friction	0.25 / 0.5 / 1.0, nominal 0.8	dynamics/battery.py; dynamics/smoke_battery.py S6	read; S6 docstring: contacts read 0.8
+B5 friction set on feet	"feet"	runs/Cd/battery/ckpt_*/summary.json	B5_friction_set_on field
+smoke S3 history: failed twice (mj_ray gaps, finite-probe curvature)	2 failures	dynamics/smoke_battery.py	docstring
+standing load k0 vs MJCF mass	15.2063 vs 15.2064 kg	figures/site/dynamics_checks.json	smoke K2: 15.20630 vs 15.206408
+stride k90 autocorrelation vs battery	2.632 vs 2.628 Hz	figures/site/dynamics_checks.json	smoke K3: 2.6316 vs 2.6276
+timelapse frames	1836 (61.2 s)	figures/site/dynamics_checks.json	smoke K5, ffmpeg count; 30 x (31 x 1.2 + 60 x 0.4)
+grid video frames	780	figures/site/dynamics_checks.json	smoke K5
+timelapse timing	t from 3 s; 1.2 s per k <= 30, 0.4 s after	dynamics/videos.py	timelapse() read
+training eval environments / actions	128, sampled	runs/Cd/progress.jsonl; configs	eval settings read (deterministic_eval false)
+return k0 / k3 / k8 / k10 / k90	6.6 / 16.8 / 25.1 / 28.0 / 45.8	figures/site/dynamics_checks.json	tables.curve from progress.jsonl
+episode length k0 / k9	848 / 991	figures/site/dynamics_checks.json	tables.curve
+training speed error k0 / k90	0.81 / 0.11	figures/site/dynamics_checks.json	tables.curve err
+registered checkpoint set for grid video	0,1,2,3,5,8,13,20,45,90	dynamics/style.py SELECTED; PREREG addendum 5	read
+turn yaw error k2 -> k3	0.797 -> 0.061 rad/s	runs/Cd/battery/ckpt_00006881280/summary.json	B1.segments[3].track.ewz (k2 0.797, k3 0.061)
+walk+turn error starts to fall	k5 (0.467 vs 0.494 at k4)	runs/Cd/battery/ckpt_*/summary.json	B1.segments[6].track.exy
+backward error k7 / k8	0.485 / 0.333	runs/Cd/battery/ckpt_*/summary.json	B1.segments[5].track.exy
+k10 lateral / fwd 1.0 error	0.070 / 0.461	runs/Cd/battery/ckpt_00022937600/summary.json	B1.segments[4,2].track.exy
+first k below 0.2 ratio, 3 in a row	turn 3; fwd1.0 12; backward 12; fwd0.5 13; walk+turn 13; lateral 14	figures/site/dynamics_checks.json	tables.first_below_20pct
+k3 turn stride / duty FL RR	1.54 Hz / 0.94, 0.98	runs/Cd/battery/ckpt_00006881280/summary.json	B1.segments[3].gait stride_hz 1.543, duty [0.942,1,1,0.984]
+k4 turn all feet in stance, foot-centre speed	duty 1,1,1,1; 0.188 m/s	runs/Cd/battery/ckpt_00009175040/summary.json	B1.segments[3].gait
+k5 turn steps again	stride 3.72 Hz	runs/Cd/battery/ckpt_00011468800/summary.json	B1.segments[3].gait.stride_hz
+k8 turn: RL in contact	duty RL 1.0	runs/Cd/battery/ckpt_00018350080/summary.json	B1.segments[3].gait.duty [0.872,0.634,1.0,0.744]
+k8 backward / walk+turn speed	-0.17 / 0.19 m/s	runs/Cd/battery/ckpt_00018350080/summary.json	command minus error: -0.5+0.333, 0.5-0.311
+k9 RL min force 3-6 s	3.5 N	figures/site/dynamics_checks.json	tables.rl_drag_3_6s 3.54
+k9 RL foot / base displacement 3-6 s	0.77 / 0.79 m	figures/site/dynamics_checks.json	tables.rl_drag_3_6s 0.769 / 0.794
+k9 other duties	0.53 to 0.83	runs/Cd/battery/ckpt_00020643840/summary.json	B1.segments[1].gait.duty [0.79,0.53,1.00,0.83]
+k11-14 forward stride	2.58 to 2.88 Hz	runs/Cd/battery/ckpt_*/summary.json	B1.segments[1].gait.stride_hz
+fwd 1.0 error k10 / k14	0.461 / 0.028	runs/Cd/battery/ckpt_*/summary.json	B1.segments[2].track.exy
+C forward 0.5 error at 22.9 M	0.120 m/s	runs/C/battery/ckpt_00022937600/summary.json	B1.segments[1].track.exy
+robot weight	149 N	assets MJCF	15.206 kg x 9.81 (K2 mass)
+gait labels k10-90	trot 55, trot (asym) 19, irregular 7 (k52,62,65,72,73,79,81)	runs/Cd/battery/ckpt_*/summary.json	battery.label on B1.segments[1]
+stride range k20-90	2.46 to 3.63 Hz	runs/Cd/battery/ckpt_*/summary.json	B1.segments[1].gait.stride_hz
+phase drift after ~115 M	qualitative	REPORT.md step 10; figures/dynamics/Cd_gait.svg	read
+standstill k0-3,4,5-6,7,8,9,10,90	1.000,0.991,0.966,0.870,0.647,0.377,0.012,0.002	runs/Cd/battery/ckpt_*/summary.json	B1.standstill
+pose term k0 / k8 / k20 / k90	375.2 / 454.7 / 424.1 / 429.7	figures/site/dynamics_checks.json	tables.curve pose from progress.jsonl eval/episode_reward/pose
+linear tracking term k0 / k90	205.9 / 911.2	figures/site/dynamics_checks.json	tables.curve lin
+kernel sigma / fine sigma	0.25 / 0.01 (m/s)^2	configs (run C reward); formulation page	read
+standing payment under 0.5 m/s	0.37; exp(-25) = 1.4e-11	hand calculation	exp(-0.25/0.25), exp(-0.25/0.01)
+stand-still lasts	9 epochs (k9 first forward steps)	runs/Cd/battery/ckpt_*/summary.json	counted
+standstill k10 / k90	1.2 % / 0.2 %	runs/Cd/battery/ckpt_*/summary.json	B1.standstill 0.0120 / 0.0022
+saturation max	0.026 %	figures/site/dynamics_checks.json	tables.sat_max 0.000256
+chatter max	6.5 %	figures/site/dynamics_checks.json	tables.chatter_max 0.0649
+non-foot contact on course	0	figures/site/dynamics_checks.json	tables.other_max 0
+slip fwd 0.5, k10-90	0.111 to 0.190 m/s	figures/site/dynamics_checks.json	tables.slip_range_k10_90
+foot radius	0.022 m	dynamics/battery.py	FOOT_R
+rollouts without fall B1+B3+B5	2093	figures/site/dynamics_checks.json	tables.falls: 0 falls; 91 x 23
+failure entries / cases	57 / 35	runs/Cd/failures.json	len(entries); distinct (test, case); recount in tables.failure_cases
+k0-5 fail 20 N s in a direction	-20 fails k0-5 (6 checkpoints)	figures/site/dynamics_checks.json	tables.failure_cases
+k6 onward survives 30 except k31	push threshold 30, 20 at k31	runs/Cd/battery/ckpt_*/summary.json	style.push_threshold
+50 N s topples all; 40 most	+-50 at 91; +40 66, -40 52	figures/site/dynamics_checks.json	tables.failure_cases
+k10 downhill falls	9 of 10 seeds, 4.02-5.52 s, base / FR_hip	runs/Cd/battery/ckpt_00022937600/summary.json	B4 entries with fell_t
+k9, k11 slope falls	none	runs/Cd/battery/ckpt_*/summary.json	B4
+rough 3-4 cm falls	k11 to k90	runs/Cd/battery/ckpt_*/summary.json	B4
+rough 2 cm falls	k33 and k60, seed 4	runs/Cd/battery/ckpt_*/summary.json	B4
+step falls	12, k45 to k87, 3 and 6 cm; 9 cm never	runs/Cd/battery/ckpt_*/summary.json	B4
+failure video tiles	+-50 k0/k90, +40 k0/k87, -40 k0/k83, rough 4 cm s0 k11/k89, rough 3 cm s4 k14/k90	figures/site/dynamics_checks.json	tables.failure_video_tiles; videos.failures order
+failure tile window	up to 6 s, ending 1 s after fall	dynamics/videos.py	failures(): t_end = fall + 1, t0 = t_end - 6
+mean |a| k0 / k9 / k90	0.013 / 0.270 / 0.396	runs/Cd/battery/ckpt_*/summary.json	B1.act_abs
+policy std k0 / min / k90	0.691 / 0.235 at k9 / 0.324	runs/Cd/battery/ckpt_*/summary.json	B1.std; argmin = 9
+tracking figure checkpoints	k1, 3, 8, 90	dynamics/figs.py fig_tracking	read
+terrain k0-8 base x range	-0.053 to 0.036 m; 0 falls	runs/Cd/battery/ckpt_*/summary.json	B4 x over k0-8
+terrain starts at	0.5 m	dynamics/terrain.py	flat for x < 0.5
++15 slope best mean	1.60 m at k75	runs/Cd/battery/ckpt_*/summary.json	mean B4 x slope 15
+Cd final +15 slope	0.76 to 1.11 m	runs/Cd/battery/ckpt_00206438400/summary.json	B4 x
+C final +15 slope	2.44 to 2.57 m	runs/C/battery/ckpt_00206438400/summary.json	B4 x
+final terrain survival	63 of 65 (96.9 %)	figures/site/dynamics_checks.json	tables.terrain_final 0.9692
+final terrain falls	rough 3 cm s4 3.72 s; rough 4 cm s4 3.50 s	runs/Cd/battery/ckpt_00206438400/summary.json	B4
+step 6/9 cm mean distance from k10	1.0 to 1.7 m; 1.0 to 1.1 m	runs/Cd/battery/ckpt_*/summary.json	B4 x
+terrain video rollouts	no falls; rough 4 1.75 m, +15 0.76, -15 4.82, step 9 0.93 with FL_calf and base	runs/Cd/battery/ckpt_00206438400/summary.json	B4 seed 0 entries; video resimulates them
+grid rollouts without fall	1729	runs/Cd/battery/ckpt_*/summary.json	91 x 19; B3 fell_t all None
+fast turn ratio k2 -> k3	0.998, 1.000 -> 0.073, 0.048	runs/Cd/battery/ckpt_*/summary.json	B3 ewz / 1.2
+slow turn worst	68 of 71 checkpoints k20-90	runs/Cd/battery/ckpt_*/summary.json	argmax ratio over B3
+stand command error k0-8 / k10 / k90	<= 0.001 / 0.063 / 0.004 m/s	runs/Cd/battery/ckpt_*/summary.json	B3 cmd (0,0,0) exy
+push thresholds	10 at k0-5; 30 at 72; 40 at 12 (first k34, k88-90); 20 at k31	figures/site/dynamics_checks.json	tables.push_counts; style.push_threshold
+C vs Cd push differ	3 of 10 (k20: 20 vs 30; k70, k80: 40 vs 30)	runs/{C,Cd}/battery	style.push_threshold
+relative parameter distance	0 / 0.40 / 0.97	figures/site/dynamics_checks.json	smoke K6 (0, 0.4005, 0.9667) from npz; runs/Cd/compare_C.json
+C terrain survival range	86 to 100 % (both runs)	runs/{C,Cd}/battery	terrain_survival; Cd min 0.862 at k10
+GPU non-reproducibility	4.4e-4 m	DECISIONS.md D6	read
+brax reset loop	resets after every epoch in both settings	brax 0.14.2 training/agents/ppo/train.py lines 806-823	read
+other runs checkpoints	5 to 10 (A2 5)	runs/*/battery	counted
+A, A2 forward error min	0.483, 0.490	runs/A*/battery	B1.segments[1].track.exy
+A3, B, C, D at 45.9 M	0.042, 0.033, 0.014, 0.056	runs/*/battery/ckpt_00045875200	B1.segments[1].track.exy
+k 7 steps (M)	16.1	runs/Cd/battery/ckpt_00016056320/summary.json	step = 16056320
+k 7 forward 0.5 speed error	0.500	runs/Cd/battery/ckpt_00016056320/summary.json	B1.segments[1].track.exy = 0.49970641292983203
+k 7 forward 0.5 gait label	no stepping	runs/Cd/battery/ckpt_00016056320/summary.json	B1.segments[1].gait.phase via battery.label (style.gait_label)
+k 7 forward 0.5 stride Hz	0.00	runs/Cd/battery/ckpt_00016056320/summary.json	B1.segments[1].gait.stride_hz = 0.0
+k 7 duty FL/FR/RL/RR	1.00 / 1.00 / 1.00 / 1.00	runs/Cd/battery/ckpt_00016056320/summary.json	B1.segments[1].gait.duty = [1.0, 1.0, 1.0, 1.0]
+k 7 standstill fraction	0.870	runs/Cd/battery/ckpt_00016056320/summary.json	B1.standstill = 0.8701442841287459
+k 7 turn yaw-rate error	0.037	runs/Cd/battery/ckpt_00016056320/summary.json	B1.segments[3].track.ewz = 0.03731854607293201
+k 7 push threshold N s	30	runs/Cd/battery/ckpt_00016056320/summary.json	style.push_threshold over B2[*].fell_t
+k 8 steps (M)	18.4	runs/Cd/battery/ckpt_00018350080/summary.json	step = 18350080
+k 8 forward 0.5 speed error	0.501	runs/Cd/battery/ckpt_00018350080/summary.json	B1.segments[1].track.exy = 0.5005373666460938
+k 8 forward 0.5 gait label	no stepping	runs/Cd/battery/ckpt_00018350080/summary.json	B1.segments[1].gait.phase via battery.label (style.gait_label)
+k 8 forward 0.5 stride Hz	0.00	runs/Cd/battery/ckpt_00018350080/summary.json	B1.segments[1].gait.stride_hz = 0.0
+k 8 duty FL/FR/RL/RR	1.00 / 1.00 / 1.00 / 1.00	runs/Cd/battery/ckpt_00018350080/summary.json	B1.segments[1].gait.duty = [1.0, 1.0, 1.0, 1.0]
+k 8 standstill fraction	0.647	runs/Cd/battery/ckpt_00018350080/summary.json	B1.standstill = 0.6470588235294118
+k 8 turn yaw-rate error	0.036	runs/Cd/battery/ckpt_00018350080/summary.json	B1.segments[3].track.ewz = 0.03566073871570936
+k 8 push threshold N s	30	runs/Cd/battery/ckpt_00018350080/summary.json	style.push_threshold over B2[*].fell_t
+k 9 steps (M)	20.6	runs/Cd/battery/ckpt_00020643840/summary.json	step = 20643840
+k 9 forward 0.5 speed error	0.237	runs/Cd/battery/ckpt_00020643840/summary.json	B1.segments[1].track.exy = 0.23688657446478903
+k 9 forward 0.5 gait label	irregular	runs/Cd/battery/ckpt_00020643840/summary.json	B1.segments[1].gait.phase via battery.label (style.gait_label)
+k 9 forward 0.5 stride Hz	2.05	runs/Cd/battery/ckpt_00020643840/summary.json	B1.segments[1].gait.stride_hz = 2.0547945205481715
+k 9 duty FL/FR/RL/RR	0.79 / 0.53 / 1.00 / 0.83	runs/Cd/battery/ckpt_00020643840/summary.json	B1.segments[1].gait.duty = [0.7906666666666666, 0.5346666666666666, 1.0, 0.8306666666666667]
+k 9 standstill fraction	0.377	runs/Cd/battery/ckpt_00020643840/summary.json	B1.standstill = 0.37735849056603776
+k 9 turn yaw-rate error	0.051	runs/Cd/battery/ckpt_00020643840/summary.json	B1.segments[3].track.ewz = 0.05093821332281882
+k 9 push threshold N s	30	runs/Cd/battery/ckpt_00020643840/summary.json	style.push_threshold over B2[*].fell_t
+k 10 steps (M)	22.9	runs/Cd/battery/ckpt_00022937600/summary.json	step = 22937600
+k 10 forward 0.5 speed error	0.093	runs/Cd/battery/ckpt_00022937600/summary.json	B1.segments[1].track.exy = 0.09289084147888751
+k 10 forward 0.5 gait label	trot	runs/Cd/battery/ckpt_00022937600/summary.json	B1.segments[1].gait.phase via battery.label (style.gait_label)
+k 10 forward 0.5 stride Hz	2.59	runs/Cd/battery/ckpt_00022937600/summary.json	B1.segments[1].gait.stride_hz = 2.5925925925928777
+k 10 duty FL/FR/RL/RR	0.77 / 0.59 / 0.59 / 0.79	runs/Cd/battery/ckpt_00022937600/summary.json	B1.segments[1].gait.duty = [0.7693333333333333, 0.5906666666666667, 0.5866666666666667, 0.792]
+k 10 standstill fraction	0.012	runs/Cd/battery/ckpt_00022937600/summary.json	B1.standstill = 0.01220865704772475
+k 10 turn yaw-rate error	0.030	runs/Cd/battery/ckpt_00022937600/summary.json	B1.segments[3].track.ewz = 0.02955092964399837
+k 10 push threshold N s	30	runs/Cd/battery/ckpt_00022937600/summary.json	style.push_threshold over B2[*].fell_t
+k 11 steps (M)	25.2	runs/Cd/battery/ckpt_00025231360/summary.json	step = 25231360
+k 11 forward 0.5 speed error	0.128	runs/Cd/battery/ckpt_00025231360/summary.json	B1.segments[1].track.exy = 0.12835688198223427
+k 11 forward 0.5 gait label	trot	runs/Cd/battery/ckpt_00025231360/summary.json	B1.segments[1].gait.phase via battery.label (style.gait_label)
+k 11 forward 0.5 stride Hz	2.58	runs/Cd/battery/ckpt_00025231360/summary.json	B1.segments[1].gait.stride_hz = 2.5773195876291495
+k 11 duty FL/FR/RL/RR	0.71 / 0.48 / 0.58 / 0.70	runs/Cd/battery/ckpt_00025231360/summary.json	B1.segments[1].gait.duty = [0.7093333333333334, 0.48133333333333334, 0.5786666666666667, 0.6986666666666667]
+k 11 standstill fraction	0.007	runs/Cd/battery/ckpt_00025231360/summary.json	B1.standstill = 0.006659267480577136
+k 11 turn yaw-rate error	0.024	runs/Cd/battery/ckpt_00025231360/summary.json	B1.segments[3].track.ewz = 0.02409580528496632
+k 11 push threshold N s	30	runs/Cd/battery/ckpt_00025231360/summary.json	style.push_threshold over B2[*].fell_t
+k 12 steps (M)	27.5	runs/Cd/battery/ckpt_00027525120/summary.json	step = 27525120
+k 12 forward 0.5 speed error	0.108	runs/Cd/battery/ckpt_00027525120/summary.json	B1.segments[1].track.exy = 0.1082004268201483
+k 12 forward 0.5 gait label	trot	runs/Cd/battery/ckpt_00027525120/summary.json	B1.segments[1].gait.phase via battery.label (style.gait_label)
+k 12 forward 0.5 stride Hz	2.75	runs/Cd/battery/ckpt_00027525120/summary.json	B1.segments[1].gait.stride_hz = 2.7472527472530492
+k 12 duty FL/FR/RL/RR	0.70 / 0.51 / 0.55 / 0.70	runs/Cd/battery/ckpt_00027525120/summary.json	B1.segments[1].gait.duty = [0.704, 0.5093333333333333, 0.548, 0.6986666666666667]
+k 12 standstill fraction	0.007	runs/Cd/battery/ckpt_00027525120/summary.json	B1.standstill = 0.006659267480577136
+k 12 turn yaw-rate error	0.040	runs/Cd/battery/ckpt_00027525120/summary.json	B1.segments[3].track.ewz = 0.040302326100695306
+k 12 push threshold N s	30	runs/Cd/battery/ckpt_00027525120/summary.json	style.push_threshold over B2[*].fell_t
+k 90 steps (M)	206.4	runs/Cd/battery/ckpt_00206438400/summary.json	step = 206438400
+k 90 forward 0.5 speed error	0.020	runs/Cd/battery/ckpt_00206438400/summary.json	B1.segments[1].track.exy = 0.020366715599856942
+k 90 forward 0.5 gait label	trot	runs/Cd/battery/ckpt_00206438400/summary.json	B1.segments[1].gait.phase via battery.label (style.gait_label)
+k 90 forward 0.5 stride Hz	2.63	runs/Cd/battery/ckpt_00206438400/summary.json	B1.segments[1].gait.stride_hz = 2.6276276276279167
+k 90 duty FL/FR/RL/RR	0.62 / 0.51 / 0.44 / 0.59	runs/Cd/battery/ckpt_00206438400/summary.json	B1.segments[1].gait.duty = [0.6173333333333333, 0.5133333333333333, 0.44, 0.5893333333333334]
+k 90 standstill fraction	0.002	runs/Cd/battery/ckpt_00206438400/summary.json	B1.standstill = 0.0022197558268590455
+k 90 turn yaw-rate error	0.026	runs/Cd/battery/ckpt_00206438400/summary.json	B1.segments[3].track.ewz = 0.02619107560257556
+k 90 push threshold N s	40	runs/Cd/battery/ckpt_00206438400/summary.json	style.push_threshold over B2[*].fell_t
+failure case B2 push +20 N s: n failing, first, last	4, 0, 3	runs/Cd/failures.json	n_failing_ckpts = 4, k = [0, 3]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B2 push +30 N s: n failing, first, last	5, 0, 4	runs/Cd/failures.json	n_failing_ckpts = 5, k = [0, 4]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B2 push +40 N s: n failing, first, last	66, 0, 87	runs/Cd/failures.json	n_failing_ckpts = 66, k = [0, 87]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B2 push +50 N s: n failing, first, last	91, 0, 90	runs/Cd/failures.json	n_failing_ckpts = 91, k = [0, 90]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B2 push -20 N s: n failing, first, last	6, 0, 5	runs/Cd/failures.json	n_failing_ckpts = 6, k = [0, 5]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B2 push -30 N s: n failing, first, last	7, 0, 31	runs/Cd/failures.json	n_failing_ckpts = 7, k = [0, 31]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B2 push -40 N s: n failing, first, last	52, 0, 83	runs/Cd/failures.json	n_failing_ckpts = 52, k = [0, 83]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B2 push -50 N s: n failing, first, last	91, 0, 90	runs/Cd/failures.json	n_failing_ckpts = 91, k = [0, 90]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.02 seed 4: n failing, first, last	2, 33, 60	runs/Cd/failures.json	n_failing_ckpts = 2, k = [33, 60]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.03 seed 0: n failing, first, last	17, 23, 84	runs/Cd/failures.json	n_failing_ckpts = 17, k = [23, 84]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.03 seed 1: n failing, first, last	3, 19, 65	runs/Cd/failures.json	n_failing_ckpts = 3, k = [19, 65]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.03 seed 2: n failing, first, last	10, 54, 81	runs/Cd/failures.json	n_failing_ckpts = 10, k = [54, 81]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.03 seed 3: n failing, first, last	8, 60, 88	runs/Cd/failures.json	n_failing_ckpts = 8, k = [60, 88]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.03 seed 4: n failing, first, last	34, 14, 90	runs/Cd/failures.json	n_failing_ckpts = 34, k = [14, 90]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.04 seed 0: n failing, first, last	49, 11, 89	runs/Cd/failures.json	n_failing_ckpts = 49, k = [11, 89]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.04 seed 1: n failing, first, last	13, 14, 88	runs/Cd/failures.json	n_failing_ckpts = 13, k = [14, 88]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.04 seed 2: n failing, first, last	21, 28, 87	runs/Cd/failures.json	n_failing_ckpts = 21, k = [28, 87]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.04 seed 3: n failing, first, last	22, 17, 89	runs/Cd/failures.json	n_failing_ckpts = 22, k = [17, 89]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 rough 0.04 seed 4: n failing, first, last	28, 12, 90	runs/Cd/failures.json	n_failing_ckpts = 28, k = [12, 90]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -10 seed 0: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -10 seed 1: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -10 seed 2: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -10 seed 3: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -10 seed 4: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -15 seed 0: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -15 seed 2: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -15 seed 3: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 slope -15 seed 4: n failing, first, last	1, 10, 10	runs/Cd/failures.json	n_failing_ckpts = 1, k = [10]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 step 0.03 seed 1: n failing, first, last	1, 86, 86	runs/Cd/failures.json	n_failing_ckpts = 1, k = [86]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 step 0.03 seed 2: n failing, first, last	1, 53, 53	runs/Cd/failures.json	n_failing_ckpts = 1, k = [53]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 step 0.03 seed 3: n failing, first, last	2, 45, 81	runs/Cd/failures.json	n_failing_ckpts = 2, k = [45, 81]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 step 0.03 seed 4: n failing, first, last	4, 46, 87	runs/Cd/failures.json	n_failing_ckpts = 4, k = [46, 87]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 step 0.06 seed 1: n failing, first, last	1, 73, 73	runs/Cd/failures.json	n_failing_ckpts = 1, k = [73]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 step 0.06 seed 2: n failing, first, last	2, 85, 87	runs/Cd/failures.json	n_failing_ckpts = 2, k = [85, 87]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)
+failure case B4 step 0.06 seed 4: n failing, first, last	1, 83, 83	runs/Cd/failures.json	n_failing_ckpts = 1, k = [83]; recounted from runs/Cd/battery/*/summary.json B2/B4 fell_t (site/figscripts/dynamics.py tables.failure_cases)

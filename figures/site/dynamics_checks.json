@@ -1,0 +1,105 @@
+{
+ "smoke": {
+  "K1": {
+   "n": 91,
+   "last": 206438400,
+   "pass_": true
+  },
+  "K2": {
+   "mass_xml": 15.206408,
+   "load_kg": 15.20629929358118,
+   "rel": 7.148724328498446e-06,
+   "pass_": true
+  },
+  "K3": {
+   "autocorr_hz": 2.631578947368711,
+   "battery_hz": 2.6276276276279167,
+   "rel": 0.0015037593984963404,
+   "dt": 0.0039999999999995595,
+   "pass_": true
+  },
+  "K4": {
+   "labels": [
+    "no stepping",
+    "no stepping",
+    "no stepping",
+    "no stepping",
+    "no stepping",
+    "no stepping",
+    "no stepping",
+    "no stepping",
+    "no stepping",
+    "irregular",
+    "trot"
+   ],
+   "errs": {
+    "8": {
+     "raw": 0.5005373666460938,
+     "summary": 0.5005373666460938
+    },
+    "9": {
+     "raw": 0.23688657446478903,
+     "summary": 0.23688657446478903
+    },
+    "10": {
+     "raw": 0.09289084147888751,
+     "summary": 0.09289084147888751
+    }
+   },
+   "pass_": true
+  },
+  "K5": {
+   "frames": {
+    "timelapse": 1836,
+    "grid": 780,
+    "clips": {
+     "0": 60,
+     "9": 60,
+     "10": 60,
+     "90": 60
+    }
+   },
+   "want": {
+    "timelapse": 1836,
+    "grid": 780,
+    "clip": 60
+   },
+   "n_clips": 91,
+   "pass_": true
+  },
+  "K6": {
+   "rel": {
+    "step0": {
+     "mine": 0.0,
+     "file": 0.0,
+     "steps": [
+      0,
+      0
+     ]
+    },
+    "22.9M": {
+     "mine": 0.40049075050883126,
+     "file": 0.40049075050883115,
+     "steps": [
+      22937600,
+      22937600
+     ]
+    },
+    "final": {
+     "mine": 0.9666749234580909,
+     "file": 0.9666749234580906,
+     "steps": [
+      206438400,
+      206438400
+     ]
+    }
+   },
+   "pass_": true
+  },
+  "K7": {
+   "nan_ckpts": [],
+   "pass_": true
+  },
+  "all_pass": true
+ }
+}

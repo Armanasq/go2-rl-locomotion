@@ -1,0 +1,433 @@
+<!-- title: Learning dynamics -->
+<!-- description: How walking emerges in run Cd, a rerun of run C with a checkpoint every 2.3 M steps: 91 checkpoints, each scored on the same CPU MuJoCo battery of course, pushes, command grid, unseen terrain and friction. -->
+<!-- head: <script defer src="assets/explorer.js"></script> -->
+<article>
+<h1>Learning dynamics</h1>
+<p class="lede">Run Cd repeats run C with a checkpoint every 2 293 760 environment steps, and every one of its 91 checkpoints
+was scored on the same CPU MuJoCo battery. The policy first lifts its feet at 6.9 M steps, while turning in place, stands still
+under forward commands until 18.4 M, takes its first forward steps at 20.6 M with the rear-left foot dragged along the floor, and
+trots at 22.9 M.</p>
+
+<div class="facts">
+<div><div class="v">6.9 M</div><div class="k">first stepping, turning in place (k 3)</div></div>
+<div><div class="v">20.6 M</div><div class="k">first forward steps, 0.237 m/s error at 0.5 m/s (k 9)</div></div>
+<div><div class="v">22.9 M</div><div class="k">first trot, 0.093 m/s error (k 10)</div></div>
+<div><div class="v">0.0117 m/s</div><div class="k">final policy, registered test P2 (C: 0.0120)</div></div>
+</div>
+
+<h2 id="setup">Run Cd and the battery</h2>
+
+<p>Cd is run C's configuration and seed 0, trained with <code>--num_evals 91</code> and brax's
+<code>num_resets_per_eval</code> set to 1, so that brax saves the parameters after every epoch of 14 training steps of
+163 840 environment steps (DECISIONS D16, PREREG addendum 5). Checkpoint k is at k × 2 293 760 steps, from k = 0 (the
+random initial weights) to k = 90 at 206 438 400 steps. All 91 checkpoints sit at their hand-computed step. Why C's own ten
+checkpoints were too coarse is on the <a href="experiments.html#cd">experiments page</a>. Cd's final policy passes P1 to P4 on
+the registered CPU test, with mean speed error 0.0117 m/s against C's 0.0120 m/s (<code>results.json</code>).</p>
+
+<p>The battery (<code>dynamics/battery.py</code>) runs each checkpoint in CPU MuJoCo on the repository scene, with the
+deterministic action (the tanh of the policy mean), a policy step every 20 ms, a PD update every 4 ms and 2 ms physics
+steps. A rollout ends in a fall when the base drops below 0.15 m or tilts past 60°. Joint states, actions, torques and
+velocities are logged at 50 Hz, foot contact forces and positions at 250 Hz. A foot is in stance when its normal force
+exceeds 1 N.</p>
+
+<figure class="table"><figcaption>The battery of PREREG addendum 5, run on every checkpoint: 98 rollouts per checkpoint,
+8918 for the run.</figcaption>
+<table>
+<thead><tr><th>Test</th><th>What it does</th><th class="r">Rollouts</th></tr></thead>
+<tbody>
+<tr><td>B1 course</td><td>26 s without a reset: stand 2 s; vx 0.5 m/s for 4 s; vx 1.0 for 4 s; turn in place at 0.8 rad/s for 3 s; vy 0.4 m/s for 3 s; vx −0.5 for 3 s; vx 0.5 with wz 0.5 for 4 s; stand 3 s. Each segment is scored from its second second on</td><td class="r">1</td></tr>
+<tr><td>B2 pushes</td><td>lateral velocity kick of 10, 20, 30, 40 or 50 N s at t = 2 s, in both directions, while commanded 0.5 m/s; 6 s from the keyframe</td><td class="r">10</td></tr>
+<tr><td>B3 command grid</td><td>19 commands held 6 s from the keyframe and scored over 2 to 6 s: vx −1.0 to 1.5 m/s in steps of 0.25, vy ±0.4 and ±0.8 m/s, wz ±0.4 and ±1.2 rad/s</td><td class="r">19</td></tr>
+<tr><td>B4 unseen terrain</td><td>rough ground of 1 to 4 cm RMS, slopes of ±5, ±10 and ±15°, single steps of 3, 6 and 9 cm; 1 s standing then 9 s at 0.5 m/s; 5 seeds per setting; terrain version 2</td><td class="r">65</td></tr>
+<tr><td>B5 friction</td><td>the B1 course with foot friction 0.25, 0.5 and 1.0 (nominal 0.8)</td><td class="r">3</td></tr>
+</tbody></table></figure>
+
+<h3 id="checks">How the measurements were checked</h3>
+
+<p>The battery's smoke test (<code>dynamics/smoke_battery.py</code>) runs the real code on run C's final checkpoint and has
+six checks with known answers from independent sources. S1 compares the summed standing contact force with the robot mass
+read from the MJCF by a separate XML parser. S2 checks the logged velocity against the integrator identity and the
+displacement rate. S3 probes the terrain height field with a contact sphere. S4 to S6 cover NaN, the course segments and the
+contact friction. The terrain check failed twice before its final form, once on gaps in <code>mj_ray</code> and once on the
+curvature error of a finite probe, and both causes were found by tests recorded in the script's docstring.</p>
+
+<p>Two defects in the battery itself were found after its first run on all checkpoints, while the site's pages were being
+checked (DECISIONS D18). B5 set the floor friction, which MuJoCo ignores because the Go2's foot geoms have the higher contact
+priority, so B5 measured the nominal friction three times. The five slope seeds of B4 were five copies of one rollout. Both
+were fixed, given their own checks (S6, and <code>dynamics/smoke_terrain_seeds.py</code>), and rerun on every checkpoint
+before any figure on this page was drawn: every Cd summary records <code>"B5_friction_set_on": "feet"</code> and
+<code>"B4_terrain_version": 2</code>. The account of both defects, how they were caught and what they changed is on the
+<a href="failures.html#smoke-battery">failure-analysis page</a>.</p>
+
+<aside class="note">This page's own smoke test is <code>site/figscripts/dynamics.py --smoke</code>, with results in
+<code>figures/site/dynamics_checks.json</code>.</aside>
+<p>The figures below were drawn only after their own checks passed. The standing contact force of checkpoint 0 over 1 to 2 s
+of the course gives 15.2063 kg, against 15.2064 kg summed from the MJCF. The stride frequency of checkpoint 90 at 0.5 m/s,
+found from the autocorrelation of the front-left contact signal, is 2.632 Hz, against the battery's 2.628 Hz from the mean
+interval between touchdowns. The time-lapse has 1836 frames and the side-by-side video 780, as their durations at 30 frames
+per second require, counted with ffmpeg.</p>
+
+<h2 id="timelapse">Time-lapse from the initial to the final policy</h2>
+
+<figure class="wide"><video src="media/dynamics/Cd_timelapse.mp4" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Every checkpoint of run Cd in training order, on the battery course from t = 3 s, where the command is vx 0.5 m/s,
+in real time: 1.2 s per checkpoint for k 0 to 30 and 0.4 s for k 31 to 90 (61.2 s in all). Right: the training evaluation
+return and the CPU course error at 0.5 m/s against environment steps, with the current checkpoint marked. Every frame is a
+recorded state of the battery's B1 rollout (<code>dynamics/videos.py</code>, <code>timelapse</code>).</figcaption></figure>
+
+<p>The training curve and the battery measure different things. brax's evaluation during training runs 128 environments in
+MJX with sampled actions and random commands. The battery runs one robot in CPU MuJoCo with the mean action and fixed
+commands. The return rises steadily from 6.6 at k 0 to 25.1 at k 8, while the battery shows no forward motion until k 9.
+Figure 2 marks the three changes the battery finds: stepping while turning (k 3), the first forward steps (k 9) and the
+trot (k 10). Episode length, which stays below 1000 policy steps only when robots fall, reaches 991 at k 9, so the sampled
+policy has nearly stopped falling in training by the time the forward gait appears. Marking behavioural events on a learning curve follows DayDreamer's fall markers
+(<a href="references.html#wu2022daydreamer">Wu et al. 2022</a>, Fig. 4).</p>
+
+<figure class="wide"><img src="figures/site/dynamics_curve.svg" alt="Three panels against checkpoint: training evaluation return rising from 6.6 to about 45, episode length rising from about 850 to near 1000 by checkpoint 9, and training speed error falling from 0.81 to about 0.11 m/s, with dashed lines at checkpoints 3, 9 and 10">
+<figcaption>Training evaluation of run Cd at each of its 91 checkpoints, from <code>runs/Cd/progress.jsonl</code> (MJX, 128
+environments, sampled actions). (c) is the episode sum of the speed error divided by the episode length. Dashed lines: k 3,
+first stepping while turning in place; k 9, first forward steps; k 10, first trot (all from the CPU battery).</figcaption></figure>
+
+<h2 id="side-by-side">Checkpoints side by side</h2>
+
+<figure class="wide"><video src="media/dynamics/Cd_grid.mp4" controls muted loop playsinline preload="metadata"></video>
+<figcaption>The ten checkpoints registered in PREREG addendum 5 before any result was seen (k 0, 1, 2, 3, 5, 8, 13, 20, 45
+and 90, labelled by environment steps) on the full 26 s course, synchronised, in real time, with the same camera. The
+command is printed at the top. The registered set skips k 9 to 12, where forward walking appears; those checkpoints are in
+the figures of the next section and in the <a href="#checkpoint-explorer">explorer</a>. The same-command, same-seed
+checkpoint comparison follows <a href="references.html#affonso2026less">Affonso et al. 2026</a>, Fig. 9.</figcaption></figure>
+
+<h2 id="emergence">How walking appears</h2>
+
+<p>The course separates skills that a single learning curve mixes together. Each segment's error, divided by its command,
+is 1 when the robot does not respond and falls toward 0 as it tracks (Figure 4a). Turning in place responds first: its
+yaw-rate error drops from 0.797 rad/s at k 2 to 0.061 rad/s at k 3, while every translation segment still has an error
+equal to its command. The error of the combined walk-and-turn segment starts to fall at k 5; backward walking moves clearly at k 8,
+forward walking at k 9, and lateral walking and forward walking at 1.0 m/s at k 10. Counted as the first checkpoint from which the ratio stays below 0.2
+for three checkpoints in a row, the order is turning (k 3), forward 1.0 m/s and backward (k 12), forward 0.5 m/s and walk
+with turn (k 13), and lateral (k 14).</p>
+
+<figure class="wide"><img src="figures/site/dynamics_emergence.svg" alt="Four panels over checkpoints 0 to 20: (a) tracking error ratio per course segment on a log scale, with the turn segment dropping at checkpoint 3 and the others between 8 and 14; (b) stride frequency, non-zero on the turn segment from checkpoint 3 and on the forward segment from 9; (c) duty factor of each foot dropping from 1 at checkpoint 9; (d) push threshold rising from 10 to 30 N s at checkpoint 6">
+<figcaption>Checkpoints 0 to 20 of run Cd on the battery (<code>runs/Cd/battery/ckpt_*/summary.json</code>, drawn by
+<code>site/figscripts/dynamics.py</code>). (a) Mean error over each course segment divided by the command (the turn: yaw-rate
+error / 0.8 rad/s). (b) Stride frequency from the interval between front-left touchdowns; 0 means fewer than three
+touchdowns in the segment. (c) Fraction of the 0.5 m/s segment each foot spends in stance. (d) Largest lateral push survived
+in both directions with every smaller push also survived (B2). Dashed lines at k 3, 9 and 10.</figcaption></figure>
+
+<figure class="table"><figcaption>The transition on the forward 0.5 m/s segment of the course, with run Cd's final
+checkpoint for reference. Speed error is the mean |v − v<sub>cmd</sub>| over 3 to 6 s; standing still is the fraction of
+policy steps on the whole course with a command of at least 0.2 m/s in which the speed is below 20 % of it; the turn column
+is the yaw-rate error of the turn-in-place segment. From <code>runs/Cd/battery/ckpt_*/summary.json</code>.</figcaption>
+<table>
+<thead><tr><th class="r">k</th><th class="r">Steps <span class="unit">M</span></th><th class="r">Speed error <span class="unit">m/s</span></th><th>Gait</th><th class="r">Stride <span class="unit">Hz</span></th><th class="r">Duty FL / FR / RL / RR</th><th class="r">Standing still</th><th class="r">Turn error <span class="unit">rad/s</span></th><th class="r">Push <span class="unit">N s</span></th></tr></thead>
+<tbody>
+<tr><td class="r">7</td><td class="r">16.1</td><td class="r">0.500</td><td>no stepping</td><td class="r">0.00</td><td class="r">1.00 / 1.00 / 1.00 / 1.00</td><td class="r">0.870</td><td class="r">0.037</td><td class="r">30</td></tr>
+<tr><td class="r">8</td><td class="r">18.4</td><td class="r">0.501</td><td>no stepping</td><td class="r">0.00</td><td class="r">1.00 / 1.00 / 1.00 / 1.00</td><td class="r">0.647</td><td class="r">0.036</td><td class="r">30</td></tr>
+<tr class="hl"><td class="r">9</td><td class="r">20.6</td><td class="r">0.237</td><td>irregular</td><td class="r">2.05</td><td class="r">0.79 / 0.53 / 1.00 / 0.83</td><td class="r">0.377</td><td class="r">0.051</td><td class="r">30</td></tr>
+<tr class="hl"><td class="r">10</td><td class="r">22.9</td><td class="r">0.093</td><td>trot</td><td class="r">2.59</td><td class="r">0.77 / 0.59 / 0.59 / 0.79</td><td class="r">0.012</td><td class="r">0.030</td><td class="r">30</td></tr>
+<tr><td class="r">11</td><td class="r">25.2</td><td class="r">0.128</td><td>trot</td><td class="r">2.58</td><td class="r">0.71 / 0.48 / 0.58 / 0.70</td><td class="r">0.007</td><td class="r">0.024</td><td class="r">30</td></tr>
+<tr><td class="r">12</td><td class="r">27.5</td><td class="r">0.108</td><td>trot</td><td class="r">2.75</td><td class="r">0.70 / 0.51 / 0.55 / 0.70</td><td class="r">0.007</td><td class="r">0.040</td><td class="r">30</td></tr>
+<tr class="sep"><td class="r">90</td><td class="r">206.4</td><td class="r">0.020</td><td>trot</td><td class="r">2.63</td><td class="r">0.62 / 0.51 / 0.44 / 0.59</td><td class="r">0.002</td><td class="r">0.026</td><td class="r">40</td></tr>
+</tbody></table></figure>
+
+<h3 id="turning">Turning in place comes first</h3>
+
+<p>At k 3 the policy tracks 0.8 rad/s in place, and on that segment it briefly lifts its front-left and rear-right feet, at
+1.54 Hz (they are in stance 94 % and 98 % of the time), in a pattern the battery labels irregular. On the forward segments the same checkpoint keeps all four feet on the ground. At k 4 it still turns, but
+with all four feet in contact for the whole segment (their centres move at 0.188 m/s in stance, so they slide or roll), and
+from k 5 it steps again. By k 8 the turning steps repeat in a fixed pattern, although the battery still labels it irregular:
+the rear-left foot stays in contact while the other three step, with the front-left and rear-right feet together (Figure 5,
+right column). The same checkpoint is the first to move under a backward or a walk-and-turn command,
+at −0.17 and 0.19 m/s against −0.5 and 0.5 m/s, while it still holds still under the forward 0.5 m/s command.</p>
+
+<h3 id="first-steps">The first forward steps drag a foot</h3>
+
+<p>At k 9 the robot walks forward at about half the command (speed error 0.237 m/s) on three stepping legs. The rear-left
+foot never leaves the ground: its normal force stays above 3.5 N over 3 to 6 s, and in those 3 s it moves 0.77 m forward
+while the base moves 0.79 m, so it slides along the floor. Its duty factor is 1.00 against 0.53 to 0.83 for the other feet,
+and the battery labels the gait irregular. This is the dragging-leg artifact that <a
+href="references.html#rudin2021walk">Rudin et al. 2021</a> report for their trained policies, here as a stage of training
+rather than its outcome: one checkpoint later it is gone.</p>
+
+<h3 id="trot">The trot at 22.9 M steps</h3>
+
+<p>At k 10 the diagonal pairs land together: front-left with rear-right, front-right with rear-left (Figure 5). The stride
+frequency is 2.59 Hz and the speed error 0.093 m/s. Standing still under a command drops to 1.2 % of policy steps, from 37.7 %
+at k 9 and 64.7 % at k 8. From k 9 on, the front-left leg runs a closed cycle in joint space and each foot's load rises to a
+peak at touchdown (Figure 6). From k 11 to k 14 the trot does not change much in timing (2.58 to 2.88 Hz); what improves is
+tracking at the other commands, including forward 1.0 m/s, whose error falls from 0.461 m/s at k 10 to 0.028 at k 14. Run C,
+trained with the same configuration and seed, also trots at 22.9 M, with 0.120 m/s error on the same segment.</p>
+
+<figure class="wide"><img src="figures/site/dynamics_footfall.svg" alt="Footfall diagrams for checkpoints 3, 8, 9, 10, 11 and 90: left column at 0.5 m/s, all feet in contact until checkpoint 8, three feet stepping at 9, diagonal pairs from 10; right column turning in place, with stepping from checkpoint 3">
+<figcaption>Foot contacts (normal force above 1 N) of run Cd from the 250 Hz traces in <code>B1.npz</code>: left, 2 s of the
+forward 0.5 m/s segment; right, 2 s of turning in place at 0.8 rad/s. Labels are the battery's gait label for the whole
+segment. Footfall diagrams of this kind are used for learned gaits by <a href="references.html#hwangbo2019agile">Hwangbo et
+al. 2019</a> (Fig. 2A) and <a href="references.html#fu2021energy">Fu et al. 2021</a> (Fig. 4).</figcaption></figure>
+
+<figure class="wide"><img src="figures/site/dynamics_legs.svg" alt="Five columns for checkpoints 8, 9, 10, 11 and 90: the front-left thigh-calf joint path, a dot at 8 and closed loops after; foot normal forces, flat at 8 and periodic with peaks up to about 135 N after; front-left calf torque, constant at 8 and periodic between about -12 and 18 N m after">
+<figcaption>The forward 0.5 m/s segment for k 8 to 11 and 90, from <code>B1.npz</code>. Top: front-left thigh against calf
+angle over 4 to 6 s (grey dot: the home pose). Middle: normal force on each foot over 4 to 5 s (250 Hz); the robot weighs
+149 N. Bottom: front-left calf torque over 4 to 6 s (50 Hz, the mean of the PD torques over each policy step).</figcaption></figure>
+
+<h3 id="later">After 22.9 M steps</h3>
+
+<p>The gait over the rest of training is in Figure 7, from <code>dynamics/figs.py</code>. Of the 81 checkpoints from k 10 on,
+the battery labels the forward 0.5 m/s gait trot at 55, asymmetric trot at 19 and irregular at 7, all of the irregular ones
+after k 50. The stride frequency stays between 2.46 and 3.63 Hz from k 20. After about 115 M steps the touchdown phases
+drift away from those of a symmetric trot (REPORT step 10), which is what the asymmetric labels record. Plotting gait
+statistics against training steps is close to <a href="references.html#margolis2022wtw">Margolis and Agrawal 2022</a> (Fig. 4).</p>
+
+<figure class="wide"><img src="figures/dynamics/Cd_gait.svg" alt="Three panels over all 91 checkpoints: stride frequency near 2.5 to 3 Hz after checkpoint 9 with a few excursions to 3.6 Hz; duty factor of each foot between 0.4 and 0.8; touchdown phases of FR and RL near 0.5 and RR near 0, spreading after about 115 M steps">
+<figcaption>Gait on the forward 0.5 m/s segment at every checkpoint of run Cd (<code>dynamics/figs.py</code>,
+<code>fig_gait</code>): stride frequency, duty factor per foot, and the touchdown phase of each foot relative to the
+front-left foot, wrapped to −0.25 to 0.75 cycles. A trot has FR and RL at 0.5 and RR at 0.</figcaption></figure>
+
+<div class="remark"><p><span class="label">Limit of the gait label</span>The label compares the mean touchdown phases with
+four symmetric gaits (<code>battery.label</code>). A brief loss of contact inside a stance phase counts as a touchdown and
+shifts the mean phase. On the turn segment at k 10 the footfall diagram shows diagonal pairs, with flickering front-right
+contacts, and the label reads pronk. Read the labels together with the footfall diagrams, not alone.</p></div>
+
+<h2 id="failures">Failures, falls and exploits</h2>
+
+<h3 id="stand-still">Standing still for the first 18 M steps</h3>
+
+<p>Before k 9 the policy meets forward commands by standing. On the course, the fraction of commanded policy steps in which
+it moves at less than 20 % of the command is 1.000 at k 0 to 3, 0.991 at k 4, 0.966 at k 5 and 6, 0.870 at k 7, 0.647 at k 8 and 0.377 at
+k 9. Over the same checkpoints the training return rises from 6.6 to 25.1. The reward terms show where that return comes from
+(Figure 8). The pose term, which pays for staying near the home joint angles, rises from 375.2 at k 0 to 454.7 at k 8,
+above its 424.1 at k 20 and 429.7 at k 90. The linear tracking term is already 205.9 at k 0, before the robot moves at all.
+The tracking kernel \(\exp(-e^2/\sigma)\) with \(\sigma = 0.25\) (m/s)² pays a standing robot
+\(\exp(-0.5^2/0.25) = 0.37\) of its maximum under a 0.5 m/s command, and more under the smaller commands that training
+also samples (<a href="formulation.html#kernel">Formulation, kernel</a>). Run C's second, narrow kernel (\(\sigma = 0.01\))
+pays it \(\exp(-25) \approx 1.4 \times 10^{-11}\) of its maximum at 0.5 m/s. The linear
+tracking term reaches 911.2 at k 90.</p>
+
+<p>Standing first and moving later is the sequence <a href="references.html#fu2021energy">Fu et al. 2021</a> describe in
+their training, and <a href="references.html#hwangbo2019agile">Hwangbo et al. 2019</a> describe standing as a local minimum
+that their reward falls into when its cost terms weigh too much. In this study it was a permanent outcome under the registered reward: runs A and A2 never left it (<a
+href="experiments.html#a-a2">Experiments</a>, and Figure 17 below). In Cd it ends after nine epochs.</p>
+
+<figure class="wide"><img src="figures/dynamics/Cd_reward_terms.svg" alt="Eighteen small panels, one per reward term, against environment steps: tracking terms rise steeply in the first 50 M steps; pose peaks near 20 M steps; penalty terms such as feet clearance and energy grow more negative once the robot walks">
+<figcaption>Each reward term's sum over a training evaluation episode (weighted, before the factor dt = 0.02 that forms the
+return) at every checkpoint of run Cd, from <code>runs/Cd/progress.jsonl</code> (<code>dynamics/figs.py</code>,
+<code>fig_reward_terms</code>). Blue: the term ends positive; orange: it ends negative. The terms are defined on the <a
+href="formulation.html#reward">formulation page</a>.</figcaption></figure>
+
+<h3 id="exploits">Exploit indicators</h3>
+
+<p>PREREG addendum 5 named five indicators of reward exploitation, to be reported wherever observed. On the course, no body
+part other than the feet ever touches the ground, and action saturation and high-frequency chatter stay small. Standing
+still is the phase above. Foot slip, by the battery's measure, exceeds its 0.1 m/s threshold at every walking checkpoint,
+but that measure cannot tell slip from rolling.</p>
+
+<figure class="table"><figcaption>Exploit indicators on the B1 course over all 91 checkpoints of run Cd
+(<code>runs/Cd/battery/ckpt_*/summary.json</code>, <code>B1</code>).</figcaption>
+<table>
+<thead><tr><th>Indicator (PREREG addendum 5)</th><th>Observed</th></tr></thead>
+<tbody>
+<tr><td>Standing still under a non-zero command</td><td>at every checkpoint up to k 8 (above); 1.2 % of commanded steps at k 10, 0.2 % at k 90</td></tr>
+<tr><td>Body parts other than the feet touching the ground</td><td>never on the course; on unseen terrain, see <a href="#generalisation">generalisation</a></td></tr>
+<tr><td>Action saturation (|a| &gt; 0.99)</td><td>at most 0.026 % of action values, at any checkpoint</td></tr>
+<tr><td>Chatter (action power above 10 Hz)</td><td>at most 6.5 % of the action power, at any checkpoint</td></tr>
+<tr class="hl"><td>Foot slip in stance above 0.1 m/s</td><td>0.111 to 0.190 m/s on the forward 0.5 m/s segment at every checkpoint from k 10, and the dragged foot of k 9 (above)</td></tr>
+</tbody></table></figure>
+
+<p>The battery's slip is the mean horizontal speed of the foot geom's centre while the foot is in stance. The foot is a sphere
+of radius 0.022 m fixed to the calf, so its centre moves whenever the calf rotates during stance, with or without sliding at
+the contact, and the 1 N stance threshold also takes in the instants of touchdown and lift-off. The numbers above are
+therefore an upper bound on slip that we have not separated into slip and rolling; they do not show that the policy exploits
+sliding. The k 9 drag is different: there the foot kept contact while travelling 0.77 m.</p>
+
+<h3 id="falls">Every fall in the battery</h3>
+
+<p>No checkpoint falls on the course (B1), on the command grid (B3) or at any friction (B5): 2093 rollouts without a fall.
+That includes checkpoint 0, whose near-zero actions hold the PD stand. Every fall is in B2 or B4: 57 pairs of a case and a
+failing checkpoint in <code>runs/Cd/failures.json</code>, which list the earliest and latest failing checkpoint of each of 35
+cases. The table gives all 35.</p>
+
+<figure class="table"><figcaption>Every battery case of run Cd that fails at one or more checkpoints, with the number of
+the 91 checkpoints at which it fails and the first and last of them. Recounted from the summaries by
+<code>site/figscripts/dynamics.py</code>; it agrees with <code>runs/Cd/failures.json</code> in every row. Pushes are lateral
+velocity kicks; terrain cases are 10 s rollouts.</figcaption>
+<table>
+<thead><tr><th>Test</th><th>Case</th><th class="r">Failing checkpoints</th><th class="r">First k</th><th class="r">Last k</th></tr></thead>
+<tbody>
+<tr><td>B2</td><td>push +20 N s</td><td class="r">4</td><td class="r">0</td><td class="r">3</td></tr>
+<tr><td>B2</td><td>push +30 N s</td><td class="r">5</td><td class="r">0</td><td class="r">4</td></tr>
+<tr><td>B2</td><td>push +40 N s</td><td class="r">66</td><td class="r">0</td><td class="r">87</td></tr>
+<tr><td>B2</td><td>push +50 N s</td><td class="r">91</td><td class="r">0</td><td class="r">90</td></tr>
+<tr><td>B2</td><td>push −20 N s</td><td class="r">6</td><td class="r">0</td><td class="r">5</td></tr>
+<tr><td>B2</td><td>push −30 N s</td><td class="r">7</td><td class="r">0</td><td class="r">31</td></tr>
+<tr><td>B2</td><td>push −40 N s</td><td class="r">52</td><td class="r">0</td><td class="r">83</td></tr>
+<tr><td>B2</td><td>push −50 N s</td><td class="r">91</td><td class="r">0</td><td class="r">90</td></tr>
+<tr><td>B4</td><td>rough 2 cm RMS, seed 4</td><td class="r">2</td><td class="r">33</td><td class="r">60</td></tr>
+<tr><td>B4</td><td>rough 3 cm RMS, seed 0</td><td class="r">17</td><td class="r">23</td><td class="r">84</td></tr>
+<tr><td>B4</td><td>rough 3 cm RMS, seed 1</td><td class="r">3</td><td class="r">19</td><td class="r">65</td></tr>
+<tr><td>B4</td><td>rough 3 cm RMS, seed 2</td><td class="r">10</td><td class="r">54</td><td class="r">81</td></tr>
+<tr><td>B4</td><td>rough 3 cm RMS, seed 3</td><td class="r">8</td><td class="r">60</td><td class="r">88</td></tr>
+<tr><td>B4</td><td>rough 3 cm RMS, seed 4</td><td class="r">34</td><td class="r">14</td><td class="r">90</td></tr>
+<tr><td>B4</td><td>rough 4 cm RMS, seed 0</td><td class="r">49</td><td class="r">11</td><td class="r">89</td></tr>
+<tr><td>B4</td><td>rough 4 cm RMS, seed 1</td><td class="r">13</td><td class="r">14</td><td class="r">88</td></tr>
+<tr><td>B4</td><td>rough 4 cm RMS, seed 2</td><td class="r">21</td><td class="r">28</td><td class="r">87</td></tr>
+<tr><td>B4</td><td>rough 4 cm RMS, seed 3</td><td class="r">22</td><td class="r">17</td><td class="r">89</td></tr>
+<tr><td>B4</td><td>rough 4 cm RMS, seed 4</td><td class="r">28</td><td class="r">12</td><td class="r">90</td></tr>
+<tr><td>B4</td><td>slope −10°, seed 0</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>slope −10°, seed 1</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>slope −10°, seed 2</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>slope −10°, seed 3</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>slope −10°, seed 4</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>slope −15°, seed 0</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>slope −15°, seed 2</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>slope −15°, seed 3</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>slope −15°, seed 4</td><td class="r">1</td><td class="r">10</td><td class="r">10</td></tr>
+<tr><td>B4</td><td>step 3 cm, seed 1</td><td class="r">1</td><td class="r">86</td><td class="r">86</td></tr>
+<tr><td>B4</td><td>step 3 cm, seed 2</td><td class="r">1</td><td class="r">53</td><td class="r">53</td></tr>
+<tr><td>B4</td><td>step 3 cm, seed 3</td><td class="r">2</td><td class="r">45</td><td class="r">81</td></tr>
+<tr><td>B4</td><td>step 3 cm, seed 4</td><td class="r">4</td><td class="r">46</td><td class="r">87</td></tr>
+<tr><td>B4</td><td>step 6 cm, seed 1</td><td class="r">1</td><td class="r">73</td><td class="r">73</td></tr>
+<tr><td>B4</td><td>step 6 cm, seed 2</td><td class="r">2</td><td class="r">85</td><td class="r">87</td></tr>
+<tr><td>B4</td><td>step 6 cm, seed 4</td><td class="r">1</td><td class="r">83</td><td class="r">83</td></tr>
+</tbody></table></figure>
+
+<p>Three groups stand out. Each of the checkpoints k 0 to 5 falls to a 20 N s push in at least one direction; from k 6, before forward walking, the
+policy survives 30 N s in both directions at every checkpoint but k 31. A push of 50 N s topples every checkpoint, including the final one, and 40 N s
+topples most. The downhill slopes fail at one checkpoint only: k 10, the first that trots, falls in 9 of 10 seeds at −10°
+and −15°, between 4.02 and 5.52 s, with the base and in some seeds the front-right hip on the ground. Neither k 9 nor k 11
+falls there. Rough ground of 3 and 4 cm RMS fails at some checkpoint from k 11 to the end, and 2 cm once each at k 33 and
+k 60. The 3 and 6 cm steps produce 12 falls in all, at checkpoints from k 45 on.</p>
+
+<figure class="wide"><video src="media/dynamics/Cd_failures.mp4" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Failure videos by the PREREG rule (earliest and latest failing checkpoint), re-simulated deterministically from
+the battery's settings (<code>dynamics/videos.py</code>, <code>failures</code>). Top two rows: pushes of +50 and −50 N s at
+k 0 and k 90, +40 N s at k 0 and k 87, −40 N s at k 0 and k 83. Bottom row: rough ground of 4 cm RMS, seed 0, at k 11 and
+k 89, and 3 cm RMS, seed 4, at k 14 and k 90. Each tile shows up to 6 s ending 1 s after its fall, then holds its last frame.</figcaption></figure>
+
+<div class="remark"><p><span class="label">Coverage of the failure video</span>The video renders 12 of the 57 entries in
+<code>failures.json</code>: the cases that fail at the most checkpoints. It therefore leaves out B4's earliest failing
+checkpoint, the downhill falls at k 10, and every step and slope case. The full list is the table above. B1, B3 and B5 have
+no failure to show.</p></div>
+
+<p>B2 records only whether the robot falls within 4 s of the push, not how it recovers, so this page makes no statement about
+recovery beyond survival.</p>
+
+<h2 id="signals">Joints, actions, contacts and tracking</h2>
+
+<p>The joint cycle, contact forces and torques of the transition are in <a href="#trot">Figure 6</a>. The policy's action
+distribution changes in two steps (Figure 10). Checkpoint 0 outputs nearly zero (mean |a| 0.013 in tanh units), so the PD
+targets stay at the home pose. Over the standing phase the deterministic actions spread while the policy's own standard
+deviation falls from 0.691 at k 0 to its minimum, 0.235, at k 9. Once the robot walks, the standard deviation rises again,
+to 0.324 at k 90, and the actions fill most of the range (mean |a| 0.396 at k 90) without saturating.</p>
+
+<figure class="wide"><img src="figures/dynamics/Cd_actions.svg" alt="Top: density of action values against environment steps, concentrated at zero at the start and spreading to about plus and minus 0.9 by 30 M steps; bottom: mean policy standard deviation falling from 0.69 to 0.24 by about 20 M steps and rising to about 0.32">
+<figcaption>Action distribution of run Cd on the B1 course: density of the deterministic action (tanh of the mean) over all 12
+joints at each checkpoint (log colour), and the mean standard deviation of the policy's tanh-Gaussian (softplus + 0.001, as
+in brax's <code>NormalTanhDistribution</code>), averaged over joints and the course (<code>dynamics/figs.py</code>,
+<code>fig_actions</code>).</figcaption></figure>
+
+<figure class="wide"><img src="figures/dynamics/Cd_tracking.svg" alt="Commanded and measured vx, vy and yaw rate over the 26 s course for checkpoints at 2.3, 6.9, 18.4 and 206.4 M steps: the final checkpoint follows every command; the 18.4 M checkpoint follows the yaw commands and moves slowly backward and in the walk-and-turn segment; the earlier ones respond only partly to yaw">
+<figcaption>Commanded (dashed) and measured body velocity over the whole B1 course for k 1, 3, 8 and 90
+(<code>dynamics/figs.py</code>, <code>fig_tracking</code>). The commanded-against-measured format follows
+<a href="references.html#hwangbo2019agile">Hwangbo et al. 2019</a>, Fig. S1.</figcaption></figure>
+
+<h2 id="generalisation">Generalisation over training</h2>
+
+<p>The battery tests every checkpoint on conditions it never trained on: terrain, the fixed command grid and friction on the
+course. Figure 12 gives the whole run on one time axis.</p>
+
+<figure class="wide"><img src="figures/dynamics/Cd_capabilities.svg" alt="Four panels over all 91 checkpoints: course tracking ratio per segment falling below 0.1 after about 30 M steps; push threshold at 10, then 30 N s, with occasional 40 N s and 40 N s at the end; terrain and grid survival percentages; exploit indicators with standing still falling from 1 to 0 by 22.9 M steps">
+<figcaption>The whole run on the battery (<code>dynamics/figs.py</code>, <code>fig_capabilities</code>): course tracking per
+segment, push threshold, rollouts without a fall on unseen terrain and on the command grid, and the exploit indicators of
+the previous section.</figcaption></figure>
+
+<h3 id="terrain">Unseen terrain</h3>
+
+<p>Survival alone misreads the first nine checkpoints. They never fall on terrain because they never leave the flat start
+zone: over k 0 to 8 the base ends every B4 rollout between x = −0.05 and 0.04 m, and the terrain begins at 0.5 m. Distance
+made good (Figure 13b) shows the real change at k 9 and 10. From then on, survival is lowest on 3 and 4 cm rough ground. The
+6 and 9 cm steps stop the robot near the edge, with a mean distance of 1.0 to 1.7 m from k 10 on, and only the 6 cm step
+ever causes a fall there. On the +15° slope it never gets past a mean of 1.6 m at
+any checkpoint; the final checkpoint ends at 0.76 to 1.11 m, where run C's final policy climbs to 2.44 to 2.57 m. The final
+checkpoint survives 63 of 65 rollouts, falling once each on 3 and 4 cm rough ground (seed 4). The policy is blind and trained
+on flat ground, so these numbers describe how a flat-ground gait degrades, not a terrain skill.</p>
+
+<figure class="wide"><img src="figures/site/dynamics_terrain.svg" alt="Two heatmaps, terrain settings by checkpoint: (a) survival out of 5 seeds, full everywhere except rough 3 and 4 cm from checkpoint 11, the downhill slopes at checkpoint 10 and a few steps late in training; (b) mean distance, near zero up to checkpoint 8, then close to 4.5 m on flat-like settings, about 1 m on the 15 degree slope and the 6 and 9 cm steps">
+<figcaption>B4 for every checkpoint of run Cd, terrain version 2 (drawn by <code>site/figscripts/dynamics.py</code>).
+(a) Rollouts without a fall, of 5 seeds. (b) Mean base x after 10 s or at the fall; the commanded distance is 4.5 m. Failure
+heatmaps over test conditions also appear in <a href="references.html#margolis2022wtw">Margolis and Agrawal 2022</a>,
+Fig. 8.</figcaption></figure>
+
+<figure><video src="media/dynamics/Cd_terrain_final.mp4" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Run Cd's final checkpoint (206 M steps) on the hardest setting of each terrain kind, seed 0, re-simulated from
+B4: rough 4 cm RMS, slope +15°, slope −15° and a 9 cm step, 10 s each. None of these four rollouts falls; on the step the
+front-left calf and the base touch the edge (<code>dynamics/videos.py</code>, <code>terrain</code>).</figcaption></figure>
+
+<h3 id="grid">Command grid</h3>
+
+<p>No rollout of the command grid falls, at any checkpoint (1729 rollouts). The fast turns, ±1.2 rad/s, are tracked from k 3,
+with the turning in place of the course: their error ratio drops from 0.998 and 1.000 at k 2 to 0.073 and 0.048. The slow
+turns, ±0.4 rad/s, are the worst-tracked command at 68 of the 71 checkpoints from k 20; this is run C's slow turn-in-place weakness, analysed on the <a
+href="failures.html#deadband-C">failure-analysis page</a>. The standing command is held to within 0.001 m/s by the standing
+checkpoints and worsens to 0.063 m/s at k 10, when the new trot keeps stepping under a zero command; by k 90 it is 0.004 m/s.
+Tracking-error heatmaps over the command space are adapted from <a href="references.html#margolis2022rapid">Margolis et al.
+2022</a>, Fig. 3b.</p>
+
+<figure class="wide"><img src="figures/site/dynamics_grid.svg" alt="Heatmap of tracking error ratio for 19 commands by 91 checkpoints: dark (no response) for all translation commands up to about checkpoint 9, light afterwards; yaw 1.2 rows light from checkpoint 3; yaw 0.4 rows stay mid-blue throughout">
+<figcaption>B3 for every checkpoint of run Cd: |error| / |command| per command, log colour; for the standing command, the
+speed error divided by 0.1 m/s. No rollout fell. Drawn by <code>site/figscripts/dynamics.py</code> from
+<code>B3[*].track</code>.</figcaption></figure>
+
+<h3 id="pushes">Pushes and friction</h3>
+
+<p>The push threshold is 10 N s at k 0 to 5 and 30 N s from k 6, the level it holds at 72 of the 91 checkpoints. It reaches
+40 N s at 12 checkpoints, first at k 34 and at the last three, and drops to 20 N s once, at k 31. The final checkpoint
+survives 40 N s both ways and falls at 50 N s, as run C's does on the same test (<a href="results.html#pushes">Results</a>).
+Friction (B5) causes no fall at any checkpoint; the final policies' B5 numbers are on the <a
+href="results.html#course-friction">results page</a>.</p>
+
+<h2 id="checkpoint-explorer">Checkpoint explorer</h2>
+
+<p>Choose a checkpoint with the slider or the arrow keys. The clip is 2 s of that checkpoint's own B1 rollout (t = 3 to 5 s,
+command 0.5 m/s), rendered from the recorded states; the table and traces are its battery results, from
+<code>site/data/explorer_Cd.json</code> (written by <code>dynamics/site_data.py</code>).</p>
+
+<div class="explorer" id="explorer" data-src="data/explorer_Cd.json" data-start="9">
+<p>The explorer needs JavaScript. Its data is <a href="data/explorer_Cd.json">explorer_Cd.json</a>.</p>
+</div>
+
+<h2 id="reproducibility">The same seed twice: C against Cd</h2>
+
+<p>C and Cd share configuration and seed; they differ in how often brax evaluates and saves (10 against 91 evaluations) and
+in its <code>num_resets_per_eval</code> (10 against 1). The step-0 parameters are identical. After that they diverge: the
+relative parameter distance ‖θ<sub>C</sub> − θ<sub>Cd</sub>‖ / ‖θ<sub>C</sub>‖ is 0.40 at 22.9 M steps and 0.97 at the end
+(<code>runs/Cd/compare_C.json</code>, recomputed in this page's smoke test). The behaviour agrees closely on the registered
+test: both pass P1 to P4, with 0.0117 m/s for Cd and 0.0120 m/s for C. On the battery both trot from 22.9 M steps and both
+end with a 40 N s push threshold; in between, the push thresholds differ at three of C's ten checkpoints (Figure 16). They part on terrain the
+policy never trained on: C's final policy climbs the +15° slope to 2.44 to 2.57 m, Cd's to 0.76 to 1.11 m.</p>
+
+<figure class="wide"><img src="figures/site/dynamics_c_cd.svg" alt="Three panels comparing run Cd's 91 checkpoints (line) with run C's 10 checkpoints (open circles): forward 0.5 m/s error on a log scale, both falling below 0.1 at 22.9 M steps; push threshold, both 30 then 40 N s at the end; terrain survival, both between 86 and 100 percent">
+<figcaption>Run C at its ten checkpoints (open circles) and run Cd at all 91 (line and dots), on the same battery: (a) speed
+error on the forward 0.5 m/s segment, (b) push threshold, (c) B4 rollouts without a fall. From
+<code>runs/{C,Cd}/battery/ckpt_*/summary.json</code>.</figcaption></figure>
+
+<div class="remark error"><p><span class="label">Cause of the divergence: not settled</span>D16 expected Cd to repeat C step
+for step, since both reset every environment after every epoch of 14 training steps and split the training keys in the same
+order. D17 was later corrected to say the divergence is not GPU nondeterminism alone, because Cd resets once per evaluation
+where C resets ten times. We read brax 0.14.2's training loop (<code>brax/training/agents/ppo/train.py</code>, the loop over
+<code>num_resets_per_eval</code>) for this page: it splits a new epoch key and resets the environments after every epoch in
+both settings, which is D16's description, and the evaluations between epochs use a key of their own. We could not confirm the
+mechanism the D17 correction names. A cause the record does support is that this GPU stack is not bitwise reproducible: the
+same environment run twice differs by 4.4e-4 m (DECISIONS D6). Which of these produces a relative distance of 0.40 by
+22.9 M steps has not been tested, so we do not attribute it.</p></div>
+
+<h3 id="other-runs">The other runs at their checkpoints</h3>
+
+<p>Runs A to D have 5 to 10 checkpoints each, too coarse to show the transition, but the battery was run on them too. Runs A
+and A2, with the registered reward, never move forward: their course error at 0.5 m/s stays within 0.02 m/s of the
+command. A3, B, C and D track that segment to within 0.06 m/s at their 45.9 M checkpoint. The design decisions behind these runs are on the <a href="experiments.html#runs">experiments
+page</a>.</p>
+
+<figure class="wide"><img src="figures/dynamics/methods_comparison.svg" alt="Four panels against environment steps for runs A, A2, A3, B, C and D: training speed error, course forward error on a log scale, push threshold and terrain distance; A and A2 stay at the starting level in every panel">
+<figcaption>Runs A, A2, A3, B, C and D at their checkpoints (<code>dynamics/figs.py</code>, <code>fig_methods</code>):
+training evaluation speed error per step, course error at 0.5 m/s, push threshold, and mean B4 distance in 10 s. Run colours
+as on every page.</figcaption></figure>
+</article>

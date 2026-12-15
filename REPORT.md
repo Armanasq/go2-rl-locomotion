@@ -15,60 +15,64 @@ Sources read, cited by letter:
 
 ## Self-reported errors (all steps, newest first)
 
-1. **Step 11: one command ran without `CUDA_VISIBLE_DEVICES=1`, against the GPU1-only rule.** At 15:46 a sensor listing for the G1 model started `.venv-hum` Python with no device mask. JAX tried to open GPU0, failed with CUDA_ERROR_OUT_OF_MEMORY, and the script exited before any computation. The listing was rerun on CPU (`JAX_PLATFORMS=cpu`). Every queue script sets the mask itself. Listed for Arman
-2. **Steps 10 and 11: I deleted files outside `~/go2-nav-sim`, against a standing rule.** `rm -rf humanoid/runs/G1_smoke` (the config and log of my own failed smoke, written minutes before) and `shutil.rmtree` of `_site/` in `site/build.py` on every build. The build no longer deletes; no other deletes are in my scripts (grep). Listed for Arman
-3. **Step 11: `humanoid/train_g1.py` read `num_timesteps` after removing it from the config**, so the first G1 smoke died at its first progress call after 16 min of compilation (0.27 GPU-h)
-4. **Step 11: `export_check.py` hard-coded the 48-number observation**, so the queue stopped at the N smoke's export check. The size is now read from the normaliser
-5. **Step 10: battery test B5 never changed friction.** It set the floor's friction, and the feet's priority 1 makes MuJoCo use the foot's. Found by the failures-page check; fixed, smoke check S6 added, rerun on all checkpoints (D18)
-6. **Step 10: the five slope seeds of battery test B4 were one rollout**, because the slope had no seed term. Found by the results-page check; fixed (terrain version 2, smoke_terrain_seeds), rerun (D18)
-7. **Step 10: two wrong sentences in DECISIONS.** D16 said C's 22.9 M checkpoint walks in the step 4 video (there is no such checkpoint in it); D17 said Cd isolates GPU nondeterminism (its reset schedule differs from C's). Both corrected in place
-8. **Step 2 text: the critic input was described wrongly** (world angular velocity; the code has base height), and README presented brax's advantage as textbook GAE. Both corrected (D18)
-9. **Steps 4 to 9: my scan for warnings grepped for "warn"** and missed XLA's glog lines (`W1215 ... DynamicSliceFusionRewriterV2`, 9 per run). They report an optimisation XLA skipped, not a numerical problem; the traces and export checks pass. Logged as a finding
-10. **GPU ledger: rendering was not counted**, though PREREG counts it. An upper-bound estimate (0.42 GPU-h) is now in the ledger and later rendering is timed
-11. **Step 4: I blamed run A's first crash on my own concurrent GPU job (D6), and that was wrong.** Run alone, A died again at
+1. **Step 11: my correction to D17 was wrong.** I wrote that Cd's reset schedule differs from C's. brax's training loop
+   resets after every epoch in both runs, with the same keys (found by the dynamics-page agent; brax `ppo/train.py` lines
+   806 to 823). D17 and step 10 now say so. REPORT step 10 also had the push threshold reaching 30 N s at checkpoint 9;
+   the data say checkpoint 6
+2. **Step 11: one command ran without `CUDA_VISIBLE_DEVICES=1`, against the GPU1-only rule.** At 15:46 a sensor listing for the G1 model started `.venv-hum` Python with no device mask. JAX tried to open GPU0, failed with CUDA_ERROR_OUT_OF_MEMORY, and the script exited before any computation. The listing was rerun on CPU (`JAX_PLATFORMS=cpu`). Every queue script sets the mask itself. Listed for Arman
+3. **Steps 10 and 11: I deleted files outside `~/go2-nav-sim`, against a standing rule.** `rm -rf humanoid/runs/G1_smoke` (the config and log of my own failed smoke, written minutes before) and `shutil.rmtree` of `_site/` in `site/build.py` on every build. The build no longer deletes; no other deletes are in my scripts (grep). Listed for Arman
+4. **Step 11: `humanoid/train_g1.py` read `num_timesteps` after removing it from the config**, so the first G1 smoke died at its first progress call after 16 min of compilation (0.27 GPU-h)
+5. **Step 11: `export_check.py` hard-coded the 48-number observation**, so the queue stopped at the N smoke's export check. The size is now read from the normaliser
+6. **Step 10: battery test B5 never changed friction.** It set the floor's friction, and the feet's priority 1 makes MuJoCo use the foot's. Found by the failures-page check; fixed, smoke check S6 added, rerun on all checkpoints (D18)
+7. **Step 10: the five slope seeds of battery test B4 were one rollout**, because the slope had no seed term. Found by the results-page check; fixed (terrain version 2, smoke_terrain_seeds), rerun (D18)
+8. **Step 10: two wrong sentences in DECISIONS.** D16 said C's 22.9 M checkpoint walks in the step 4 video (there is no such checkpoint in it); D17 said Cd isolates GPU nondeterminism (its reset schedule differs from C's). Both corrected in place
+9. **Step 2 text: the critic input was described wrongly** (world angular velocity; the code has base height), and README presented brax's advantage as textbook GAE. Both corrected (D18)
+10. **Steps 4 to 9: my scan for warnings grepped for "warn"** and missed XLA's glog lines (`W1215 ... DynamicSliceFusionRewriterV2`, 9 per run). They report an optimisation XLA skipped, not a numerical problem; the traces and export checks pass. Logged as a finding
+11. **GPU ledger: rendering was not counted**, though PREREG counts it. An upper-bound estimate (0.42 GPU-h) is now in the ledger and later rendering is timed
+12. **Step 4: I blamed run A's first crash on my own concurrent GPU job (D6), and that was wrong.** Run alone, A died again at
    exactly the same step. The real cause, found by counting Warp's cached CUDA graphs, was one new graph per brax epoch (D7).
    Two crashed attempts and four diagnosis runs cost 0.47 GPU-h of the 3.0 budget.
-12. **Step 4: my first run monitor could never fire.** Its `pgrep` matched its own command line, and `cut` buffered the
+13. **Step 4: my first run monitor could never fire.** Its `pgrep` matched its own command line, and `cut` buffered the
    matching lines. I found this only because I checked GPU memory by hand.
-13. **Step 4: my DR edit changed the compiled program with DR off** (three unused state fields). Found by the compiled-program
+14. **Step 4: my DR edit changed the compiled program with DR off** (three unused state fields). Found by the compiled-program
    test I wrote after the bitwise test turned out to be impossible on this GPU (D6). Fixed before any DR run.
-14. **Step 4: D0 written as a bitwise GPU comparison** without first checking that the GPU is bitwise reproducible. It is
+15. **Step 4: D0 written as a bitwise GPU comparison** without first checking that the GPU is bitwise reproducible. It is
    not (Warp atomics: the same env twice differs by 4.4e-4 m after 100 steps).
-15. **Step 2: `naconmax` misread** as per-env; Warp treats it as the batch budget, so 63 of 64 robots fell through the floor and
+16. **Step 2: `naconmax` misread** as per-env; Warp treats it as the batch budget, so 63 of 64 robots fell through the floor and
    reward metrics reached 1e15. I had filtered Warp's overflow warning out of the log with grep, which hid it.
-16. **Step 2: my env replaced brax's metrics dict** and dropped its `reward` key; brax failed at the first eval.
-17. **Step 2: `train.py` docstring** said one learned std per action; the checkpoint shows a state-dependent std (128 × 24
+17. **Step 2: my env replaced brax's metrics dict** and dropped its `reward` key; brax failed at the first eval.
+18. **Step 2: `train.py` docstring** said one learned std per action; the checkpoint shows a state-dependent std (128 × 24
    output layer).
-18. **Step 2: first random-policy video played 1.2 × too fast** (frame stride instead of frame times).
-19. **Step 1: two bugs in my own sag diagnosis**: T1 had a sign error; T2's pass flag let a negative ratio through.
-20. **Step 1: guessed clock times** in smoke docstrings, replaced with file modification times.
-21. **Step 0: the throughput docstring** promised an MJX-against-CPU check the code did not run; claim removed.
-22. **Step 0: the first 4096/8192-env Warp runs** died of out-of-memory because JAX preallocates 75 % of the GPU.
-23. **Export check: first FAIL** (1.0e-3 against 1e-5) was GPU TF32 matrix multiplies in brax's inference, not my export
+19. **Step 2: first random-policy video played 1.2 × too fast** (frame stride instead of frame times).
+20. **Step 1: two bugs in my own sag diagnosis**: T1 had a sign error; T2's pass flag let a negative ratio through.
+21. **Step 1: guessed clock times** in smoke docstrings, replaced with file modification times.
+22. **Step 0: the throughput docstring** promised an MJX-against-CPU check the code did not run; claim removed.
+23. **Step 0: the first 4096/8192-env Warp runs** died of out-of-memory because JAX preallocates 75 % of the GPU.
+24. **Export check: first FAIL** (1.0e-3 against 1e-5) was GPU TF32 matrix multiplies in brax's inference, not my export
     (section "Export and harness smoke").
-24. **The registered reward did not walk.** Runs A and A2 used it, 0.61 GPU-h. A3 changed two weights after that (D9). A3
+25. **The registered reward did not walk.** Runs A and A2 used it, 0.61 GPU-h. A3 changed two weights after that (D9). A3
     passes the registered criteria, but it is not the registered run.
-25. **Run B misses P2** (0.0442 m/s against 0.033). It is a known miss, the threshold is unchanged, and the cause is measured:
+26. **Run B misses P2** (0.0442 m/s against 0.033). It is a known miss, the threshold is unchanged, and the cause is measured:
     a deadband edge at two commands (D12).
-26. **EGL rendering was not pinned to GPU1** until 08:33 (D13). The measured default is GPU1, but the earlier renders were not
+27. **EGL rendering was not pinned to GPU1** until 08:33 (D13). The measured default is GPU1, but the earlier renders were not
     checked at the time.
-27. **My "usable range" statistic in PREREG addendum 1 was badly designed.** It requires contiguity from 0, so a deadband
+28. **My "usable range" statistic in PREREG addendum 1 was badly designed.** It requires contiguity from 0, so a deadband
     of 0.1 m/s makes it 0 on every axis, even though the policy tracks −1.0 to 1.5 m/s. I report it as registered, with a
     description beside it (step 7).
-28. **The fixed commands of module 16 have nothing below 0.25 m/s.** That is why P1 to P4 could not see the deadband. I chose
+29. **The fixed commands of module 16 have nothing below 0.25 m/s.** That is why P1 to P4 could not see the deadband. I chose
     them in the PREREG to match module 16, and did not add small commands.
-29. **My explanation of the deadband was wrong in its mechanism** (step 7). I compared module 09's gait with A3's, which mixes
+30. **My explanation of the deadband was wrong in its mechanism** (step 7). I compared module 09's gait with A3's, which mixes
     gait cost into tracking error. Holding the gait fixed shows the reward is flat between undershoot and exact tracking
     (D14). The correction is in step 7; run C (step 8) acts on it.
-30. **The evaluation venv was built unpinned.** go2-nav-sim's `modules/setup.sh` installed the newest MuJoCo (4.1.0). That
+31. **The evaluation venv was built unpinned.** go2-nav-sim's `modules/setup.sh` installed the newest MuJoCo (4.1.0). That
     broke go2-nav-sim module 03's RK4-order check, which was written for MuJoCo 3.x (MuJoCo 4.0 made RK4 fourth order on
     free joints). It was fixed in go2-nav-sim: the check now follows the installed version, the order fit drops round-off
     points, and the orientation measure was made precise. This repository now pins both environments
     (`requirements-eval.txt`, `requirements-rl.txt`).
-31. **go2-nav-sim module 10's timing test failed in a whole-suite run.** Its one-BLAS-thread setting came after numpy had
+32. **go2-nav-sim module 10's timing test failed in a whole-suite run.** Its one-BLAS-thread setting came after numpy had
     loaded, so it was ignored; p95 was 1.2 s against 15 ms. Found by a controlled test and fixed in go2-nav-sim (a run-time
     thread limit).
-32. **After the move to this repository, `render_saved.py` wrote into the old folder**, from an absolute path stored in the
+33. **After the move to this repository, `render_saved.py` wrote into the old folder**, from an absolute path stored in the
     trajectory file. Fixed: it always writes to `media/`.
 
 ---
@@ -795,20 +799,21 @@ PREREG addendum 5; budget in D16. Run Cd repeats C with a checkpoint every epoch
 - Stride frequency jumps from 0 to 2.0 Hz at checkpoint 9 and settles near 2.7 Hz.
 - After about 115 M steps the diagonal phases drift from 0.5. Some checkpoints are labelled asymmetric trot, and a few
   irregular.
-- The push threshold (both directions survived) rises from 10 N s at checkpoint 0 to 30 N s at checkpoint 9, and to 40 N s
-  first at checkpoint 34.
+- The push threshold (both directions survived) is 10 N s for checkpoints 0 to 5, 30 N s from checkpoint 6, before
+  the first forward steps, and 40 N s first at checkpoint 34.
 - Checkpoint 0 survives every terrain because it does not move. Terrain is therefore reported as distance travelled, not
   survival (`figures/dynamics/methods_comparison.png`).
 - Figures: `figures/dynamics/Cd_*.png`. Videos: `media/dynamics/Cd_grid`, `Cd_timelapse` (synchronised with the learning
-  curve), `Cd_failures`, `Cd_terrain`, and `Cd_clips/` with one 2 s clip per checkpoint. Website: dynamics.html.
+  curve), `Cd_failures`, `Cd_terrain_final` (final checkpoint only), and `Cd_clips/` with one 2 s clip per checkpoint. Website: dynamics.html.
 
-**Same seed, different reset schedule (C against Cd).**
+**Same seed, same reset schedule (C against Cd).**
 - The step-0 parameters are identical. The relative parameter distance is 0.40 at 22.9 M steps and 0.97 at the end
   (`runs/Cd/compare_C.json`).
 - Behaviour agrees: both trot from 22.9 M, and on the registered CPU test Cd gives 0.0117 m/s against C's 0.0120.
   P1 to P4 PASS (`results.json`).
-- The difference is not GPU nondeterminism alone. Cd resets once per evaluation where C resets 10 times, so the
-  environment random streams differ from the first epoch (D17, corrected).
+- Both runs reset after every epoch with the same key splits (brax 0.14.2 `ppo/train.py` lines 806 to 823: C runs
+  9 × 10 epochs, Cd 90 × 1). The one known difference is the GPU's run-to-run nondeterminism (D6). No test shows it is
+  the only one.
 
 **Defects found in this step and fixed (D18):** B5 did not change friction, and the slope seeds were copies of one run.
 Both tests were rerun on every checkpoint, before any figure used them.

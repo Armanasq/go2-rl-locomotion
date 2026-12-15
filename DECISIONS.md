@@ -120,9 +120,11 @@ me with a test or by reading the code before anything changed.
   estimation matters. No humanoid or whole-body work.
 - What training can address now:
   1. **Seeds.** C with seeds 1 and 2 (`C_s1`, `C_s2`). With seed 0 that is three seeds for the headline configuration.
-     Cd, a second run of seed 0, shows what a changed reset schedule does at the same seed. [Corrected after Cd finished:
-     the line first said Cd isolates GPU nondeterminism. It cannot, because Cd resets once per evaluation where C resets
-     10 times, so the environment random streams differ from the first epoch.] Measured: identical step-0 parameters, and
+     Cd, a second run of seed 0, shows how far GPU run-to-run nondeterminism moves training. [A correction made after Cd
+     finished said the reset schedules differ. That correction was wrong. In brax 0.14.2 `ppo/train.py` lines 806 to 823,
+     both C (9 × 10 epochs) and Cd (90 × 1) reset after every epoch, with the same key splits. The schedule and the keys
+     are the same. The one known difference is the GPU's run-to-run nondeterminism (D6: 4.4e-4 m after 100 steps); no
+     test shows it is the only one.] Measured: identical step-0 parameters, and
      relative parameter distance 0.40 at 22.9 M and 0.97 at the end (`runs/Cd/compare_C.json`).
   2. **No base velocity.** `N` is C with the base linear velocity removed from the policy observation (45 numbers, not
      48; the critic keeps it). On hardware this number needs an estimator, and noisy or biased estimates are a known
