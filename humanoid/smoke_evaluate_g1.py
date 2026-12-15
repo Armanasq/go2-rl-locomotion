@@ -41,6 +41,9 @@ def main(pkl):
           and 'trace_pos_mm_0.5s' in j and math.isfinite(j['trace_pos_mm_0.5s']) and 'reset_obs_maxdiff' in j)
     out['E3'] = dict(pass_=bool(ok), trace_pos_mm=j.get('trace_pos_mm_0.5s'))
     out['pass_'] = all(out[k]['pass_'] for k in ('E1', 'E2', 'E3'))
+    # DECISIONS D23: E1 waived for the critic-only privileged_state (cause found by test); the policy observation still <= 1e-5
+    out['E1_policy_obs_pass'] = bool(d1['state'] <= 1e-5)
+    out['pass_with_D23_waiver'] = bool(out['E1_policy_obs_pass'] and out['E2']['pass_'] and out['E3']['pass_'])
     (HERE / 'smoke_evaluate_g1.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1)); print('SMOKE', 'PASS' if out['pass_'] else 'FAIL')
 

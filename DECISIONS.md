@@ -4,6 +4,29 @@ Each entry: decision, options, measured evidence, choice, why, what would revers
 `date -u` (tts), which runs 48 min 21 s behind real UTC (measured 2026-12-15 against an HTTPS `Date` header:
 machine 05:10:56Z, header 05:59:17 GMT). Real UTC = machine + 0:48:21.
 
+## D23. G1 evaluation smoke: E1 waived for the critic-only observation, by Arman's delegation (machine 16:22Z)
+
+- Result: the evaluation smoke (`humanoid/smoke_evaluate_g1.py`, criteria written before the run) gave E2 PASS (velocimeter
+  against finite difference, 2.4e-4 m/s, limit 0.01), E3 PASS (output complete; MJX against CPU pelvis trace 1.73 mm over
+  0.5 s, P4's limit 5 mm), and E1 FAIL. At the reset state the policy observation (`state`) agrees to 3.0e-8, but the
+  critic's `privileged_state` differs by 0.589, against the registered 1e-5 for "the observation".
+- Cause, found by test (`humanoid/diag_reset_qacc.py`, prediction written first): only the accelerometer differs
+  (`humanoid/diag_reset_obs.py`), because qacc differs. Playground's model runs Newton for 3 iterations, and at reset there
+  is no warm start. MJX and the C library stop at different unconverged solutions: qacc differs by 139.7 (largest
+  |qacc| 446). With 200 iterations both converge (the C solver in 9) and agree to 7.96e-3, relative 1.8e-5.
+- Who decides: under the smoke rule only Arman waives a failed check. Arman delegated this decision on 15 Dec ("you should
+  find the best answer to those question and decide it by your own").
+- Options: (a) keep G1 stopped; (b) waive E1 for `privileged_state` only, keep it for `state`; (c) change the evaluation
+  so the check passes, for example by copying MJX's qacc into the CPU state or raising the solver iterations.
+- Choice: (b). The policy never reads `privileged_state`; only the critic does in training, and the evaluation does not use
+  it. The quantity that differs is a property of Playground's solver setting, not of this evaluation, and the cause is
+  shown. (c) would change what is compared after a failure, which the smoke rule forbids. (a) would drop the humanoid
+  work for a value that does not enter the test.
+- Recorded without editing the result: `smoke_evaluate_g1.json` keeps `pass_: false` and gains
+  `pass_with_D23_waiver`, which requires E1 on `state`, E2 and E3. The G1 queue reads that flag.
+- Reverse if: any registered G1 measure (G1-P1 to G1-P4) reads `privileged_state`, or the policy-observation difference
+  exceeds 1e-5 on the full run's checkpoint.
+
 ## D22. Battery traces stay out of git (machine 15:52Z)
 
 - Evidence: the files to commit total 607 MB. Of that, 387 MB is the 166 battery trace files (`runs/*/battery/*/B*.npz`, 250 Hz

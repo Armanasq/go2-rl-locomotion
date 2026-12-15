@@ -7,8 +7,8 @@ log() { echo "[$(date -u +%H:%M:%SZ)] $*"; }
 ledger() { echo "| $1 | $2 → $(date -u +%H:%M:%S) | $(python3 -c "import datetime as d; a=d.datetime.strptime('$2','%H:%M:%S'); b=d.datetime.strptime('$(date -u +%H:%M:%S)','%H:%M:%S'); print(round(((b-a).seconds)/3600, 3))") | | $3 |" >> GPU_LEDGER.md; }
 while tmux has-session -t run-go2-queue 2>/dev/null; do sleep 60; done
 log "D17 queue finished"
-python3 -c "import json,sys; sys.exit(0 if json.load(open('humanoid/smoke_evaluate_g1.json'))['pass_'] else 1)" \
-  || { log "evaluation smoke not PASS: G1 not started"; exit 1; }
+python3 -c "import json,sys; sys.exit(0 if json.load(open('humanoid/smoke_evaluate_g1.json'))['pass_with_D23_waiver'] else 1)" \
+  || { log "evaluation smoke not PASS (with the D23 waiver): G1 not started"; exit 1; }
 log "G1 starts"
 T=$(date -u +%H:%M:%S)
 timeout 6h .venv-hum/bin/python humanoid/train_g1.py --name G1 --seed 0 > humanoid/runs_G1_train.log 2>&1; st=$?

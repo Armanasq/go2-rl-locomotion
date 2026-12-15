@@ -54,4 +54,7 @@ CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2
 | Hero still re-render (EGL, GPU1) | 15:42:51 → 15:42:53 | 0.01 | | rendering, timed |
 | Hero still re-render 2 (EGL, GPU1) | 15:43:07 → 15:43:09 | 0.01 | | rendering, timed |
 | Hero still re-render 3 (EGL, GPU1) | 15:43:52 → 15:43:55 | 0.01 | | rendering, timed |
-| G1 training smoke, attempt 2 (D20) | 15:15:33 → 15:55:13 | | | shared GPU1 with the D17 queue |
+| G1 training smoke, attempt 2 (D20) | 15:15:33 → 15:55:13 | 0.661 | | shared GPU1 with the D17 queue |
+| C_s1 (D17: C, seed 1) + export check + 3 traces | 15:38:36 → 16:15:16 | 0.611 | | finished 200 M |
+| G1 evaluation smoke (addendum 7): E1 FAIL, E2 and E3 PASS (D23) | 15:55:42 → 16:20:01 | 0.405 | | shared GPU1 with the D17 queue |
+| G1 E1 diagnosis (diag_reset_obs.py, diag_reset_qacc.py) | CPU only | 0 | | no GPU |

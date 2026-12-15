@@ -1,0 +1,2 @@
+C_s1 {'P1': True, 'P2': True, 'P3': True, 'P4': True, 'all_pass': True} exy_mean 0.0129 falls 0 sweep_falls 0 profile falls 0
+known answer m09 {'measured': 0.016446061797238447, 'module16': 0.016446061797238665, 'pass_': True}

@@ -1,0 +1,6 @@
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iterations   3: ncon cpu 6, max|qacc_cpu - qacc_mjx| 1.3972e+02, max|qacc| 4.456e+02, cpu solver iters 3
+iterations 200: ncon cpu 6, max|qacc_cpu - qacc_mjx| 7.9582e-03, max|qacc| 4.461e+02, cpu solver iters 9
+reset qacc from Playground vs CPU 3-iteration: 139.72390162234439
+EXIT

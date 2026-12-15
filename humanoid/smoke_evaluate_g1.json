@@ -1,0 +1,21 @@
+{
+ "E2": {
+  "max_err": 0.00023680855152351243,
+  "final_speed": 0.26445651079199534,
+  "pass_": true
+ },
+ "E1": {
+  "maxdiff": {
+   "state": 2.9802322387695312e-08,
+   "privileged_state": 0.5891603827476501
+  },
+  "pass_": false
+ },
+ "E3": {
+  "pass_": true,
+  "trace_pos_mm": 1.726085527268717
+ },
+ "pass_": false,
+ "E1_policy_obs_pass": true,
+ "pass_with_D23_waiver": true
+}
