@@ -98,6 +98,18 @@ and adds a narrow one (σ 0.01) for precision near the command.
 
 ![extensions](../figures/step7_A3_extensions.png)
 
+## Closing the gaps: runs C and D
+
+Run C keeps the broad tracking kernel and adds a narrow one (σ 0.01), with friction and push randomisation. Its mean speed
+error is 0.0120 m/s, below module 09's 0.0164, with no falls and a friction sweep that stays flat. The forward and lateral
+deadband is gone.
+
+Slow turns in place remained. At 0.2 rad/s C turned at 0.07, although its reward favoured turning correctly. The command
+sampler produced such commands only 1.3 % of the time. Run D raised that to about 6 %, which fixed ±0.4 rad/s but not
+±0.2 rad/s. That last gap is open, and the REPORT says so.
+
+![C extensions](../figures/step7_C_extensions.png)
+
 ## Domain randomisation
 
 Run B trains the same policy with randomised foot friction (0.2 to 1.2), base mass (−1 to +2 kg) and random velocity kicks.

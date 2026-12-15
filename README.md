@@ -3,7 +3,9 @@
 A Unitree Go2 learns to walk with no expert, no reference gait and no imitation data. A neural network policy starts from
 random weights and is trained with proximal policy optimisation (PPO) on 8192 parallel copies of the robot on one GPU (MuJoCo
 MJX, Warp backend). The trained policy is then evaluated in plain CPU MuJoCo against hand-designed and imitation-learned
-controllers on identical commands. Every number in this repository comes from a script in it, with the criteria written
+controllers on identical commands. The best policy (run C) tracks module 16's 10 fixed commands with a mean speed error of 0.0120 m/s and no falls, lower
+than the hand-designed controller it is compared with (0.0164 m/s), across friction 0.25 to 1.0 and lateral pushes up to
+40 N s. Every number in this repository comes from a script in it, with the criteria written
 before the run (PREREG.md) and every decision recorded with its evidence (DECISIONS.md).
 
 This project builds on [go2-nav-sim](https://github.com/Armanasq/go2-nav-sim) (Go2 model loader, the pinned MuJoCo Menagerie
@@ -212,7 +214,10 @@ XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python smoke/smoke_sim2sim_trac
 | numpy policy vs brax inference (A3) | 1.1e-6 | ≤ 1e-5 | `runs/A3/export_check.json`, `test_m16b.py` |
 
 | P1 to P4, run B (friction, mass, kicks DR) | 0 falls; **0.0442 m/s**; 0/21; ≤ 0.0025 mm | as above | `runs.B`; P2 is a known miss (`KNOWN_MISSES`, D12) |
-| lateral push survived while walking 0.5 m/s, A3 / B | 15 / 40 N s | none registered | `runs/<name>/eval_*pushes*.json` |
+| P1 to P4, run C (second narrow tracking kernel, friction and kick DR) | 0; **0.0120 m/s**; 0/21; ≤ 0.00075 mm | as above | `runs.C`, all PASS |
+| P1 to P4, run D (C plus turn-in-place sampling) | 0; **0.0118 m/s**; 0/21; ≤ 0.00078 mm | as above | `runs.D`, all PASS |
+| no deadband (C-D, D-D): every grid command ≥ 0.1 m/s or ≥ 0.2 rad/s within max(0.05, 0.2\|c\|) | vx and vy pass; turning in place at ±0.2 rad/s fails (C and D) | PREREG addenda 3 and 4 | `runs/{C,D}/extend.json`; FAIL, cause partly found (D15) |
+| lateral push survived while walking 0.5 m/s, A3 / B / C / D | 15 / 40 / 40 / 50 N s | none registered | `runs/<name>/eval_*pushes*.json` |
 
 A3 is the third run (D8, D9). The registered reward (runs A and A2) did not walk; the thresholds did not move.
 
@@ -228,13 +233,17 @@ Comparison on identical commands, other controllers from module 16's `results.js
 
 | Controller | Falls (10) | Mean speed error (m/s) | Max yaw-rate error (rad/s) | Sweep falls (21) |
 |---|---|---|---|---|
+| **PPO C, from scratch** | 0 | **0.0120** | 0.0298 | 0 |
+| PPO D, from scratch | 0 | 0.0118 | 0.0676 | 0 |
 | PPO A3, from scratch | 0 | 0.0297 | 0.0331 | 0 |
 | module 09 | 0 | 0.0164 | 0.0015 | 2 |
 | DAgger (imitates module 09) | 0 | 0.0166 | 0.0018 | 0 |
 | module 09 + CEM gait | 0 | 0.0027 | 0.0013 | 0 |
 | module 10 MPC | 0 | 0.0034 | 0.0011 | |
 
-Mechanical power on the same 40 s profile: A3 68 W mean Σ|τ q̇|, module 09 241 W.
+Mechanical power on the same 40 s profile: A3 68 W, C 82 W, D 79 W mean Σ|τ q̇|; module 09 241 W.
+
+![C tracking](figures/step5_C_tracking.png)
 
 ## Failure analysis
 

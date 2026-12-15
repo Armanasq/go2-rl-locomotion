@@ -22,6 +22,12 @@ machine 05:10:56Z, header 05:59:17 GMT). Real UTC = machine + 0:48:21.
   - The default env is unchanged (HLO test).
 - Budget: 4.32 GPU-h used of 5.3 (D14). Run D, about 0.7 h with checks, fits inside it; no further extension.
 - Reverse if: D fails C-D in place too. Then coverage is not the whole cause, and it is reported as such.
+- **Outcome:** D passes D-P1 to D-P4 (0.0118 m/s). **D-D FAIL.**
+  - Turning in place at ±0.4 rad/s is now in the band (0.331, −0.380).
+  - At ±0.2 rad/s it is not (0.057, −0.129).
+  So coverage was part of the cause, not all of it. The rest is not found: untested hypothesis, gyro observation noise
+  (±0.2 rad/s) as large as the command. No budget is left for another run (5.08 of 5.3 GPU-h). D also has a larger yaw-rate
+  error on the fixed commands (0.068 against C's 0.030); C and D are both reported, and neither dominates.
 
 ## D14. Run C: a narrow second tracking kernel, friction and kick DR; selection rule written before the check (machine 11:32Z)
 

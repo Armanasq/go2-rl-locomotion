@@ -694,3 +694,73 @@ The gap is training coverage. Run D (step 9) tests that.
 flat near the target, a reward-shape problem that the gait-fixed reward test exposed. For slow turns in place the reward was
 right and the data were missing, a coverage problem that only a frequency count of the sampler exposed. The fixed commands
 could see neither.
+
+---
+
+## Step 9. Run D: training coverage for slow turns in place
+
+**Goal.** Test D15's cause for C's remaining failure. C undershoots slow turns in place, and such commands are 1.26 % of
+training under Playground's sampler.
+
+**What was implemented.** `sample_command_turn` (`go2_env.py`): after Playground's sampler, a resampled command becomes a
+turn in place (0, 0, U(−1.2, 1.2)) with probability 0.15. That raises slow turns in place to about 6 % of commands.
+
+**Tests.**
+- Unit test: in-place fraction 0.16575 against the hand value 0.16594 (Monte Carlo, 200 000 keys).
+- The default env's compiled graph is unchanged (HLO test PASS).
+- Training smoke of 3.3 M steps: PASS.
+
+Registered as PREREG addendum 4 before launch. Everything else is as in C.
+
+**Results** (`results.json`, `runs/D/`):
+
+| | C | **D** |
+|---|---|---|
+| P1 / P3 falls | 0 / 0 | **0 / 0** |
+| P2 mean speed error (m/s) | 0.0120 | **0.0118** |
+| max speed error, 10 commands (m/s) | 0.024 | 0.036 |
+| max yaw-rate error, 10 commands (rad/s) | 0.030 | 0.068 |
+| sweep error, μ 0.25 → 1.0 (m/s) | 0.012 → 0.014 | 0.018 → 0.021 |
+| push survived (N s) | 40 | **50** |
+| turn in place 0.4 / −0.4 rad/s | 0.270 / −0.309 | **0.331 / −0.380** (in band) |
+| turn in place 0.2 / −0.2 rad/s | 0.078 / −0.069 | 0.057 / −0.129 (out of band) |
+| P4 trace, 0.5 s | ≤ 0.00075 mm | ≤ 0.00078 mm |
+
+D passes D-P1 to D-P4.
+
+**D-D: FAIL.** More coverage fixed ±0.4 rad/s and improved −0.2 rad/s. It did not fix +0.2 rad/s, which got slightly worse.
+So coverage was part of the cause, not all of it. As written in D15, that is reported as such.
+
+The remaining cause at ±0.2 rad/s is **not found**. One hypothesis, untested: the training observation adds gyro noise of up
+to ±0.2 rad/s (Playground's noise model), the same size as the command. Testing it needs another training run, and only
+0.22 GPU-h of the 5.3 are left.
+
+D also pays elsewhere: a larger yaw-rate error on the fixed commands (0.068 against 0.030) and a higher sweep error. Neither
+C nor D dominates the other:
+- C tracks the registered commands better.
+- D turns slowly in place better and survives larger pushes.
+
+![C and D curves](figures/step9_C_D_curves.png)
+
+![D extensions](figures/step7_D_extensions.png)
+
+![D checkpoints](media/step4_D_checkpoints.gif) ([mp4](media/step4_D_checkpoints.mp4)); sim-to-sim profile:
+![D profile](media/step5_D_profile.gif) ([mp4](media/step5_D_profile.mp4))
+
+**What I learned.** A deadband at the smallest commands can have more than one cause. A fix of the most likely one has to be
+tested against the same grid, and the grid showed this fix was only partial. Without the registered grid, the ±0.4 rad/s
+improvement would have read as a fix.
+
+---
+
+## Final state against the brief
+
+| Item | Status |
+|---|---|
+| Steps 0 to 6 of the brief | done; evidence in steps 0 to 6 above |
+| First policy (A3) against the PREREG | P1 to P4 PASS (third run, reward changed after registration: D9) |
+| DR run B | P2 FAIL (known miss, D12) |
+| DR ablation, one change at a time | done (step 6), one seed per run |
+| Turning, backward, lateral (extensions) | done (steps 7 to 9). Forward −1.0 to 1.5 m/s and lateral ±0.8 m/s tracked from C on. **Slow turning in place at ±0.2 rad/s is not fixed** (C-D and D-D FAIL). |
+| Terrain | **not done**: no budget (5.08 of 5.3 GPU-h used) |
+| Best policies | C (registered commands: 0.0120 m/s, below module 09 and DAgger) and D (slow turns, pushes up to 50 N s) |

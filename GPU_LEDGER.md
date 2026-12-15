@@ -41,3 +41,5 @@ CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2
 | C (A3 + fine tracking kernel, friction + kick DR, D14) | 11:44:25 → 12:24:34 | 0.669 | 4.29 | finished 200 M |
 | C export check, 3 sim-to-sim traces | 12:24:43 → 12:26:13 | 0.025 | 4.32 | |
 | HLO re-test, D training smoke | 12:29 → 12:35:26 | 0.10 | 4.42 | |
+| D (C + turn-in-place sampling 0.15, D15) | 12:35:31 → 13:13:34 | 0.634 | 5.05 | finished 200 M |
+| D export check, 3 sim-to-sim traces | 13:22 → 13:24 | 0.03 | 5.08 | inside D14's 5.3 GPU-h; no budget left for another run |
