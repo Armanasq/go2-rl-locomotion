@@ -1,0 +1,7 @@
+{
+ "pkl": "runs/N_s2/final.pkl",
+ "npz": "runs/N_s2/final.npz",
+ "max_abs_diff": 9.67009133268082e-07,
+ "pass_": true,
+ "action_abs_mean": 0.46007495723681147
+}
