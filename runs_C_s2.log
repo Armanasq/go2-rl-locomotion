@@ -8,7 +8,7 @@ Warp 1.20.1 initialized:
      "cpu"      : "x86_64"
      "cuda:0"   : "NVIDIA GeForce RTX 5070" (12 GiB, sm_120, mempool enabled)
    Kernel cache:
-     /home/arisa/.cache/warp/1.20.1
+     <cache>/warp/1.20.1
 Module mujoco.mjx.warp.ffi 6b08290 load on device 'cuda:0' took 1.82 ms  (cached)
 Module mujoco.mjx.third_party.mujoco_warp._src.smooth 0180963 load on device 'cuda:0' took 14.01 ms  (cached)
 Module _nxn_broadphase__locals__kernel_e70196f2 e70196f load on device 'cuda:0' took 9.35 ms  (cached)

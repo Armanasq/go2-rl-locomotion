@@ -1,4 +1,4 @@
-/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+<venv>/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
   return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
 E1215 14:57:09.894280 1027053 slow_operation_alarm.cc:73] 
 ********************************
@@ -9,20 +9,20 @@ E1215 14:58:20.787686 1026810 slow_operation_alarm.cc:140] The operation took 3m
 ********************************
 [Compiling module jit_call_wrapped for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+<venv>/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
   return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
-/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+<venv>/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
   return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
 Failed to import mujoco_warp: No module named 'warp.context'
 Traceback (most recent call last):
-  File "/home/arisa/go2-rl-locomotion/humanoid/train_g1.py", line 90, in <module>
+  File "humanoid/train_g1.py", line 90, in <module>
     main()
-  File "/home/arisa/go2-rl-locomotion/humanoid/train_g1.py", line 79, in main
+  File "humanoid/train_g1.py", line 79, in main
     _, params, _ = ppo.train(
                    ^^^^^^^^^^
-  File "/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/brax/training/agents/ppo/train.py", line 689, in train
+  File "<venv>/lib/python3.12/site-packages/brax/training/agents/ppo/train.py", line 689, in train
     progress_fn(0, metrics)
-  File "/home/arisa/go2-rl-locomotion/humanoid/train_g1.py", line 67, in progress
+  File "humanoid/train_g1.py", line 67, in progress
     el = time.time() - t0; frac = step / p['num_timesteps']; eta = el / frac * (1 - frac) if frac > 0 else float('nan')
                                          ~^^^^^^^^^^^^^^^^^
 KeyError: 'num_timesteps'

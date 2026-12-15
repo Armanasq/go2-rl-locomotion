@@ -94,8 +94,10 @@ res['S3'] = dict(max_err_m_at_r_10_3_1mm=worst, zero_size_intercept_m=fits, pass
 res['S3_ray_misses'] = int(misses)
 
 # S4, S5
-full = B.run(npz, '/tmp/claude-1000/s/176511625036/scratchpad/smoke_battery', ('B1',))
-z = np.load('/tmp/claude-1000/s/176511625036/scratchpad/smoke_battery/B1.npz')
+import tempfile, os
+SMOKE_DIR = os.path.join(tempfile.gettempdir(), 'smoke_battery')
+full = B.run(npz, SMOKE_DIR, ('B1',))
+z = np.load(os.path.join(SMOKE_DIR, 'B1.npz'))
 nan = [k for k in z.files if z[k].dtype.kind == 'f' and np.isnan(z[k]).any() and k != 'fell_t']
 segs = full['B1']['segments']
 res['S4'] = dict(nan_arrays=nan, pass_=not nan)

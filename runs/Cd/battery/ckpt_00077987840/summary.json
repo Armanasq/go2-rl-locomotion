@@ -1,5 +1,5 @@
 {
- "npz": "/home/arisa/go2-rl-locomotion/runs/Cd/np/ckpt_00077987840.npz",
+ "npz": "runs/Cd/np/ckpt_00077987840.npz",
  "step": 77987840,
  "B1": {
   "fell_t": null,

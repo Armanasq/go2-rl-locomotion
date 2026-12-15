@@ -7,7 +7,7 @@ those texts, or the PDF checks are missing. The arXiv and Crossref lookups need 
 usage: python3 site/checks/smoke_refs.py"""
 import json, re, subprocess, sys, unicodedata, xml.etree.ElementTree as ET, pathlib
 import os
-SP = pathlib.Path(os.environ.get('SP', '/tmp/claude-1000/s/176511625036/scratchpad'))
+SP = pathlib.Path(os.environ.get('SP', 'scratchpad'))
 EXPECT = {  # id: (title to print, first-author surname)
  '1707.06347': ('Proximal Policy Optimization Algorithms', 'Schulman'),
  '1506.02438': ('High-Dimensional Continuous Control Using Generalized Advantage Estimation', 'Schulman'),
@@ -57,7 +57,7 @@ for i, f in PDF.items():
     ok = norm(EXPECT[i][0]) in head
     rows.append(f"{i}\tPDF text title {'ok' if ok else 'MISMATCH'}")
     if not ok: fails.append(f'{i}: title not in PDF text {f}.txt')
-for line in pathlib.Path('/home/arisa/go2-rl-locomotion/site/claims/formulation_refs.tsv').read_text().splitlines()[1:]:
+for line in (pathlib.Path(__file__).resolve().parent.parent / 'claims' / 'formulation_refs.tsv').read_text().splitlines()[1:]:
     k, cit, idf, _ = line.split('\t'); i = idf.replace('arXiv:', '')
     ok = norm(EXPECT[i][0]) in norm(cit)
     rows.append(f"{i}\tformulation_refs.tsv title {'ok' if ok else 'MISMATCH'}")

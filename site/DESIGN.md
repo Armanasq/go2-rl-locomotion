@@ -54,7 +54,7 @@ Run colours are fixed in `style.RUN_COLOR`. The script is kept, so the figure ca
 
 ## Writing
 
-Read the full writing rules first: `/home/arisa/.claude/projects/-home-arisa-go2-nav-sim/memory/writing-rules-full.md`.
+Read the full writing rules first: `<private-notes>/writing-rules-full.md`.
 They are binding. In short:
 - The structure of each section follows its content. Lengths follow the information. No balanced triads, no
   section-closing summaries, and no "key takeaway" lines
