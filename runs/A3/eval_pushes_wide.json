@@ -1,0 +1,112 @@
+{
+ "policy": "modules/m16b_rl/runs/A3/final.npz",
+ "load_average_start": [
+  19.81298828125,
+  15.529296875,
+  12.53466796875
+ ],
+ "pushes_wide": [
+  {
+   "v": 0.5,
+   "impulse_Ns": 15.0,
+   "fallen": false,
+   "t_end": 5.0
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": -15.0,
+   "fallen": false,
+   "t_end": 5.0
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": 20.0,
+   "fallen": true,
+   "t_end": 2.7760000000000002
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": -20.0,
+   "fallen": true,
+   "t_end": 2.6
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": 25.0,
+   "fallen": true,
+   "t_end": 2.5
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": -25.0,
+   "fallen": true,
+   "t_end": 2.424
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": 30.0,
+   "fallen": true,
+   "t_end": 2.404
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": -30.0,
+   "fallen": true,
+   "t_end": 2.344
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": 35.0,
+   "fallen": true,
+   "t_end": 2.344
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": -35.0,
+   "fallen": true,
+   "t_end": 2.2920000000000003
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": 40.0,
+   "fallen": true,
+   "t_end": 2.3040000000000003
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": -40.0,
+   "fallen": true,
+   "t_end": 2.2560000000000002
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": 50.0,
+   "fallen": true,
+   "t_end": 2.24
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": -50.0,
+   "fallen": true,
+   "t_end": 2.208
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": 60.0,
+   "fallen": true,
+   "t_end": 2.208
+  },
+  {
+   "v": 0.5,
+   "impulse_Ns": -60.0,
+   "fallen": true,
+   "t_end": 2.172
+  }
+ ],
+ "t_s": 3.3921210765838623,
+ "load_average_end": [
+  18.62646484375,
+  15.3544921875,
+  12.494140625
+ ]
+}

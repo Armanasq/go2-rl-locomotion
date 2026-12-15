@@ -1,0 +1,7 @@
+{
+ "reset_equal": true,
+ "step_equal": true,
+ "len_step": 520136,
+ "control_differs": true,
+ "D0_pass": true
+}

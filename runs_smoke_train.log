@@ -1,0 +1,223 @@
+W1215 05:48:12.210806  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.178 because aliased operand 642 shares instruction with operand 683
+W1215 05:48:20.725305  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.178 because aliased operand 642 shares instruction with operand 683
+W1215 05:48:26.767757  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.260 because aliased operand 658 shares instruction with operand 659
+W1215 05:48:26.767850  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.548 because aliased operand 642 shares instruction with operand 683
+Warp 1.20.1 initialized:
+   CUDA Toolkit 13.4, Driver 13.5
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5070" (12 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     ~/.cache/warp/1.20.1
+Module mujoco.mjx.warp.ffi 6b08290 load on device 'cuda:0' took 1.04 ms  (cached)
+Module mujoco.mjx.third_party.mujoco_warp._src.smooth 0180963 load on device 'cuda:0' took 4.81 ms  (cached)
+Module _nxn_broadphase__locals__kernel_e70196f2 e70196f load on device 'cuda:0' took 0.98 ms  (cached)
+Module _nxn_broadphase__locals__kernel_e70196f2 02489fd load on device 'cuda:0' took 1.36 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_651fd855 651fd85 load on device 'cuda:0' took 8.03 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_4a33fc68 4a33fc6 load on device 'cuda:0' took 5.68 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_de18f281 de18f28 load on device 'cuda:0' took 5.85 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_f56c487c f56c487 load on device 'cuda:0' took 1.73 ms  (cached)
+Module mujoco.mjx.third_party.mujoco_warp._src.constraint dada579 load on device 'cuda:0' took 1.19 ms  (cached)
+Module _friction_dof__locals__kernel_e84bd0eb e84bd0e load on device 'cuda:0' took 1.01 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_b34363ec b34363e load on device 'cuda:0' took 1.13 ms  (cached)
+Module _efc_contact_init__locals__kernel_bd0acf0f bd0acf0 load on device 'cuda:0' took 1.01 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_478b07c2 54ad3c0 load on device 'cuda:0' took 1.11 ms  (cached)
+Module _efc_contact_update__locals__kernel_c55ef6b6 c55ef6b load on device 'cuda:0' took 1.00 ms  (cached)
+Module _check_overflow_builder__locals___check_overflow_a68a87f7 a68a87f load on device 'cuda:0' took 0.93 ms  (cached)
+Module _crb_subtree__locals__kernel_bd9af3f7 bd9af3f load on device 'cuda:0' took 0.74 ms  (cached)
+Module _M__locals__kernel_b01af9d8 b01af9d load on device 'cuda:0' took 0.78 ms  (cached)
+Module _transmission__locals__kernel_58867b04 58867b0 load on device 'cuda:0' took 1.31 ms  (cached)
+Module mujoco.mjx.third_party.mujoco_warp._src.forward c6a6086 load on device 'cuda:0' took 5.54 ms  (cached)
+Module _comvel_branch__locals__kernel_6dd7a07b 6dd7a07 load on device 'cuda:0' took 0.89 ms  (cached)
+Module mujoco.mjx.third_party.mujoco_warp._src.passive 9fc1fe0 load on device 'cuda:0' took 3.16 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_d0f0984e d0f0984 load on device 'cuda:0' took 0.85 ms  (cached)
+Module _qfrc_actuator__locals__kernel_0a9ef450 0a9ef45 load on device 'cuda:0' took 0.78 ms  (cached)
+Module _qfrc_smooth__locals__kernel_a0589e4a a0589e4 load on device 'cuda:0' took 0.65 ms  (cached)
+Module _apply_ft_scatter__locals__kernel_a081cbb9 a081cbb load on device 'cuda:0' took 0.69 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_fe00ac92 0e61495 load on device 'cuda:0' took 1.45 ms  (cached)
+Module _solve_init_dof__locals__kernel_97dec1c4 97dec1c load on device 'cuda:0' took 0.68 ms  (cached)
+Module _inertia_scale__locals__kernel_df223018 df22301 load on device 'cuda:0' took 0.73 ms  (cached)
+Module mujoco.mjx.third_party.mujoco_warp._src.solver 8da1eba load on device 'cuda:0' took 1.33 ms  (cached)
+Module _mul_jac_vec_kernel__locals__kernel_7f9a436f 7f9a436 load on device 'cuda:0' took 0.80 ms  (cached)
+Module mul_m_kernel__locals___mul_m_743d2078 743d207 load on device 'cuda:0' took 1.36 ms  (cached)
+Module _update_constraint_efc__locals__kernel_f88fb519 f88fb51 load on device 'cuda:0' took 0.96 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_b9b7c3d5 b9b7c3d load on device 'cuda:0' took 0.80 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_902b3c52 902b3c5 load on device 'cuda:0' took 0.90 ms  (cached)
+Module _update_gradient_grad__locals__kernel_90c32388 90c3238 load on device 'cuda:0' took 0.65 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_225a8d88 956197b load on device 'cuda:0' took 1.38 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_2f87a421 eae6c2d load on device 'cuda:0' took 2.01 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_3bf60656 6617dad load on device 'cuda:0' took 1.72 ms  (cached)
+Module _solve_done__locals__kernel_6032df01 6032df0 load on device 'cuda:0' took 1.12 ms  (cached)
+Module _compute_damping_deriv__locals__kernel_8016f5e4 8016f5e load on device 'cuda:0' took 1.03 ms  (cached)
+Module _euler_damp_qfrc__locals__kernel_31afc350 31afc35 load on device 'cuda:0' took 0.89 ms  (cached)
+Module _next_velocity__locals__kernel_6adea783 6adea78 load on device 'cuda:0' took 0.91 ms  (cached)
+Module _next_position__locals__kernel_cfe076c2 cfe076c load on device 'cuda:0' took 1.02 ms  (cached)
+[05:48:46Z] step           0 (  0.0%) wall    0.6 min ETA    nan min | eval reward     2.19 len 1000.0 | sps       nan std nan v_loss nan
+W1215 05:48:53.914698  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.445 because aliased operand 658 shares instruction with operand 659
+[05:49:29Z] step      20,480 (  0.7%) wall    1.3 min ETA  192.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:29Z] step      40,960 (  1.4%) wall    1.3 min ETA   96.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:29Z] step      61,440 (  2.0%) wall    1.3 min ETA   63.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:30Z] step      81,920 (  2.7%) wall    1.3 min ETA   47.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:30Z] step     102,400 (  3.4%) wall    1.3 min ETA   37.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:30Z] step     122,880 (  4.1%) wall    1.3 min ETA   31.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:30Z] step     143,360 (  4.8%) wall    1.3 min ETA   26.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:30Z] step     163,840 (  5.5%) wall    1.4 min ETA   23.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+W1215 05:49:32.444571  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.178 because aliased operand 642 shares instruction with operand 683
+W1215 05:49:38.224116  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.445 because aliased operand 658 shares instruction with operand 659
+[05:49:43Z] step     184,320 (  6.1%) wall    1.6 min ETA   24.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:44Z] step     204,800 (  6.8%) wall    1.6 min ETA   21.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:44Z] step     225,280 (  7.5%) wall    1.6 min ETA   19.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:44Z] step     245,760 (  8.2%) wall    1.6 min ETA   17.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:44Z] step     266,240 (  8.9%) wall    1.6 min ETA   16.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:44Z] step     286,720 (  9.6%) wall    1.6 min ETA   15.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:45Z] step     307,200 ( 10.2%) wall    1.6 min ETA   13.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:45Z] step     327,680 ( 10.9%) wall    1.6 min ETA   13.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:45Z] step     348,160 ( 11.6%) wall    1.6 min ETA   12.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:45Z] step     368,640 ( 12.3%) wall    1.6 min ETA   11.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:46Z] step     389,120 ( 13.0%) wall    1.6 min ETA   10.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:46Z] step     409,600 ( 13.7%) wall    1.6 min ETA   10.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:46Z] step     430,080 ( 14.3%) wall    1.6 min ETA    9.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:46Z] step     450,560 ( 15.0%) wall    1.6 min ETA    9.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:47Z] step     471,040 ( 15.7%) wall    1.6 min ETA    8.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:47Z] step     491,520 ( 16.4%) wall    1.6 min ETA    8.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:47Z] step     512,000 ( 17.1%) wall    1.6 min ETA    7.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:47Z] step     532,480 ( 17.7%) wall    1.6 min ETA    7.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:47Z] step     552,960 ( 18.4%) wall    1.6 min ETA    7.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:48Z] step     573,440 ( 19.1%) wall    1.6 min ETA    6.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:48Z] step     593,920 ( 19.8%) wall    1.6 min ETA    6.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:48Z] step     614,400 ( 20.5%) wall    1.7 min ETA    6.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:49Z] step     634,880 ( 21.2%) wall    1.7 min ETA    6.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:49Z] step     655,360 ( 21.8%) wall    1.7 min ETA    5.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:49Z] step     675,840 ( 22.5%) wall    1.7 min ETA    5.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:49Z] step     696,320 ( 23.2%) wall    1.7 min ETA    5.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:50Z] step     716,800 ( 23.9%) wall    1.7 min ETA    5.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:50Z] step     737,280 ( 24.6%) wall    1.7 min ETA    5.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:50Z] step     757,760 ( 25.3%) wall    1.7 min ETA    5.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:50Z] step     778,240 ( 25.9%) wall    1.7 min ETA    4.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:50Z] step     798,720 ( 26.6%) wall    1.7 min ETA    4.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:51Z] step     819,200 ( 27.3%) wall    1.7 min ETA    4.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:51Z] step     839,680 ( 28.0%) wall    1.7 min ETA    4.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:51Z] step     860,160 ( 28.7%) wall    1.7 min ETA    4.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:51Z] step     880,640 ( 29.4%) wall    1.7 min ETA    4.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:52Z] step     901,120 ( 30.0%) wall    1.7 min ETA    4.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:52Z] step     921,600 ( 30.7%) wall    1.7 min ETA    3.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:52Z] step     942,080 ( 31.4%) wall    1.7 min ETA    3.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:52Z] step     962,560 ( 32.1%) wall    1.7 min ETA    3.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:52Z] step     983,040 ( 32.8%) wall    1.7 min ETA    3.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:53Z] step   1,003,520 ( 33.5%) wall    1.7 min ETA    3.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:53Z] step   1,024,000 ( 34.1%) wall    1.7 min ETA    3.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:53Z] step   1,044,480 ( 34.8%) wall    1.7 min ETA    3.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:53Z] step   1,064,960 ( 35.5%) wall    1.7 min ETA    3.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:53Z] step   1,085,440 ( 36.2%) wall    1.7 min ETA    3.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:54Z] step   1,105,920 ( 36.9%) wall    1.7 min ETA    3.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:54Z] step   1,126,400 ( 37.5%) wall    1.7 min ETA    2.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:54Z] step   1,146,880 ( 38.2%) wall    1.7 min ETA    2.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:54Z] step   1,167,360 ( 38.9%) wall    1.8 min ETA    2.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:55Z] step   1,187,840 ( 39.6%) wall    1.8 min ETA    2.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:55Z] step   1,208,320 ( 40.3%) wall    1.8 min ETA    2.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:55Z] step   1,228,800 ( 41.0%) wall    1.8 min ETA    2.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:55Z] step   1,249,280 ( 41.6%) wall    1.8 min ETA    2.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:55Z] step   1,269,760 ( 42.3%) wall    1.8 min ETA    2.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:56Z] step   1,290,240 ( 43.0%) wall    1.8 min ETA    2.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:56Z] step   1,310,720 ( 43.7%) wall    1.8 min ETA    2.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:56Z] step   1,331,200 ( 44.4%) wall    1.8 min ETA    2.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:56Z] step   1,351,680 ( 45.1%) wall    1.8 min ETA    2.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:57Z] step   1,372,160 ( 45.7%) wall    1.8 min ETA    2.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:57Z] step   1,392,640 ( 46.4%) wall    1.8 min ETA    2.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:57Z] step   1,413,120 ( 47.1%) wall    1.8 min ETA    2.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:57Z] step   1,433,600 ( 47.8%) wall    1.8 min ETA    2.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:57Z] step   1,454,080 ( 48.5%) wall    1.8 min ETA    1.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:58Z] step   1,474,560 ( 49.2%) wall    1.8 min ETA    1.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:58Z] step   1,495,040 ( 49.8%) wall    1.8 min ETA    1.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:58Z] step   1,515,520 ( 50.5%) wall    1.8 min ETA    1.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:58Z] step   1,536,000 ( 51.2%) wall    1.8 min ETA    1.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:59Z] step   1,556,480 ( 51.9%) wall    1.8 min ETA    1.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:59Z] step   1,576,960 ( 52.6%) wall    1.8 min ETA    1.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:59Z] step   1,597,440 ( 53.2%) wall    1.8 min ETA    1.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:59Z] step   1,617,920 ( 53.9%) wall    1.8 min ETA    1.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:49:59Z] step   1,638,400 ( 54.6%) wall    1.8 min ETA    1.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+W1215 05:50:04.185612  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.260 because aliased operand 658 shares instruction with operand 659
+W1215 05:50:04.185744  246261 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.548 because aliased operand 642 shares instruction with operand 683
+[05:50:14Z] step   1,638,400 ( 54.6%) wall    2.1 min ETA    1.7 min | eval reward    14.40 len 1000.0 | sps    966979 std 0.261 v_loss 0.0004
+[05:50:14Z] step   1,658,880 ( 55.3%) wall    2.1 min ETA    1.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:14Z] step   1,679,360 ( 56.0%) wall    2.1 min ETA    1.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:14Z] step   1,699,840 ( 56.7%) wall    2.1 min ETA    1.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:14Z] step   1,720,320 ( 57.3%) wall    2.1 min ETA    1.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:15Z] step   1,740,800 ( 58.0%) wall    2.1 min ETA    1.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:15Z] step   1,761,280 ( 58.7%) wall    2.1 min ETA    1.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:15Z] step   1,781,760 ( 59.4%) wall    2.1 min ETA    1.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:15Z] step   1,802,240 ( 60.1%) wall    2.1 min ETA    1.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:16Z] step   1,822,720 ( 60.8%) wall    2.1 min ETA    1.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:16Z] step   1,843,200 ( 61.4%) wall    2.1 min ETA    1.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:16Z] step   1,863,680 ( 62.1%) wall    2.1 min ETA    1.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:16Z] step   1,884,160 ( 62.8%) wall    2.1 min ETA    1.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:16Z] step   1,904,640 ( 63.5%) wall    2.1 min ETA    1.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:17Z] step   1,925,120 ( 64.2%) wall    2.1 min ETA    1.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:17Z] step   1,945,600 ( 64.9%) wall    2.1 min ETA    1.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:17Z] step   1,966,080 ( 65.5%) wall    2.1 min ETA    1.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:17Z] step   1,986,560 ( 66.2%) wall    2.1 min ETA    1.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:17Z] step   2,007,040 ( 66.9%) wall    2.1 min ETA    1.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:18Z] step   2,027,520 ( 67.6%) wall    2.1 min ETA    1.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:18Z] step   2,048,000 ( 68.3%) wall    2.1 min ETA    1.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:18Z] step   2,068,480 ( 68.9%) wall    2.1 min ETA    1.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:18Z] step   2,088,960 ( 69.6%) wall    2.1 min ETA    0.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:18Z] step   2,109,440 ( 70.3%) wall    2.2 min ETA    0.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:19Z] step   2,129,920 ( 71.0%) wall    2.2 min ETA    0.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:19Z] step   2,150,400 ( 71.7%) wall    2.2 min ETA    0.9 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:19Z] step   2,170,880 ( 72.4%) wall    2.2 min ETA    0.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:19Z] step   2,191,360 ( 73.0%) wall    2.2 min ETA    0.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:20Z] step   2,211,840 ( 73.7%) wall    2.2 min ETA    0.8 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:20Z] step   2,232,320 ( 74.4%) wall    2.2 min ETA    0.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:20Z] step   2,252,800 ( 75.1%) wall    2.2 min ETA    0.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:20Z] step   2,273,280 ( 75.8%) wall    2.2 min ETA    0.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:20Z] step   2,293,760 ( 76.5%) wall    2.2 min ETA    0.7 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:21Z] step   2,314,240 ( 77.1%) wall    2.2 min ETA    0.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:21Z] step   2,334,720 ( 77.8%) wall    2.2 min ETA    0.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:21Z] step   2,355,200 ( 78.5%) wall    2.2 min ETA    0.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:21Z] step   2,375,680 ( 79.2%) wall    2.2 min ETA    0.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:22Z] step   2,396,160 ( 79.9%) wall    2.2 min ETA    0.6 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:22Z] step   2,416,640 ( 80.6%) wall    2.2 min ETA    0.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:22Z] step   2,437,120 ( 81.2%) wall    2.2 min ETA    0.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:22Z] step   2,457,600 ( 81.9%) wall    2.2 min ETA    0.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:22Z] step   2,478,080 ( 82.6%) wall    2.2 min ETA    0.5 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:23Z] step   2,498,560 ( 83.3%) wall    2.2 min ETA    0.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:23Z] step   2,519,040 ( 84.0%) wall    2.2 min ETA    0.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:23Z] step   2,539,520 ( 84.7%) wall    2.2 min ETA    0.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:23Z] step   2,560,000 ( 85.3%) wall    2.2 min ETA    0.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:23Z] step   2,580,480 ( 86.0%) wall    2.2 min ETA    0.4 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:24Z] step   2,600,960 ( 86.7%) wall    2.2 min ETA    0.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:24Z] step   2,621,440 ( 87.4%) wall    2.2 min ETA    0.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:24Z] step   2,641,920 ( 88.1%) wall    2.2 min ETA    0.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:24Z] step   2,662,400 ( 88.7%) wall    2.3 min ETA    0.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:25Z] step   2,682,880 ( 89.4%) wall    2.3 min ETA    0.3 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:25Z] step   2,703,360 ( 90.1%) wall    2.3 min ETA    0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:25Z] step   2,723,840 ( 90.8%) wall    2.3 min ETA    0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:25Z] step   2,744,320 ( 91.5%) wall    2.3 min ETA    0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:25Z] step   2,764,800 ( 92.2%) wall    2.3 min ETA    0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:26Z] step   2,785,280 ( 92.8%) wall    2.3 min ETA    0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:26Z] step   2,805,760 ( 93.5%) wall    2.3 min ETA    0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:26Z] step   2,826,240 ( 94.2%) wall    2.3 min ETA    0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:26Z] step   2,846,720 ( 94.9%) wall    2.3 min ETA    0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:26Z] step   2,867,200 ( 95.6%) wall    2.3 min ETA    0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:27Z] step   2,887,680 ( 96.3%) wall    2.3 min ETA    0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:27Z] step   2,908,160 ( 96.9%) wall    2.3 min ETA    0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:27Z] step   2,928,640 ( 97.6%) wall    2.3 min ETA    0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:27Z] step   2,949,120 ( 98.3%) wall    2.3 min ETA    0.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:28Z] step   2,969,600 ( 99.0%) wall    2.3 min ETA    0.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:28Z] step   2,990,080 ( 99.7%) wall    2.3 min ETA    0.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:28Z] step   3,010,560 (100.4%) wall    2.3 min ETA   -0.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:28Z] step   3,031,040 (101.0%) wall    2.3 min ETA   -0.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:28Z] step   3,051,520 (101.7%) wall    2.3 min ETA   -0.0 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:29Z] step   3,072,000 (102.4%) wall    2.3 min ETA   -0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:29Z] step   3,092,480 (103.1%) wall    2.3 min ETA   -0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:29Z] step   3,112,960 (103.8%) wall    2.3 min ETA   -0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:29Z] step   3,133,440 (104.4%) wall    2.3 min ETA   -0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:29Z] step   3,153,920 (105.1%) wall    2.3 min ETA   -0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:30Z] step   3,174,400 (105.8%) wall    2.3 min ETA   -0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:30Z] step   3,194,880 (106.5%) wall    2.3 min ETA   -0.1 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:30Z] step   3,215,360 (107.2%) wall    2.3 min ETA   -0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:30Z] step   3,235,840 (107.9%) wall    2.4 min ETA   -0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:30Z] step   3,256,320 (108.5%) wall    2.4 min ETA   -0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:31Z] step   3,276,800 (109.2%) wall    2.4 min ETA   -0.2 min | eval reward      nan len    nan | sps       nan std nan v_loss nan
+[05:50:35Z] step   3,276,800 (109.2%) wall    2.4 min ETA   -0.2 min | eval reward    17.41 len 1000.0 | sps    967755 std 0.222 v_loss 0.0002
+done in 2.4 min

@@ -1,0 +1,206 @@
+[
+ {
+  "stack": "mjx-jax",
+  "variant": "train",
+  "n": 256,
+  "physics_sps": 58359.675606758174,
+  "policy_sps": 11671.935121351635,
+  "compile_s": 28.638946352992207,
+  "z_min": 0.1997794359922409,
+  "finite": true,
+  "sim_s": 1.0200010538101196,
+  "z0": 0.21283116936683655
+ },
+ {
+  "stack": "mjx-jax",
+  "variant": "train",
+  "n": 1024,
+  "physics_sps": 366222.0698812996,
+  "policy_sps": 73244.41397625994,
+  "compile_s": 23.52724165399559,
+  "z_min": 0.19977961480617523,
+  "finite": true,
+  "sim_s": 1.0200010538101196,
+  "z0": 0.21283076703548431
+ },
+ {
+  "stack": "mjx-jax",
+  "variant": "train",
+  "n": 4096,
+  "physics_sps": 803351.244356416,
+  "policy_sps": 160670.24887128323,
+  "compile_s": 27.056509478992666,
+  "z_min": 0.19977900385856628,
+  "finite": true,
+  "sim_s": 1.0200010538101196,
+  "z0": 0.2128310650587082
+ },
+ {
+  "stack": "mjx-jax",
+  "variant": "train",
+  "n": 8192,
+  "physics_sps": 959668.5968875104,
+  "policy_sps": 191933.71937750207,
+  "compile_s": 26.50179615599336,
+  "z_min": 0.1997794359922409,
+  "finite": true,
+  "sim_s": 1.0200010538101196,
+  "z0": 0.21283115446567535
+ },
+ {
+  "stack": "mjx-jax",
+  "variant": "repo",
+  "n": 256,
+  "error": "NotImplementedError: (mjtGeom.mjGEOM_CYLINDER, mjtGeom.mjGEOM_BOX) collisions not implemented."
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "train",
+  "n": 256,
+  "physics_sps": 35707.816721183284,
+  "policy_sps": 7141.563344236656,
+  "compile_s": 1.8851459939905908,
+  "z_min": 0.19977296888828278,
+  "finite": true,
+  "sim_s": 1.0200010538101196,
+  "z0": 0.21280212700366974
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "train",
+  "n": 1024,
+  "physics_sps": 440379.1947663831,
+  "policy_sps": 88075.83895327662,
+  "compile_s": 2.1102156120032305,
+  "z_min": 0.19977296888828278,
+  "finite": true,
+  "sim_s": 1.0200010538101196,
+  "z0": 0.21280217170715332
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "train",
+  "n": 4096,
+  "physics_sps": 556545.1705874834,
+  "policy_sps": 111309.03411749669,
+  "compile_s": 2.307650750997709,
+  "z_min": 0.19977298378944397,
+  "finite": true,
+  "sim_s": 1.0200010538101196,
+  "z0": 0.21280211210250854
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "train",
+  "n": 8192,
+  "physics_sps": 953486.360724506,
+  "policy_sps": 190697.2721449012,
+  "compile_s": 2.420735516003333,
+  "z_min": 0.19977298378944397,
+  "finite": true,
+  "sim_s": 1.0200010538101196,
+  "z0": 0.21280212700366974
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "repo",
+  "n": 256,
+  "physics_sps": 82761.34708780679,
+  "policy_sps": 8276.134708780679,
+  "compile_s": 1.9543517010024516,
+  "z_min": 0.22657601535320282,
+  "finite": true,
+  "sim_s": 1.0199940204620361,
+  "z0": 0.23076122999191284
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "repo",
+  "n": 1024,
+  "physics_sps": 383351.4407594035,
+  "policy_sps": 38335.14407594035,
+  "compile_s": 2.022616343005211,
+  "z_min": 0.22657600045204163,
+  "finite": true,
+  "sim_s": 1.0199940204620361,
+  "z0": 0.23076120018959045
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "repo",
+  "n": 4096,
+  "error": "JaxRuntimeError: UNKNOWN: FFI callback error: RuntimeError: Failed to allocate 284688384 bytes on device 'cuda:0' [executable_name='jit_pstep']"
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "repo",
+  "n": 1,
+  "physics_sps": 10988.64247200862,
+  "policy_sps": 1098.8642472008619,
+  "loadavg": [
+   22.5458984375,
+   23.3056640625,
+   18.634765625
+  ]
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "repo",
+  "n": 8,
+  "physics_sps": 96994.07117599795,
+  "policy_sps": 9699.407117599794,
+  "loadavg": [
+   26.31201171875,
+   24.11279296875,
+   18.94921875
+  ]
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "repo",
+  "n": 16,
+  "physics_sps": 168186.39205555723,
+  "policy_sps": 16818.639205555723,
+  "loadavg": [
+   27.755859375,
+   24.57275390625,
+   19.18408203125
+  ]
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "train",
+  "n": 1,
+  "physics_sps": 17815.83796976325,
+  "policy_sps": 3563.1675939526503,
+  "loadavg": [
+   26.89453125,
+   24.44677734375,
+   19.171875
+  ]
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "train",
+  "n": 8,
+  "physics_sps": 133899.64385725206,
+  "policy_sps": 26779.928771450413,
+  "loadavg": [
+   27.62841796875,
+   24.693359375,
+   19.3095703125
+  ]
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "train",
+  "n": 16,
+  "physics_sps": 230875.54237156222,
+  "policy_sps": 46175.108474312445,
+  "loadavg": [
+   32.4326171875,
+   25.84912109375,
+   19.7451171875
+  ]
+ }
+]

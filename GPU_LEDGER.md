@@ -1,0 +1,43 @@
+# GPU1 ledger
+
+Wall time of every process of mine that held GPU1 (CUDA_VISIBLE_DEVICES=1). Machine clock (`date -u`, 48 min 21 s behind
+real UTC). GPU0 was never used by this work.
+
+## Before the PREREG (smoke work, not counted against the PREREG budget)
+
+| What | Machine start → end | Minutes | Source |
+|---|---|---|---|
+| step 0 quick benchmark (GPU part of a 6.7 min run that also did CPU) | 05:16:25 → 05:23:09 | ≤ 6.7 | shell timestamps |
+| step 0 full benchmark | 05:23:26 → about 05:28 | ≤ 5 | `smoke/step0_throughput.log`, tmux |
+| step 0 fresh-process reruns (Warp repo 2048-8192, 4 configs) | about 05:28 → 05:32 | ≤ 4 | shell |
+| step 1c MJX vs CPU, two runs | about 05:32 → 05:35 | ≤ 3 | shell |
+| step 2 env smokes, blow-up diagnosis, termination test | about 05:36 → 05:46 | ≤ 8 | shell |
+| pipeline smoke training (3 attempts, 2.4 min the one that finished) | 05:46:50 → 05:50:40 | ≤ 4 | `runs_smoke_train.log` |
+| export checks and sim-to-sim trace (smoke policy) | about 05:51 → 05:54 | ≤ 3 | shell |
+| total, upper bound | | ≤ 34 min (0.57 GPU-h) | |
+
+## PREREG budget: 3.0 GPU-h for runs A, B1, B2, B3, B (registered machine 2026-12-15 05:55:15Z)
+
+| Run | Machine start → end | GPU-h | Cumulative | Note |
+|---|---|---|---|---|
+| A attempt 1 | 05:55:27 → 05:58:20 | 0.048 | 0.048 | died: Warp OOM at 6.88 M steps (D6, D7) |
+| A attempt 2 | 06:03:00 → 06:06:38 | 0.061 | 0.109 | died: Warp OOM at 6.88 M steps again, run alone (D7) |
+| DR smoke + D0 diagnosis + HLO check (between attempts) | about 05:57 → 06:02 | 0.06 | 0.17 | GPU1, my smoke jobs |
+| A_memdiag (reproduction with XLA memory accounting) | 06:09:27 → 06:12:50 | 0.056 | 0.23 | died at 6.88 M again (D7) |
+| A_memdiag2 (Warp graph counting) | 06:13:23 → 06:16:50 | 0.058 | 0.28 | died at 6.88 M; 1 graph per epoch (D7) |
+| A_staged_diag (WARP_STAGED test) | 06:16:59 → 06:23:40 | 0.112 | 0.40 | stopped at 12.8 M, passed |
+| A_cap2_diag (graph cache cap 2 test) | 06:24:08 → 06:28:50 | 0.078 | 0.47 | stopped at 12.6 M, passed |
+| A (graph cache cap 2) | 06:29:06 → 06:47:12 | 0.302 | 0.77 | stopped at 103 M by the D8 rule (speed error 0.81 m/s) |
+| A2 (num_evals 10, D8) | 06:47:12 → 07:05:37 | 0.307 | 1.08 | stopped at 91.8 M by the D9 rule: at 91.8 M speed error 0.744 m/s |
+| A3 (energy x0.2, feet_clearance x0.25, D9) | 07:05:37 → 07:43:52 | 0.638 | 1.71 | finished 200 M |
+| A3 export check, 3 sim-to-sim traces, DR smoke D0-D4, D0 HLO | 07:43:58 → 07:47:50 | 0.064 | 1.78 | |
+| B (A3 + friction, mass, pushes DR, D11) | 07:48:01 → 08:25:00 | 0.616 | 2.40 | finished 200 M |
+| B export check, 3 sim-to-sim traces | 08:25:10 → 08:26:54 | 0.029 | 2.43 | |
+| B1, B2, B3 (one DR each, run_ablation.sh) | 08:27:02 → 09:32:59 | 1.099 | 3.53 | each stopped after its 114.7 M eval; 0.37 h each, not the 0.25 h I estimated in D11 (startup and eval overhead); inside the 4.5 h extension |
+
+CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2 GB, D13) is not counted as GPU-hours.
+| D14: budget extended 4.5 → 5.3 GPU-h for run C, recorded in DECISIONS before spending | | | | |
+| D0 HLO re-test, C training smoke (3.3 M steps, 2048 envs) | 11:37 → 11:44:05 | 0.09 | 3.62 | |
+| C (A3 + fine tracking kernel, friction + kick DR, D14) | 11:44:25 → 12:24:34 | 0.669 | 4.29 | finished 200 M |
+| C export check, 3 sim-to-sim traces | 12:24:43 → 12:26:13 | 0.025 | 4.32 | |
+| HLO re-test, D training smoke | 12:29 → 12:35:26 | 0.10 | 4.42 | |

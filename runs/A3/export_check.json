@@ -1,0 +1,7 @@
+{
+ "pkl": "modules/m16b_rl/runs/A3/final.pkl",
+ "npz": "modules/m16b_rl/runs/A3/final.npz",
+ "max_abs_diff": 1.1445050720690353e-06,
+ "pass_": true,
+ "action_abs_mean": 0.463590114553391
+}

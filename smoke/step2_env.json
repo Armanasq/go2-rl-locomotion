@@ -1,0 +1,43 @@
+{
+ "E1_wall_s": 6.659776314991177,
+ "E1_dz_max_mm": 0.0015689205973834497,
+ "E1_pass": true,
+ "E2_shapes": true,
+ "E2_finite": true,
+ "E2_reward_min": 0.0,
+ "E2_n_terminated": 0,
+ "E2_first_done_step_min": null,
+ "E2_reward_mean": 0.0007903393707238138,
+ "E2_metric_means": {
+  "reward/action_rate": -0.07980573503673076,
+  "reward/ang_vel_xy": -0.17533990287780762,
+  "reward/dof_pos_limits": 0.0,
+  "reward/energy": -0.2227526598572731,
+  "reward/feet_air_time": -0.0006293751239078119,
+  "reward/feet_clearance": -0.5060604375600815,
+  "reward/feet_height": -0.03307786291837692,
+  "reward/feet_slip": -0.08255466121435165,
+  "reward/lin_vel_z": -0.012210539981722831,
+  "reward/orientation": -0.11182026652060449,
+  "reward/pose": 0.4397054514884949,
+  "reward/stand_still": 0.0,
+  "reward/termination": 0.0,
+  "reward/torques": -0.026221040181815623,
+  "reward/tracking_ang_vel": 0.17472662594914437,
+  "reward/tracking_lin_vel": 0.1728774990439415,
+  "vel_err_xy": 0.9055760705471039,
+  "yaw_err": 0.7334084205627441
+ },
+ "E2c_qvel_live_max": 9.059350967407227,
+ "E2c_pass": true,
+ "E2_pass": false,
+ "E3": {
+  "mp4": "media/step2_random_policy.mp4",
+  "mp4_mb": 0.537159,
+  "n_frames": 150,
+  "seconds": 5.0,
+  "gif": "media/step2_random_policy.gif",
+  "gif_mb": 1.542443
+ },
+ "E3_pass": true
+}

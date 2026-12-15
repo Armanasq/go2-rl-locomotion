@@ -1,0 +1,29 @@
+[
+ {
+  "stack": "mjx-warp",
+  "variant": "repo",
+  "n": 2048,
+  "physics_sps": 909912.5001490352,
+  "policy_sps": 90991.25001490352,
+  "compile_s": 2.045974829001352,
+  "z_min": 0.22657600045204163,
+  "finite": true,
+  "sim_s": 1.0199940204620361,
+  "z0": 0.23076122999191284,
+  "note": "separate process, XLA_PYTHON_CLIENT_PREALLOCATE=false (run 1 OOM at 4096 was JAX preallocation)"
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "repo",
+  "n": 4096,
+  "error": "JaxRuntimeError: UNKNOWN: FFI callback error: RuntimeError: Failed to allocate 284688384 bytes on device 'cuda:0' [executable_name='jit_pstep']",
+  "note": "separate process, XLA_PYTHON_CLIENT_PREALLOCATE=false (run 1 OOM at 4096 was JAX preallocation)"
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "repo",
+  "n": 8192,
+  "error": "JaxRuntimeError: UNKNOWN: FFI callback error: RuntimeError: Failed to allocate 189792256 bytes on device 'cuda:0' [executable_name='jit_pstep']",
+  "note": "separate process, XLA_PYTHON_CLIENT_PREALLOCATE=false (run 1 OOM at 4096 was JAX preallocation)"
+ }
+]

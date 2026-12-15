@@ -1,0 +1,128 @@
+[
+ {
+  "stack": "mjx-jax",
+  "variant": "train",
+  "n": 256,
+  "physics_sps": 34156.65094031639,
+  "policy_sps": 6831.330188063277,
+  "compile_s": 32.43274084699806,
+  "z_min": 0.2208152562379837,
+  "finite": true,
+  "sim_s": 0.4200001358985901,
+  "z0": 0.22789980471134186
+ },
+ {
+  "stack": "mjx-jax",
+  "variant": "train",
+  "n": 1024,
+  "physics_sps": 398658.4085701302,
+  "policy_sps": 79731.68171402604,
+  "compile_s": 28.049263798005995,
+  "z_min": 0.21947713196277618,
+  "finite": true,
+  "sim_s": 0.4200001358985901,
+  "z0": 0.22789885103702545
+ },
+ {
+  "stack": "mjx-jax",
+  "variant": "repo",
+  "n": 256,
+  "error": "NotImplementedError: (mjtGeom.mjGEOM_CYLINDER, mjtGeom.mjGEOM_BOX) collisions not implemented."
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "train",
+  "n": 256,
+  "physics_sps": 43307.44975682891,
+  "policy_sps": 8661.48995136578,
+  "compile_s": 4.40928867799812,
+  "z_min": 0.2208109050989151,
+  "finite": true,
+  "sim_s": 0.4200001358985901,
+  "z0": 0.22790735960006714
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "train",
+  "n": 1024,
+  "physics_sps": 395981.33699902444,
+  "policy_sps": 79196.26739980488,
+  "compile_s": 2.214542244997574,
+  "z_min": 0.21945835649967194,
+  "finite": true,
+  "sim_s": 0.4200001358985901,
+  "z0": 0.22790734469890594
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "repo",
+  "n": 256,
+  "physics_sps": 68910.9338233094,
+  "policy_sps": 6891.09338233094,
+  "compile_s": 2.0039729039999656,
+  "z_min": 0.2324611395597458,
+  "finite": true,
+  "sim_s": 0.42000049352645874,
+  "z0": 0.23746836185455322
+ },
+ {
+  "stack": "mjx-warp",
+  "variant": "repo",
+  "n": 1024,
+  "physics_sps": 334095.1278673454,
+  "policy_sps": 33409.512786734536,
+  "compile_s": 2.1670952220010804,
+  "z_min": 0.23049092292785645,
+  "finite": true,
+  "sim_s": 0.42000049352645874,
+  "z0": 0.2374683916568756
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "repo",
+  "n": 1,
+  "physics_sps": 13568.30747901605,
+  "policy_sps": 1356.830747901605,
+  "loadavg": [
+   26.6884765625,
+   22.68505859375,
+   16.833984375
+  ]
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "repo",
+  "n": 4,
+  "physics_sps": 55038.028946984276,
+  "policy_sps": 5503.802894698428,
+  "loadavg": [
+   26.49609375,
+   22.77783203125,
+   16.92724609375
+  ]
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "train",
+  "n": 1,
+  "physics_sps": 18264.781132709162,
+  "policy_sps": 3652.9562265418326,
+  "loadavg": [
+   26.24658203125,
+   22.85009765625,
+   17.01416015625
+  ]
+ },
+ {
+  "stack": "cpu-mujoco",
+  "variant": "train",
+  "n": 4,
+  "physics_sps": 74826.4962933052,
+  "policy_sps": 14965.29925866104,
+  "loadavg": [
+   26.2265625,
+   22.90283203125,
+   17.0625
+  ]
+ }
+]
