@@ -94,3 +94,51 @@ runs/N_s1/sim2sim_trace_0_0.25_0.json 0.0 0.0010041961308852204 True True
 runs/N_s1/sim2sim_trace_0.5_0_0.json 0.0 0.0016859718525441547 True True
 [18:07:11Z] N_s1 done
 [18:07:11Z] train NH_s1
+[18:08:26Z] step           0 (  0.0%) wall    1.1 min ETA    nan min | eval reward     3.62 len  668.4 | sps       nan std nan v_loss nan
+[18:14:24Z] step  22,937,600 ( 11.5%) wall    7.1 min ETA   54.8 min | eval reward    19.71 len  804.4 | sps   1106792 std 0.357 v_loss 0.0011
+[18:18:07Z] step  45,875,200 ( 22.9%) wall   10.8 min ETA   36.3 min | eval reward    36.42 len  958.1 | sps   1155318 std 0.384 v_loss 0.0019
+[18:21:42Z] step  68,812,800 ( 34.4%) wall   14.4 min ETA   27.4 min | eval reward    38.80 len  965.6 | sps   1132736 std 0.374 v_loss 0.0018
+[18:25:10Z] step  91,750,400 ( 45.9%) wall   17.9 min ETA   21.1 min | eval reward    40.37 len  977.1 | sps   1063691 std 0.380 v_loss 0.0018
+[18:28:59Z] step 114,688,000 ( 57.3%) wall   21.7 min ETA   16.1 min | eval reward    41.35 len 1000.0 | sps    963903 std 0.376 v_loss 0.0018
+[18:33:13Z] step 137,625,600 ( 68.8%) wall   25.9 min ETA   11.7 min | eval reward    41.80 len 1000.0 | sps    897927 std 0.378 v_loss 0.0018
+[18:37:25Z] step 160,563,200 ( 80.3%) wall   30.1 min ETA    7.4 min | eval reward    40.85 len  988.5 | sps   1469436 std 0.371 v_loss 0.0018
+[18:40:40Z] step 183,500,800 ( 91.8%) wall   33.4 min ETA    3.0 min | eval reward    40.96 len  995.2 | sps   1029074 std 0.362 v_loss 0.0017
+[18:44:33Z] step 206,438,400 (103.2%) wall   37.2 min ETA   -1.2 min | eval reward    42.15 len  994.4 | sps    909420 std 0.365 v_loss 0.0017
+runs/NH_s1/export_check.json 1.0684617225420467e-06 True
+runs/NH_s1/sim2sim_trace_0_0_0.8.json 1.1920928910669204e-08 0.0005581590914703616 True True
+runs/NH_s1/sim2sim_trace_0_0.25_0.json 0.0 0.001158929513828122 True True
+runs/NH_s1/sim2sim_trace_0.5_0_0.json 0.0 0.0015455540302578008 True True
+[18:47:01Z] NH_s1 done
+[18:47:01Z] train N_s2
+[18:48:05Z] step           0 (  0.0%) wall    1.0 min ETA    nan min | eval reward     4.27 len  732.3 | sps       nan std nan v_loss nan
+[18:54:01Z] step  22,937,600 ( 11.5%) wall    6.9 min ETA   53.2 min | eval reward    27.51 len  967.2 | sps    994179 std 0.278 v_loss 0.0009
+[18:57:49Z] step  45,875,200 ( 22.9%) wall   10.7 min ETA   36.0 min | eval reward    39.94 len  994.1 | sps   1053470 std 0.321 v_loss 0.0016
+[19:01:42Z] step  68,812,800 ( 34.4%) wall   14.6 min ETA   27.8 min | eval reward    40.78 len  979.2 | sps   1047484 std 0.340 v_loss 0.0016
+[19:05:30Z] step  91,750,400 ( 45.9%) wall   18.4 min ETA   21.7 min | eval reward    41.74 len  994.2 | sps    984703 std 0.342 v_loss 0.0017
+[19:09:18Z] step 114,688,000 ( 57.3%) wall   22.2 min ETA   16.5 min | eval reward    42.37 len  992.7 | sps   1120347 std 0.343 v_loss 0.0016
+[19:12:53Z] step 137,625,600 ( 68.8%) wall   25.8 min ETA   11.7 min | eval reward    42.77 len  998.5 | sps   1194408 std 0.350 v_loss 0.0016
+[19:16:06Z] step 160,563,200 ( 80.3%) wall   29.0 min ETA    7.1 min | eval reward    43.85 len 1000.0 | sps   1161874 std 0.352 v_loss 0.0016
+[19:19:25Z] step 183,500,800 ( 91.8%) wall   32.3 min ETA    2.9 min | eval reward    42.83 len  996.2 | sps   1139978 std 0.353 v_loss 0.0016
+[19:22:42Z] step 206,438,400 (103.2%) wall   35.6 min ETA   -1.1 min | eval reward    42.55 len  994.6 | sps   1160621 std 0.354 v_loss 0.0016
+runs/N_s2/export_check.json 9.67009133268082e-07 True
+runs/N_s2/sim2sim_trace_0_0_0.8.json 1.1920928910669204e-08 0.0007478091584300905 True True
+runs/N_s2/sim2sim_trace_0_0.25_0.json 0.0 0.00101368825817876 True True
+runs/N_s2/sim2sim_trace_0.5_0_0.json 0.0 0.0008095999461665837 True True
+[19:25:00Z] N_s2 done
+[19:25:00Z] train NH_s2
+[19:26:12Z] step           0 (  0.0%) wall    1.1 min ETA    nan min | eval reward     3.56 len  667.5 | sps       nan std nan v_loss nan
+[19:32:17Z] step  22,937,600 ( 11.5%) wall    7.2 min ETA   55.3 min | eval reward    18.15 len  795.1 | sps   1006796 std 0.359 v_loss 0.0009
+[19:35:01Z] step  45,875,200 ( 22.9%) wall    9.9 min ETA   33.3 min | eval reward    30.65 len  894.7 | sps   1484395 std 0.396 v_loss 0.0020
+[19:37:37Z] step  68,812,800 ( 34.4%) wall   12.5 min ETA   23.8 min | eval reward    36.49 len  957.9 | sps   1462605 std 0.379 v_loss 0.0021
+[19:41:17Z] step  91,750,400 ( 45.9%) wall   16.2 min ETA   19.1 min | eval reward    38.11 len  970.4 | sps    990842 std 0.378 v_loss 0.0020
+[19:45:16Z] step 114,688,000 ( 57.3%) wall   20.1 min ETA   15.0 min | eval reward    38.66 len  959.2 | sps   1001365 std 0.373 v_loss 0.0020
+[19:49:14Z] step 137,625,600 ( 68.8%) wall   24.1 min ETA   10.9 min | eval reward    39.85 len  980.3 | sps    982132 std 0.370 v_loss 0.0020
+[19:53:15Z] step 160,563,200 ( 80.3%) wall   28.1 min ETA    6.9 min | eval reward    42.03 len  995.5 | sps    976354 std 0.375 v_loss 0.0019
+[19:57:21Z] step 183,500,800 ( 91.8%) wall   32.2 min ETA    2.9 min | eval reward    40.89 len  995.3 | sps    943197 std 0.367 v_loss 0.0019
+[20:01:37Z] step 206,438,400 (103.2%) wall   36.5 min ETA   -1.1 min | eval reward    40.88 len  990.8 | sps    939729 std 0.369 v_loss 0.0018
+runs/NH_s2/export_check.json 1.2931577871855282e-06 True
+runs/NH_s2/sim2sim_trace_0_0_0.8.json 1.1920928910669204e-08 0.00023713888290879948 True True
+runs/NH_s2/sim2sim_trace_0_0.25_0.json 0.0 0.0015749517639218613 True True
+runs/NH_s2/sim2sim_trace_0.5_0_0.json 0.0 0.0004495767509382631 True True
+[20:03:04Z] NH_s2 done
+[20:03:04Z] queue finished

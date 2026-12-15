@@ -66,3 +66,5 @@ CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2
 | N_s1 (D17: N, seed 1) + export check + 3 traces | 17:34:03 → 18:07:11 | 0.552 | | finished 200 M |
 | NH_s1 (D17: NH, seed 1) + export check + 3 traces | 18:07:11 → 18:47:01 | 0.664 | | finished 200 M |
 | N_s2 (D17: N, seed 2) + export check + 3 traces | 18:47:01 → 19:25:00 | 0.633 | | finished 200 M |
+| NH_s2 (D17: NH, seed 2) + export check + 3 traces | 19:25:00 → 20:03:04 | 0.634 | | finished 200 M |
+| Note (D24): from about 19:36Z GPU1 also ran another project's job (attitude-inductive-bias, 2.9 GB); NH_s2's last 27 min and G1 ran on a shared GPU1 | | | | |

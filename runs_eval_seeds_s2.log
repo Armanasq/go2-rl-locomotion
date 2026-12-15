@@ -1,2 +1,5 @@
 [19:25:16Z] eval N_s2
 [19:29:19Z] N_s2 {'P1': True, 'P2': True, 'P3': True, 'P4': True, 'all_pass': True} exy_mean 0.0235 falls 0 sweep_falls 0 profile falls 0
+[20:03:20Z] eval NH_s2
+[20:05:24Z] NH_s2 {'P1': True, 'P2': True, 'P3': True, 'P4': True, 'all_pass': True} exy_mean 0.013 falls 0 sweep_falls 0 profile falls 0
+[20:05:24Z] all evaluated

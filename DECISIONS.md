@@ -4,6 +4,16 @@ Each entry: decision, options, measured evidence, choice, why, what would revers
 `date -u` (tts), which runs 48 min 21 s behind real UTC (measured 2026-12-15 against an HTTPS `Date` header:
 machine 05:10:56Z, header 05:59:17 GMT). Real UTC = machine + 0:48:21.
 
+## D24. G1 starts on a shared GPU1 (machine 19:58Z)
+
+- Evidence: at about 19:36Z a job from another project (attitude-inductive-bias, `aib.train --kind bb --seed 1`, PID 1511122,
+  2.9 GB) started on GPU1. GPU1 then held 9.2 of 12.2 GB, and NH_s2 slowed from about 1.1 M to about 0.98 M steps/s.
+- Options: (a) start G1 when the D17 queue ends, sharing GPU1; (b) hold G1 until GPU1 is free.
+- Choice: (a), Arman's decision. D21 assumed G1 alone, so G1's rate and GPU-hours are measured on a shared GPU. The 6.0 h
+  cap is unchanged.
+- Reverse if: G1 fails with an out-of-memory error, or its rate projects past the 6.0 h cap before 200 M steps. Then hold
+  G1 until GPU1 is free and ask Arman.
+
 ## D23. G1 evaluation smoke: E1 waived for the critic-only observation, by Arman's delegation (machine 16:22Z)
 
 - Result: the evaluation smoke (`humanoid/smoke_evaluate_g1.py`, criteria written before the run) gave E2 PASS (velocimeter

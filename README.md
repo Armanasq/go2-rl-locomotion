@@ -228,8 +228,8 @@ Extensions after the main study (DECISIONS D16 to D22; status on 15 Dec):
 | Cd | C again with a checkpoint every epoch (91), each scored by the battery: how walking emerges | done; P1 to P4 PASS, 0.0117 m/s |
 | C_s1, C_s2 | seeds 1 and 2 of C | done; P1 to P4 PASS, 0.0129 and 0.0119 m/s |
 | N_s0 to N_s2 | C without the base linear velocity in the policy observation | N_s0, N_s1, N_s2 done: P1 to P4 PASS, 0.0174, 0.0138 and 0.0235 m/s |
-| NH_s0 to NH_s2 | as N, with the last 15 observations stacked | NH_s0, NH_s1 done: P1 to P4 PASS, 0.0165 and 0.0143 m/s; NH_s2 queued |
-| G1 | Playground's Unitree G1 joystick task, with this study's CPU evaluation | training smoke done; evaluation smoke E1 FAIL on the critic-only accelerometer at reset, cause found by test and waived by Arman (D23); training starts after the Go2 seed queue |
+| NH_s0 to NH_s2 | as N, with the last 15 observations stacked | NH_s0, NH_s1, NH_s2 done: P1 to P4 PASS, 0.0165, 0.0143 and 0.0130 m/s |
+| G1 | Playground's Unitree G1 joystick task, with this study's CPU evaluation | training smoke done; evaluation smoke E1 FAIL on the critic-only accelerometer at reset, cause found by test and waived by Arman (D23); training started after the Go2 seed queue, on a GPU1 shared with another project's job (D24) |
 
 ## Validation
 
