@@ -2,7 +2,7 @@
 <!-- description: What went wrong in training the Go2 walking policies, how each cause was found by a test, which failures remain unexplained, and what the evidence does not support. -->
 <article>
 <h1>Failures, errors and limitations</h1>
-<p class="lede">Two registered checks are still failing: slow turning in place at ±0.2 rad/s (C-D and D-D) and run B's P2. Twenty-two errors of our own are listed in REPORT.md. One evaluation test, the battery's friction test B5, did not change friction until we found and fixed it. Each cause below was located by a test, except the remaining cause of the ±0.2 rad/s failure, which is still unknown.</p>
+<p class="lede">Two registered checks fail: slow turning in place at ±0.2 rad/s (C-D and D-D) and run B's P2. REPORT.md lists twenty-two errors of our own, and one evaluation test, the battery's friction test B5, left friction unchanged in its first version. Each cause below was located by a test, except the remaining cause of the ±0.2 rad/s failure, which is open.</p>
 
 <div class="facts">
 <div><div class="v">0.057 / −0.129 rad/s</div><div class="k">run D turning in place at +0.2 / −0.2 rad/s (band ±0.05)</div></div>
@@ -10,11 +10,9 @@
 <div><div class="v">22</div><div class="k">self-reported errors in REPORT.md</div></div>
 </div>
 
-<p>Failures that happen during training (falls at early checkpoints, the failure videos) are on the <a href="dynamics.html#failures">learning-dynamics page</a>. This page covers diagnoses, errors in our own process and tools, falls of the final policies, and the limits of what the evidence supports.</p>
+<p>Falls during training, with their videos, are on the <a href="dynamics.html#failures">learning-dynamics page</a>.</p>
 
 <h2 id="deadband"><span class="n">1</span>The deadband: one wrong diagnosis, two causes, one still open</h2>
-
-<p>This case took four steps of REPORT.md (7 to 9, with the step 6 ablation in between) and two training runs. It shows how a reasonable explanation can be wrong in its mechanism while pointing in roughly the right direction, and why each fix had to be tested against the same command grid as the failure.</p>
 
 <h3 id="deadband-hidden">What the registered checks could not see</h3>
 
@@ -24,7 +22,7 @@
 
 <p>We scored three behaviours with the environment's own reward code on CPU MuJoCo (<code>smoke/diag_step4_reward_landscape.py</code>, A3's reward scales): a PD stand, module 09's expert gait walking at the command, and A3's own behaviour.</p>
 
-<figure class="table"><figcaption>Reward per 20 ms step at small forward commands, from REPORT.md step 7. The comparison mixes two gaits, which is why its reading was wrong.</figcaption>
+<figure class="table"><figcaption>Reward per 20 ms step at small forward commands, from REPORT.md step 7. The last two columns compare two different gaits.</figcaption>
 <table><thead><tr><th>Command <span class="unit">m/s</span></th><th class="r">PD stand</th><th class="r">module 09 at the command</th><th class="r">A3's own behaviour</th><th class="r">A3's speed <span class="unit">m/s</span></th></tr></thead>
 <tbody>
 <tr><td>0.1</td><td class="r">1.919</td><td class="r">1.853</td><td class="r">1.928</td><td class="r">0.02</td></tr>
@@ -32,31 +30,31 @@
 <tr><td>0.3</td><td class="r">1.655</td><td class="r">1.777</td><td class="r">1.878</td><td class="r">0.266</td></tr>
 </tbody></table></figure>
 
-<p>We read this as: with σ = 0.25 a 0.1 m/s error costs only 4 % of the tracking reward, less than stepping costs in pose and regularisers, so the reward prefers undershoot. The table cannot support that reading. Module 09's gait and A3's gait differ in energy, foot clearance and pose cost, so the gap between the last two columns mixes gait cost with tracking error (self-reported error 19).</p>
+<p>The first diagnosis was that with σ = 0.25 a 0.1 m/s error costs 4 % of the tracking reward, less than stepping costs in pose and regularisers, so the reward prefers undershoot. The table does not support it. Module 09's gait and A3's gait differ in energy, foot clearance and pose cost, so the gap between the last two columns mixes gait cost with tracking error (self-reported error 19).</p>
 
 <h3 id="deadband-gaitfixed">The test that refuted it: hold the gait fixed</h3>
 
 <p>The clean comparison keeps A3's gait and changes only its speed. A3 is commanded slightly above the target (for example 0.166 m/s for a 0.1 m/s target) so that it walks at the target. That rollout is scored against A3 commanded at the target itself, where it undershoots. Both rollouts are scored under the target command. At σ = 0.25 the margin of exact tracking over undershoot is −0.0134, +0.0021, −0.0045 and −0.0037 per step at 0.1, 0.2, 0.3 and 0.5 m/s (DECISIONS D14 rounds this to "within ±0.013"). The reward is flat between undershoot and exact tracking, so PPO receives no gradient toward the command. At 0.1 m/s, exact walking scores 0.0046 per step below the PD stand.</p>
 
-<figure><img src="figures/site/failures_margin.svg" alt="Line plot of the reward margin of exact tracking over A3's undershoot against six target commands, for four reward variants. Sigma 0.25 and sigma 0.1 stay near zero; the added kernels with sigma_f 0.02 and 0.01 are positive, and only sigma_f 0.01 stays above the 0.02 threshold at 0.5 m/s."><figcaption>Gait-fixed margin of exact tracking over A3's undershoot, per 20 ms step. σ = 0.25, σ = 0.1 and σ_f = 0.01 are recomputed from <code>smoke/diag_step4_reward_landscape_*.json</code> (key <code>S.total_scaled_per_step</code>). The σ_f = 0.02 points are the numbers in DECISIONS D14; their files were overwritten by the σ_f = 0.01 check. D14 quotes the σ_f = 0.01 margins rounded up to three decimals (0.2324 appears as +0.233). The dashed line is the +0.02 selection threshold, fixed before the check. Script: <code>site/figscripts/failures.py</code>.</figcaption></figure>
+<figure><img src="figures/site/failures_margin.svg" alt="Line plot of the reward margin of exact tracking over A3's undershoot against six target commands, for four reward variants. Sigma 0.25 and sigma 0.1 stay near zero; the added kernels with sigma_f 0.02 and 0.01 are positive, and only sigma_f 0.01 stays above the 0.02 threshold at 0.5 m/s."><figcaption>Gait-fixed margin of exact tracking over A3's undershoot, per 20 ms step. σ = 0.25, σ = 0.1 and σ_f = 0.01 are recomputed from <code>smoke/diag_step4_reward_landscape_*.json</code> (key <code>S.total_scaled_per_step</code>). The σ_f = 0.02 points are the numbers in DECISIONS D14, whose files the σ_f = 0.01 check overwrote. The dashed line is the +0.02 selection threshold, fixed before the check. Script: <code>site/figscripts/failures.py</code>.</figcaption></figure>
 
-<p>The sweep also ruled out the obvious fix. A single kernel at σ = 0.1 lifts the small commands (+0.0222 at 0.1 m/s, +0.0181 at 0.2 m/s) but is still flat at 0.3 and 0.5 m/s (+0.0022, −0.0019). A narrow kernel alone also removes the learning signal far from the command, which early training depends on (D14). Run C therefore keeps Playground's broad kernel and adds a second, narrow one. Its width σ_f was chosen by a rule written before the check: exact tracking must beat the undershoot by at least 0.02 per step at every tested command, and the widest passing σ_f is taken. σ_f = 0.02 failed at 0.5 m/s (+0.011). σ_f = 0.01 passed everywhere (+0.026 to +0.426 as quoted in D14).</p>
+<p>The sweep also ruled out a single narrower kernel. A kernel at σ = 0.1 lifts the small commands (+0.0222 at 0.1 m/s, +0.0181 at 0.2 m/s) but is still flat at 0.3 and 0.5 m/s (+0.0022, −0.0019). A narrow kernel alone also removes the learning signal far from the command, which early training depends on (D14). Run C therefore keeps Playground's broad kernel and adds a second, narrow one. Its width σ_f was chosen by a rule written before the check: exact tracking must beat the undershoot by at least 0.02 per step at every tested command, and the widest passing σ_f is taken. σ_f = 0.02 failed at 0.5 m/s (+0.011). σ_f = 0.01 passed everywhere (+0.026 to +0.426 as quoted in D14).</p>
 
 <h3 id="deadband-C">Run C: the linear deadband closes, slow turning in place does not</h3>
 
-<p>C passes C-P1 to C-P4 with a mean speed error of 0.0120 m/s, and every forward command from −1.0 to 1.5 m/s and every lateral command within ±0.8 m/s is inside the band max(0.05, 0.2 |command|) (<code>runs/C/extend.json</code>). C-D still FAILs <span class="fail">FAIL</span>, on yaw alone. Turning in place, C reaches 0.078 rad/s at +0.2, −0.069 at −0.2, 0.270 at +0.4 and −0.309 at −0.4. The bands there are ±0.05 and ±0.08 rad/s. The threshold was not moved.</p>
+<p>C passes C-P1 to C-P4 with a mean speed error of 0.0120 m/s, and every forward command from −1.0 to 1.5 m/s and every lateral command within ±0.8 m/s is inside the band max(0.05, 0.2 |command|) (<code>runs/C/extend.json</code>). C-D <span class="fail">FAIL</span>, on yaw alone. Turning in place, C reaches 0.078 rad/s at +0.2, −0.069 at −0.2, 0.270 at +0.4 and −0.309 at −0.4. The bands there are ±0.05 and ±0.08 rad/s. The threshold was not moved.</p>
 
 <figure class="wide"><img src="figures/step7_C_extensions.png" alt="Four panels for run C: measured against commanded vx, vy and yaw rate with the registered band shaded, and the xy paths of eight walk-and-turn runs. The vx and vy curves lie on the diagonal; the yaw curve sags below it at plus and minus 0.2 and 0.4 rad/s."><figcaption>Run C on the extension grids (PREREG addendum 1), from <code>runs/C/extend.json</code>. E1 and E2 are inside the band everywhere. In E3 (third panel) the curve drops out of the band at ±0.2 and ±0.4 rad/s, so the registered usable range for yaw is 0 to 0. E4 shows no falls in the walk-and-turn runs.</figcaption></figure>
 
 <h3 id="deadband-coverage">Three tests that located a coverage cause</h3>
 
-<p>After the first diagnosis we did not trust a plausible explanation without a test. D15 records three tests, each able to rule a cause in or out:</p>
+<p>D15 records three tests, each able to rule a cause in or out:</p>
 <ol>
-<li><strong>Reward.</strong> With C's policy and C's reward, holding the gait fixed, exact slow turning beats C's undershoot by +0.28 per step at 0.2 rad/s and +0.30 at 0.4 rad/s. The reward asks for the right thing, so it is not the cause this time</li>
+<li><strong>Reward.</strong> With C's policy and C's reward, holding the gait fixed, exact slow turning beats C's undershoot by +0.28 per step at 0.2 rad/s and +0.30 at 0.4 rad/s. The reward asks for the right thing, so it is not the cause</li>
 <li><strong>Skill.</strong> The same yaw commands while walking at 0.5 m/s are tracked: 0.173, 0.368, −0.196 and −0.396 rad/s for ±0.2 and ±0.4, all in the band. C can produce slow yaw, and the gap is specific to turning in place</li>
 <li><strong>Data.</strong> Under Playground's command sampler (Monte Carlo, 2 M draws), slow turns in place (0 &lt; |ωz| ≤ 0.4 rad/s with vx = vy = 0) are 1.26 % of commands, against 15.0 % for slow yaw while walking</li>
 </ol>
-<p>Together they point to training coverage. D15 also wrote down, before run D, what would count against it: if D also failed C-D in place, coverage was not the whole cause.</p>
+<p>Together they point to training coverage. D15 registered, before run D, the result that would count against it: if D also failed in place, coverage was not the whole cause.</p>
 
 <h3 id="deadband-D">Run D: coverage was part of the cause, not all of it</h3>
 
@@ -68,9 +66,9 @@
 
 <figure><img src="figures/site/failures_yaw.svg" alt="Steady yaw-rate error against commanded yaw rate for runs A3, B, C and D, with the registered band shaded. All four runs leave the band at plus and minus 0.2 rad/s; A3, B and C also at plus and minus 0.4; D does not."><figcaption>Turning in place, all four policies: |measured − commanded| steady yaw rate (mean of the last 2 s of a 4 s command) against the band max(0.05, 0.2 |ωz|), from <code>runs/{A3,B,C,D}/extend.json</code>, E3. Outside the band: A3, B and C at ±0.2 and ±0.4 rad/s; D at ±0.2 only. The narrow kernel (C) did not change the yaw deadband; the sampler change (D) halved it.</figcaption></figure>
 
-<p>The fix also cost something. Against C, D has a larger maximum yaw-rate error on the ten fixed commands (0.068 against 0.030 rad/s), a larger maximum speed error (0.036 against 0.024 m/s) and a higher friction-sweep error (0.018 to 0.021 against 0.012 to 0.014 m/s). It survives larger pushes in module 16's test (50 against 40 N s). Neither policy is better on every measure, so both are reported.</p>
+<p>The sampler change has a cost. Against C, D has a larger maximum yaw-rate error on the ten fixed commands (0.068 against 0.030 rad/s), a larger maximum speed error (0.036 against 0.024 m/s) and a higher friction-sweep error (0.018 to 0.021 against 0.012 to 0.014 m/s). It survives larger pushes in module 16's test (50 against 40 N s). Neither policy is better on every measure, so both are reported.</p>
 
-<div class="remark"><p><span class="label">Open</span>The remaining cause at ±0.2 rad/s is not known. One hypothesis, untested: the training observation adds uniform gyro noise of up to ±0.2 rad/s (<code>go2_env.py</code>, <code>noise.gyro</code> 0.2 at <code>noise_level</code> 1.0, Playground's noise model). That is as large as the command. The evaluation feeds no observation noise (PREREG), so the hypothesis concerns what the policy learned, not what it sees at test time. Testing it needs another training run, with the noise reduced or the command enlarged relative to it. When D-D failed, 0.22 of 5.3 GPU-h were left (REPORT step 9).</p></div>
+<div class="remark"><p><span class="label">Open question</span>What causes the remaining error at ±0.2 rad/s. Not tested: the training observation adds uniform gyro noise of up to ±0.2 rad/s (<code>go2_env.py</code>, <code>noise.gyro</code> 0.2 at <code>noise_level</code> 1.0, Playground's noise model), as large as the command. The evaluation feeds no observation noise (PREREG), so this candidate concerns what the policy learned, not what it sees at test time. The test is another training run with the noise reduced or the command enlarged relative to it. When D-D failed, 0.22 of 5.3 GPU-h were left (REPORT step 9).</p></div>
 
 <h2 id="runB"><span class="n">2</span>Run B's P2 known miss, and what the ablation showed about mass</h2>
 
@@ -88,7 +86,7 @@
 <tr><td>B (all three)</td><td class="r">0.0479</td><td class="r">0.0433</td><td class="r">0.0552</td><td class="r">0.0392</td><td class="r">45</td></tr>
 </tbody></table></figure>
 
-<p>Two expectations written in addendum 2 were not confirmed. B2 did not help the mass test: A3, trained without mass randomisation, already carries +4 kg without falling, so the test was not hard enough to show any benefit, and B2 shows only the cost. B did not have the highest push threshold either (45 N s against B3's 50). We drew one design consequence: run C dropped mass randomisation and kept friction and kicks (D14). Each run is a single seed. A3 and B differ by 0.02 m/s on the fixed commands, so differences of about 0.005 m/s between single-change runs are not claimed.</p>
+<p>Two expectations written in addendum 2 were not confirmed. B2 did not help the mass test: A3, trained without mass randomisation, already carries +4 kg without falling, so the test was not hard enough to show any benefit, and B2 shows only the cost. B did not have the highest push threshold either (45 N s against B3's 50). Run C dropped mass randomisation and kept friction and kicks (D14). Each run is a single seed. A3 and B differ by 0.02 m/s on the fixed commands, so differences of about 0.005 m/s between single-change runs are not claimed.</p>
 
 <h2 id="process"><span class="n">3</span>Configuration and process errors</h2>
 
@@ -98,7 +96,7 @@
 
 <h3 id="egl">EGL rendering was not pinned to a GPU (D13)</h3>
 
-<p><code>CUDA_VISIBLE_DEVICES</code> does not govern MuJoCo's EGL backend, which picks its own device. No render before 08:33 machine time was pinned. A test render held a graphics context on GPU1 (bus 41:00.0, 182 MiB) and none on GPU0, so the earlier renders most likely ran on GPU1, but nvidia-smi keeps no history and this cannot be proved after the fact. <code>egl_guard.check()</code> now stops any render that is not on GPU1, and every image and video in <code>media/</code> was re-rendered with the guard in place before publication.</p>
+<p><code>CUDA_VISIBLE_DEVICES</code> does not govern MuJoCo's EGL backend, which picks its own device. No render before 08:33 machine time was pinned. A test render held a graphics context on GPU1 (bus 41:00.0, 182 MiB) and none on GPU0, so the earlier renders most likely ran on GPU1. There is no nvidia-smi history to confirm it. <code>egl_guard.check()</code> now stops any render that is not on GPU1, and every image and video in <code>media/</code> was re-rendered with the guard in place before publication.</p>
 
 <h3 id="mujoco-pin">An unpinned MuJoCo broke a dependency's test</h3>
 
@@ -106,7 +104,7 @@
 
 <h3 id="error-list">All self-reported errors</h3>
 
-<p>REPORT.md lists 22 errors, newest first. Each is reproduced here with its consequence and what changed. "Fix" is what REPORT.md and DECISIONS.md record; where they record none, the row says so.</p>
+<p>REPORT.md lists 22 errors of our own. The table gives each with its consequence and the fix that REPORT.md and DECISIONS.md record; where they record none, the row says so.</p>
 
 <figure class="table wide"><figcaption>The self-reported errors of REPORT.md, in its numbering.</figcaption>
 <table><thead><tr><th class="r">#</th><th>Step</th><th>Error</th><th>Consequence</th><th>Fix or outcome</th></tr></thead>
@@ -150,7 +148,7 @@
 
 <h3 id="smoke-battery">The terrain check in the battery smoke test</h3>
 
-<p>The smoke test of the learning-dynamics battery (<code>dynamics/smoke_battery.py</code>) records its own history in its docstring. The registered terrain check (PREREG addendum 5) was "mj_ray heights against the generated height field, within 1 mm". It failed twice before the final criterion:</p>
+<p>The registered terrain check of the battery's smoke test (PREREG addendum 5, <code>dynamics/smoke_battery.py</code>) was "mj_ray heights against the generated height field, within 1 mm". It failed twice, and a test located each cause:</p>
 <ul>
 <li><strong>mj_ray gaps.</strong> One of 1200 exact-node rays returned 0.0 for a 0.09 m step, and rays 1e-9 m off the nodes missed along whole columns (slope 15°, x = 1.88 m, 0.0 instead of 0.37). Rays 1e-12 m away and 1600 other exact-node rays hit. The test showed mj_ray has numerical gaps at height-field cell boundaries. The physics uses collision, not rays, so the check moved to the collision geometry; ray misses are still counted (0 in the final run)</li>
 <li><strong>Finite-probe curvature.</strong> A 1 cm probe sphere passed on slopes and the step but failed on 4 cm rough terrain at 3.2 mm against 0.5 mm. A radius scan found the error equal to 1.974 × penetration at r = 10, 3 and 1 mm, proportional to probe size. That is a curvature effect of a finite sphere on a bumpy surface; a wrong height field would give an offset independent of size. The final criterion fits the error linearly in r and requires the zero-size intercept within 0.1 mm. It passes, with the largest intercept 7.3e-8 m (<code>dynamics/smoke_battery.json</code>)</li>
@@ -158,11 +156,11 @@
 
 <h3 id="b5">The battery's friction test B5 did not test friction</h3>
 
-<p>B5 runs the 26 s course at μ 0.25, 0.5 and 1.0. Its first version set the friction of the floor geom. The foot geoms in <code>go2.xml</code> have <code>priority="1"</code> and μ 0.8, and MuJoCo uses the friction of the higher-priority geom in a contact (<a href="https://mujoco.readthedocs.io/en/stable/modeling.html">MuJoCo documentation, Contact parameters</a>). The edit never reached a foot contact, so B5 measured the nominal friction three times and reported it as a friction test.</p>
+<p>B5 runs the 26 s course at μ 0.25, 0.5 and 1.0. Its first version set the friction of the floor geom, and in the final C and D summaries its results were identical to B1 (the same course at the nominal friction) in every segment, to every digit.</p>
 
-<p><strong>How it was caught.</strong> While writing this page we compared B5 with B1 (the same course at the nominal friction) in the final C and D summaries, and found them identical in every segment, to every digit. A test with criteria written first then located the cause on the repository model (<code>site/figscripts/failures.py</code>, check K5). With the floor set to 0.25 or to 1.0, every foot-floor contact reports μ 0.8. Setting the foot geoms to 0.25 instead makes the contacts report 0.25, which is the control. A 2 s rollout of C's final policy with the floor edit is bitwise identical to the unedited model, and the foot edit moves the joints by up to 0.022 rad. The battery's smoke test had no check that a test setting reaches the physics, and nothing in B5's own output looked wrong: a friction test that changes nothing still runs, produces plausible numbers and never falls. Only the comparison with B1 exposed it.</p>
+<p><strong>Cause.</strong> The foot geoms in <code>go2.xml</code> have <code>priority="1"</code> and μ 0.8, and MuJoCo uses the friction of the higher-priority geom in a contact (<a href="https://mujoco.readthedocs.io/en/stable/modeling.html">MuJoCo documentation, Contact parameters</a>). Check K5 (<code>site/figscripts/failures.py</code>), with criteria written first, confirmed this on the repository model. With the floor set to 0.25 or to 1.0, every foot-floor contact reports μ 0.8. Setting the foot geoms to 0.25 instead makes the contacts report 0.25, which is the control. A 2 s rollout of C's final policy with the floor edit is bitwise identical to the unedited model, and the foot edit moves the joints by up to 0.022 rad. B5 therefore measured the nominal friction three times. Its output gave no sign of this, since a friction test that changes nothing still runs, produces plausible numbers and never falls, and the battery's smoke test had no check that a test setting reaches the physics.</p>
 
-<p><strong>How it was fixed.</strong> <code>dynamics/battery.py</code> now sets the foot friction (<code>foot_ids</code>) and records <code>"B5_friction_set_on": "feet"</code> in every summary. A new smoke check, S6 in <code>dynamics/smoke_battery.py</code>, requires every foot contact in a standing rollout to report exactly the set μ, and passes at 0.25, 0.5 and 1.0 (<code>dynamics/smoke_battery.json</code>). B5 was re-run in every battery summary, and every one now records <code>feet</code>.</p>
+<p><strong>Fix.</strong> <code>dynamics/battery.py</code> now sets the foot friction (<code>foot_ids</code>) and records <code>"B5_friction_set_on": "feet"</code> in every summary. A new smoke check, S6 in <code>dynamics/smoke_battery.py</code>, requires every foot contact in a standing rollout to report exactly the set μ, and passes at 0.25, 0.5 and 1.0 (<code>dynamics/smoke_battery.json</code>). B5 was re-run in every battery summary, and every one now records <code>feet</code>.</p>
 
 <figure class="table"><figcaption>Corrected B5 for the final checkpoints (206 438 400 steps): mean of the eight course-segment speed errors, against B1 at the nominal foot friction 0.8. From <code>runs/{A3,B,C,D}/battery/ckpt_00206438400/summary.json</code>. No policy falls at any μ.</figcaption>
 <table><thead><tr><th>Run</th><th class="r">μ 0.25 <span class="unit">m/s</span></th><th class="r">μ 0.5</th><th class="r">μ 0.8 (B1)</th><th class="r">μ 1.0</th></tr></thead>
@@ -173,9 +171,9 @@
 <tr><td>D</td><td class="r">0.0125</td><td class="r">0.0129</td><td class="r">0.0128</td><td class="r">0.0138</td></tr>
 </tbody></table></figure>
 
-<p>The corrected numbers now differ from B1 in every run. For C at μ 0.25, the first four segment errors are 0.002, 0.013, 0.016 and 0.012 m/s, against B1's 0.001, 0.011, 0.016 and 0.016. Error rises with friction for A3, B and D and is nearly flat for C. Module 16's friction sweep, a separate test that always set foot friction, shows the same pattern (A3 0.024 to 0.040 m/s from μ 0.25 to 1.0, C 0.012 to 0.014; REPORT steps 5 and 8). Across all battery summaries, B5 falls occur only at three intermediate checkpoints of runs A and A2, which belong to the <a href="dynamics.html#failures">learning-dynamics page</a>.</p>
+<p>The corrected numbers now differ from B1 in every run. For C at μ 0.25, the first four segment errors are 0.002, 0.013, 0.016 and 0.012 m/s, against B1's 0.001, 0.011, 0.016 and 0.016. Error rises with friction for A3, B and D and is nearly flat for C. Module 16's friction sweep, a separate test that always set foot friction, shows the same pattern (A3 0.024 to 0.040 m/s from μ 0.25 to 1.0, C 0.012 to 0.014; REPORT steps 5 and 8). Across all battery summaries, B5 falls occur at three intermediate checkpoints of runs A and A2 and nowhere else (<a href="dynamics.html#failures">learning dynamics</a>).</p>
 
-<p>The same kind of failure, a test setting that silently has no effect, appeared once more in the battery. In terrain version 1 the slope began at the same x for every seed, so the five slope "seeds" were five copies of one rollout. The results-page check found this, and <code>dynamics/terrain.py</code> (<code>TERRAIN_VERSION</code> 2) now moves the foot of the slope with the seed. B4 was re-run on version 2 in every summary; each now records <code>"B4_terrain_version": 2</code>, and the five slope rollouts per angle now differ. Every B4 number on this page is from version 2. Only the slope results changed: rough terrain and steps were already seed-dependent and their numbers are unchanged.</p>
+<p>B4 had a defect of the same kind, a test setting with no effect. In terrain version 1 the slope began at the same x for every seed, so the five slope "seeds" were five copies of one rollout. <code>dynamics/terrain.py</code> (<code>TERRAIN_VERSION</code> 2) now moves the foot of the slope with the seed. B4 was re-run on version 2 in every summary; each records <code>"B4_terrain_version": 2</code>, and the five slope rollouts per angle differ. Every B4 number on this page is from version 2. The slope results changed. Rough terrain and steps were already seed-dependent, and their numbers are unchanged.</p>
 
 <h3 id="xla-warnings">Compiler warnings that our log scan missed</h3>
 
@@ -183,11 +181,11 @@
 <pre class="code"><code>W1215 11:44:32.838210 3627946 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.178 because aliased operand 642 shares instruction with operand 683</code></pre>
 <p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/runs_C.log">runs_C.log</a>, line 1</p>
 
-<p>There are 9 such lines in <code>runs_C.log</code> and 9 in <code>runs_D.log</code> (<code>grep -c DynamicSliceFusionRewriterV2</code>), and no other glog warning or error lines. Every other training log, smoke runs included, also has 9, except the four runs that died at 6.88 M steps (<code>runs_A_crash1.log</code>, <code>runs_A_crash2.log</code>, <code>runs_A_memdiag.log</code>, <code>runs_A_memdiag2.log</code>), which have 7. Each line names a Warp physics call (<code>ffi_call.178</code>, <code>.260</code>, <code>.445</code>, <code>.548</code>) and says an XLA optimisation pass skipped fusing a dynamic slice into it, because two of its operands alias. The message reports an optimisation that was not applied, not a change to what is computed. Two measurements bound the effect on the results. The numpy export of each final policy reproduces brax's inference to 1.3e-6 (C) and 1.2e-6 (D) (<code>runs/{C,D}/export_check.json</code>). The policy run in the GPU environment and in CPU MuJoCo from the same start stays within 0.0008 mm over 0.5 s and 0.0052 mm over 2 s for C and D on all three trace commands (<code>runs/{C,D}/sim2sim_trace_*.json</code>). The trace processes compile their own single-environment programs, and their logs were not kept, so they bound the physics the policy experiences but do not show whether the same pass skipped the same fusion there. The "nan" strings on the step-0 progress line of each log are <code>train.py</code>'s placeholder for metrics that do not exist before the first update, not NaN values.</p>
+<p>There are 9 such lines in <code>runs_C.log</code> and 9 in <code>runs_D.log</code> (<code>grep -c DynamicSliceFusionRewriterV2</code>), and no other glog warning or error lines. Every other training log, smoke runs included, also has 9, except the four runs that died at 6.88 M steps (<code>runs_A_crash1.log</code>, <code>runs_A_crash2.log</code>, <code>runs_A_memdiag.log</code>, <code>runs_A_memdiag2.log</code>), which have 7. Each line names a Warp physics call (<code>ffi_call.178</code>, <code>.260</code>, <code>.445</code>, <code>.548</code>) and says an XLA optimisation pass skipped fusing a dynamic slice into it, because two of its operands alias. The message reports an optimisation that was not applied, not a change to what is computed. Two measurements bound the effect on the results. The numpy export of each final policy reproduces brax's inference to 1.3e-6 (C) and 1.2e-6 (D) (<code>runs/{C,D}/export_check.json</code>). The policy run in the GPU environment and in CPU MuJoCo from the same start stays within 0.0008 mm over 0.5 s and 0.0052 mm over 2 s for C and D on all three trace commands (<code>runs/{C,D}/sim2sim_trace_*.json</code>). These traces bound the physics the policy experiences. Not tested: whether the same pass skipped the same fusion in the trace processes, which compile their own single-environment programs and whose logs were not kept. The "nan" strings on the step-0 progress line of each log are <code>train.py</code>'s placeholder for metrics that do not exist before the first update, not NaN values.</p>
 
 <h2 id="falls"><span class="n">5</span>Where the final policies fall</h2>
 
-<p>The battery (PREREG addendum 5, <code>dynamics/battery.py</code>) runs the final checkpoint (206 438 400 steps) of C and D on CPU MuJoCo, outside anything P1 to P4 test. Videos of these falls are on the <a href="dynamics.html#failures">learning-dynamics page</a>. Neither policy falls on the 26 s course or on any of the 19 grid commands. Every fall is listed below, from <code>runs/{C,D}/battery/ckpt_00206438400/summary.json</code>.</p>
+<p>The battery (PREREG addendum 5, <code>dynamics/battery.py</code>) runs the final checkpoint (206 438 400 steps) of C and D on CPU MuJoCo, outside anything P1 to P4 test. Fall videos of run Cd, the rerun of C, are on the <a href="dynamics.html#failures">learning-dynamics page</a>. Neither policy falls on the 26 s course or on any of the 19 grid commands. Every fall is listed below, from <code>runs/{C,D}/battery/ckpt_00206438400/summary.json</code>.</p>
 
 <figure class="table"><figcaption>Falls and stalls of the final C and D policies in the battery. Pushes are lateral velocity kicks at t = 2 s while walking at 0.5 m/s; terrain runs are 1 s standing, then 9 s at 0.5 m/s, 5 seeds per setting. The policies are blind and were trained on flat ground.</figcaption>
 <table><thead><tr><th>Test</th><th>Run C</th><th>Run D</th></tr></thead>
@@ -203,23 +201,23 @@
 <tr class="hl"><td>B4 step 6 and 9 cm</td><td>no fall, but stalls at x = 0.94 to 1.25 m with both front calves and the base touching</td><td>no fall, stalls at x = 0.94 to 1.32 m with one or both front calves and the base touching</td></tr>
 </tbody></table></figure>
 
-<p>A fall here means the base drops below 0.15 m or tilts past 60°. That test misses the step failures: the robot does not fall at 6 and 9 cm, it stops at the edge, which lies between x = 1.0 and 1.3 m depending on the seed (<code>dynamics/terrain.py</code>), against a commanded 4.5 m. D on the +15° slope is the same kind of failure in a milder form: it climbs only about a third of a metre in 9 s, where C climbs 1.8 to 1.9 m (the foot of the slope is at x = 0.5 + 0.075 × seed). On 3 and 4 cm rough ground, the runs that do not fall mostly show base contact as well. The push threshold also depends on the test. In module 16's push test, which starts from module 16's settled stand with a rate-limited command, D survives ±50 N s, and C falls at +50 N s but not at −50 N s (<code>runs/{C,D}/eval_sweep_pushes_pushes_wide.json</code>). In the battery, which starts from the keyframe, both fall at ±50 N s. Read 40 to 50 N s as the edge for both policies, not as a sharp threshold.</p>
+<p>A fall here means the base drops below 0.15 m or tilts past 60°. That test misses the step failures: the robot does not fall at 6 and 9 cm, it stops at the edge, which lies between x = 1.0 and 1.3 m depending on the seed (<code>dynamics/terrain.py</code>), against a commanded 4.5 m. D on the +15° slope is the same kind of failure in a milder form: it climbs about a third of a metre in 9 s, where C climbs 1.8 to 1.9 m (the foot of the slope is at x = 0.5 + 0.075 × seed). On 3 and 4 cm rough ground, the runs that do not fall mostly show base contact as well. The push threshold also depends on the test. In module 16's push test, which starts from module 16's settled stand with a rate-limited command, D survives ±50 N s, and C falls at +50 N s but not at −50 N s (<code>runs/{C,D}/eval_sweep_pushes_pushes_wide.json</code>). In the battery, which starts from the keyframe, both fall at ±50 N s. Read 40 to 50 N s as the edge for both policies, not as a sharp threshold.</p>
 
 <h2 id="limits"><span class="n">6</span>Limitations, and what each prevents us from claiming</h2>
 
 <dl class="symbols">
-<dt>One seed per configuration</dt><dd>Every run used seed 0 (PREREG). We cannot give a seed-to-seed spread, so differences between runs are differences between single samples. The ablation's ranking of single changes is not claimed below about 0.005 m/s, and the C-against-D trade-off could change with another seed. Run Cd repeats C's seed to save more checkpoints (D16); it is not a second seed</dd>
+<dt>Seeds</dt><dd>Runs A to D used seed 0 (PREREG), so differences between them are differences between single samples, and the ablation's ranking of single changes is not claimed below about 0.005 m/s. Seeds 1 and 2 of C follow (D17): C_s1 passes P1 to P4 with 0.0129 m/s against seed 0's 0.0120, and C_s2 is in training. Run Cd repeats seed 0 to save more checkpoints (D16); it is not a second seed</dd>
 <dt>Sim-to-sim only</dt><dd>Every number on this site comes from CPU MuJoCo with the repository's model, against training in MJX/Warp on the same model. P4 measures the transfer between two simulators of one model, so no statement about the real Go2 follows: actuator dynamics, latency, sensor noise and contact on real floors were never measured</dd>
 <dt>Blind policy, flat training ground</dt><dd>The policy has no height scan and never saw terrain in training. The B4 results describe how a flat-ground policy degrades, not terrain skill. Falls at 3 cm RMS and stalls at a 6 cm step say nothing about what a terrain-trained or perceptive policy would do</dd>
 <dt>Terrain never trained</dt><dd>The brief's optional terrain extension was not done: no budget was left (5.08 of 5.3 GPU-h used when D finished; D11, D15)</dd>
-<dt>Budget</dt><dd>The study ran on one 12 GB GPU with a budget that was extended twice before spending (3.0 to 4.5 to 5.3 GPU-h), and later to 6.5 GPU-h for a documentation rerun (D16). The ±0.2 rad/s hypothesis was left untested for lack of budget, so we cannot say whether observation noise is the remaining cause</dd>
+<dt>Budget</dt><dd>The study ran on one 12 GB GPU with a budget that was extended twice before spending (3.0 to 4.5 to 5.3 GPU-h), and later to 6.5 GPU-h for a documentation rerun (D16). Not tested for lack of budget: whether gyro observation noise is the remaining cause of the ±0.2 rad/s error</dd>
 <dt>Registered reward replaced</dt><dd>A3 and every later run use two reward weights changed after the registered reward failed (D9). The PREREG thresholds were not moved, but the passing policies were not trained with the registered setup</dd>
 <dt>Thresholds tied to module 16</dt><dd>P1 to P4 use module 16's ten fixed commands and friction sweep. A pass means a pass on those commands. The deadband shows how much a fixed command set can miss</dd>
 </dl>
 
 <h2 id="open"><span class="n">7</span>Open problems</h2>
 <ul>
-<li>The remaining cause of the ±0.2 rad/s turn-in-place deadband in run D; the untested candidate is gyro observation noise as large as the command</li>
+<li>The remaining cause of the ±0.2 rad/s turn-in-place deadband in run D. Candidate, not tested: gyro observation noise as large as the command</li>
 <li>Why A3's tracking error rises with friction (0.024 m/s at μ 0.25 to 0.040 at μ 1.0) while the model-based controllers show the opposite trend; REPORT step 5 records the cause as not measured</li>
 <li>Why Playground's Go1 weights produce walking for the Go1 when, on this Go2 model, standing out-scores a tracking gait (D9 records this as not measured)</li>
 </ul>

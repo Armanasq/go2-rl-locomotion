@@ -13,7 +13,8 @@ by other code or by hand (DECISIONS.md, PREREG.sha256), or from hand arithmetic:
   S2 run A at 103.2 M rounds to 0.810 m/s (D8 outcome); A2 at 91.75 M rounds to 0.744 m/s (D9 outcome)
   S3 eval spacing: A every 7 x 163 840 x 10 = 11 468 800 steps, every other run 14 x 163 840 x 10 = 22 937 600 (hand, D8)
   S4 eval rows: A 10 (0 to 103.2 M), A2 5 (0 to 91.75 M), B1 to B3 6 (0 to 114.7 M, D11), A3 B C D 10 (to 206.4 M)
-  S5 GPU ledger: the GPU-h column sums to the ledger's last cumulative value, 5.14, within 0.01 (rounding of 21 rows)
+  S5 GPU ledger: the rows up to and including run Cd sum to Cd's recorded cumulative 5.86 within 0.01 (hand sum 5.857 on
+     15 Dec), and all rows sum to the last cumulative value within 0.02 (each running total is rounded to 0.01)
   S6 machine 05:55:15 + 0:48:21 = real 06:43:36 (PREREG.sha256 line 2)
   S7 sha256(PREREG.md) equals the last PREREG.md hash in PREREG.sha256 (addendum 5)
   S8 no warning of any kind while loading data or drawing (warnings are findings)
@@ -86,7 +87,10 @@ def checks():
     chk('S4', n == want and last['B1'] == last['B2'] == last['B3'] == 114688000, f'{n} last {last}')
     L = ledger()
     s = sum(x[2] for x in L)
-    chk('S5', abs(s - 5.14) <= 0.01 and L[-1][3] == 5.14, f'{len(L)} rows, sum {s:.3f}, last cumulative {L[-1][3]}')
+    icd = next(i for i, r in enumerate(L) if r[0].startswith('Cd (C rerun'))
+    scd = sum(r[2] for r in L[:icd + 1])
+    chk('S5', abs(scd - 5.86) <= 0.01 and L[icd][3] == 5.86 and abs(s - L[-1][3]) <= 0.02,
+        f'{len(L)} rows, to Cd {scd:.3f} (recorded {L[icd][3]}), all {s:.3f}, last cumulative {L[-1][3]}')
     real = (dt.datetime(2026, 12, 15, 5, 55, 15) + SKEW).strftime('%H:%M:%S')
     chk('S6', real == '06:43:36', real)
     h = hashlib.sha256((ROOT / 'PREREG.md').read_bytes()).hexdigest()
@@ -124,7 +128,7 @@ def fig_speed(E):
 
 
 def fig_ledger(L):
-    fig, ax = plt.subplots(figsize=(7.6, 3.6))
+    fig, ax = plt.subplots(figsize=(8.4, 4.2))
     pts = sorted((hours(e), g, lab) for lab, e, g, _ in L)
     t0 = hours('05:55:15')
     xs, ys, c = [t0], [0.0], 0.0
@@ -132,27 +136,25 @@ def fig_ledger(L):
         c += g; xs.append(t); ys.append(c)
     ax.step(xs, ys, where='post', color=style.SERIES[0], lw=2, label='GPU-h used (sum of ledger rows by end time)')
     budget = [('05:55:15', 3.0, 'PREREG 3.0'), ('07:19', 4.5, 'D11 4.5'), ('11:32', 5.3, 'D14 5.3'),
-              ('13:43', 6.5, 'D16 6.5')]
-    bx = [hours(b[0]) for b in budget] + [hours('14:21')]
+              ('13:43', 6.5, 'D16 6.5'), ('14:21', 12.5, 'D17 12.5'), ('15:46', 18.5, 'D21 18.5')]
+    tend = max(xs) + 0.25
+    bx = [hours(b[0]) for b in budget] + [tend]
     by = [b[1] for b in budget] + [budget[-1][1]]
     ax.step(bx, by, where='post', color=style.INK2, lw=1.2, ls='--', label='budget in force (recorded before spending)')
     for t, v, lab in budget:
-        left = lab.startswith('D16')
-        ax.text(hours(t) + (-0.04 if left else 0.04), v + 0.08, lab, fontsize=8, color=style.INK2, va='bottom',
-                ha='right' if left else 'left')
-    # D17 (machine 14:21) raised the budget to 12.5 GPU-h; drawn as an arrow at the top so the scale stays readable
-    ax.plot([hours('14:21')] * 2, [6.5, 7.2], color=style.INK2, lw=1.2, ls='--', clip_on=True)
-    ax.text(hours('14:21') + 0.05, 6.1, 'D17 12.5\n(off scale)', ha='left', va='bottom', fontsize=8, color=style.INK2)
+        right = lab.startswith(('D16', 'D17', 'D21'))
+        ax.text(hours(t) + (-0.04 if right else 0.04), v + 0.15, lab, fontsize=8, color=style.INK2, va='bottom',
+                ha='right' if right else 'left')
     for t, g, lab in pts:
-        m = re.match(r'(A3|B|C|D|A2|A) \(|B1, B2, B3', lab)
+        m = re.match(r'(Cd|A3|B|C|D|A2|A|N_s0|C_s1|NH_s0) \(|B1, B2, B3', lab)
         if m:
             name = 'B1-B3' if lab.startswith('B1') else m.group(1)
             y = ys[xs.index(t)]
-            off, ha = ((4, -13), 'left') if name == 'D' else ((-3, 4), 'right')
+            off, ha = ((4, -13), 'left') if name in ('D', 'Cd', 'NH_s0') else ((-3, 4), 'right')
             ax.annotate(name, (t, y), xytext=off, textcoords='offset points', ha=ha, fontsize=8, color=style.INK)
-    ticks = list(range(6, 15))
+    ticks = list(range(6, int(tend) + 1))
     ax.set_xticks(ticks); ax.set_xticklabels([f'{h:02d}:00' for h in ticks])
-    ax.set_xlim(5.75, 15.0); ax.set_ylim(0, 7.2)
+    ax.set_xlim(5.75, tend); ax.set_ylim(0, 20)
     ax.set_xlabel('machine clock, 15 Dec 2026 (real UTC = machine + 0:48:21)')
     ax.set_ylabel('GPU-hours on GPU1')
     ax.set_title('GPU ledger against the budget (pre-registration smoke work, 0.57 GPU-h or less, not counted)')

@@ -45,16 +45,17 @@ CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2
 | D export check, 3 sim-to-sim traces | 13:22 → 13:24 | 0.03 | 5.08 | inside D14's 5.3 GPU-h; no budget left for another run |
 | Cd training smoke (D16; budget 6.5) | 13:43:12 → 13:46:52 | 0.06 | 5.14 | ckpt steps = hand values |
 | Cd (C rerun, checkpoint every epoch, D16) | 13:47:00 → 14:30:15 | 0.721 | 5.86 | 91 ckpts at k × 2 293 760, hand values matched |
-| Cd export check + 3 sim-to-sim traces | 14:32:24 → 14:35:29 | 0.03 | | run alongside the N smoke |
-| D17 HLO re-test, N and NH training smokes, exports, traces | 14:50:15 → 15:02:42 | 0.207 | | smokes |
-| G1 training smoke, attempt 1 (D20): crashed at the first progress callback, KeyError in train_g1.py (my bug) | 14:51:53 → 15:08:16 | 0.273 | | shared GPU1 with N_s0 |
-| Rendering before 15:05, untimed (D18): six sessions from file timestamps (11:49–11:56, 12:35–12:38, 13:26–13:29, 13:57–14:05, 14:19–14:24, 15:01–15:03), upper bound, counted in full although EGL used about 0.2 GB and little compute | — | 0.42 | | estimate; PREREG counts rendering, line 38 of this file said otherwise and is superseded |
-| Cd videos, clips and posters (EGL rendering on GPU1) | 15:26:30 → 15:32:23 | | | rendering, timed |
-| N_s0 (D17: N, seed 0) + export check + 3 traces | 15:02:42 → 15:38:36 | 0.598 | | finished 200 M |
-| Hero still re-render (EGL, GPU1) | 15:42:51 → 15:42:53 | 0.01 | | rendering, timed |
-| Hero still re-render 2 (EGL, GPU1) | 15:43:07 → 15:43:09 | 0.01 | | rendering, timed |
-| Hero still re-render 3 (EGL, GPU1) | 15:43:52 → 15:43:55 | 0.01 | | rendering, timed |
-| G1 training smoke, attempt 2 (D20) | 15:15:33 → 15:55:13 | 0.661 | | shared GPU1 with the D17 queue |
-| C_s1 (D17: C, seed 1) + export check + 3 traces | 15:38:36 → 16:15:16 | 0.611 | | finished 200 M |
-| G1 evaluation smoke (addendum 7): E1 FAIL, E2 and E3 PASS (D23) | 15:55:42 → 16:20:01 | 0.405 | | shared GPU1 with the D17 queue |
-| G1 E1 diagnosis (diag_reset_obs.py, diag_reset_qacc.py) | CPU only | 0 | | no GPU |
+| Cd export check + 3 sim-to-sim traces | 14:32:24 → 14:35:29 | 0.03 | 5.89 | run alongside the N smoke |
+| D17 HLO re-test, N and NH training smokes, exports, traces | 14:50:15 → 15:02:42 | 0.207 | 6.10 | smokes |
+| G1 training smoke, attempt 1 (D20): crashed at the first progress callback, KeyError in train_g1.py (my bug) | 14:51:53 → 15:08:16 | 0.273 | 6.37 | shared GPU1 with N_s0 |
+| Rendering before 15:05, untimed (D18): six sessions from file timestamps (11:49–11:56, 12:35–12:38, 13:26–13:29, 13:57–14:05, 14:19–14:24, 15:01–15:03), upper bound, counted in full although EGL used about 0.2 GB and little compute | 11:49 → 15:03 (six sessions) | 0.42 | 6.79 | estimate; PREREG counts rendering, line 38 of this file said otherwise and is superseded |
+| Cd videos, clips and posters (EGL rendering on GPU1) | 15:26:30 → 15:32:23 | 0.098 | 6.89 | rendering, timed |
+| N_s0 (D17: N, seed 0) + export check + 3 traces | 15:02:42 → 15:38:36 | 0.598 | 7.49 | finished 200 M |
+| Hero still re-render (EGL, GPU1) | 15:42:51 → 15:42:53 | 0.01 | 7.50 | rendering, timed |
+| Hero still re-render 2 (EGL, GPU1) | 15:43:07 → 15:43:09 | 0.01 | 7.51 | rendering, timed |
+| Hero still re-render 3 (EGL, GPU1) | 15:43:52 → 15:43:55 | 0.01 | 7.52 | rendering, timed |
+| G1 training smoke, attempt 2 (D20) | 15:15:33 → 15:55:13 | 0.661 | 8.18 | shared GPU1 with the D17 queue |
+| C_s1 (D17: C, seed 1) + export check + 3 traces | 15:38:36 → 16:15:16 | 0.611 | 8.79 | finished 200 M |
+| G1 evaluation smoke (addendum 7): E1 FAIL, E2 and E3 PASS (D23) | 15:55:42 → 16:20:01 | 0.405 | 9.19 | shared GPU1 with the D17 queue |
+| G1 E1 diagnosis (diag_reset_obs.py, diag_reset_qacc.py), CPU only | 16:02 → 16:21 | 0 | 9.19 | no GPU |
+| NH_s0 (D17: NH, seed 0) + export check + 3 traces | 16:15:16 → 16:53:17 | 0.634 | 9.82 | finished 200 M |

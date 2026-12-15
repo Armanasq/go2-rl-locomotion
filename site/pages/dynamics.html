@@ -48,20 +48,17 @@ exceeds 1 N.</p>
 six checks with known answers from independent sources. S1 compares the summed standing contact force with the robot mass
 read from the MJCF by a separate XML parser. S2 checks the logged velocity against the integrator identity and the
 displacement rate. S3 probes the terrain height field with a contact sphere. S4 to S6 cover NaN, the course segments and the
-contact friction. The terrain check failed twice before its final form, once on gaps in <code>mj_ray</code> and once on the
-curvature error of a finite probe, and both causes were found by tests recorded in the script's docstring.</p>
+contact friction.</p>
 
-<p>Two defects in the battery itself were found after its first run on all checkpoints, while the site's pages were being
-checked (DECISIONS D18). B5 set the floor friction, which MuJoCo ignores because the Go2's foot geoms have the higher contact
-priority, so B5 measured the nominal friction three times. The five slope seeds of B4 were five copies of one rollout. Both
-were fixed, given their own checks (S6, and <code>dynamics/smoke_terrain_seeds.py</code>), and rerun on every checkpoint
-before any figure on this page was drawn: every Cd summary records <code>"B5_friction_set_on": "feet"</code> and
-<code>"B4_terrain_version": 2</code>. The account of both defects, how they were caught and what they changed is on the
-<a href="failures.html#smoke-battery">failure-analysis page</a>.</p>
+<p>Every Cd summary records <code>"B5_friction_set_on": "feet"</code> and <code>"B4_terrain_version": 2</code>. These mark
+the fixes for two defects of the battery's first version: B5 set the floor friction, which MuJoCo overrides with the
+higher-priority foot geoms, and the five slope seeds of B4 were copies of one rollout (DECISIONS D18). Each fix has its own
+check (S6, and <code>dynamics/smoke_terrain_seeds.py</code>), and every checkpoint was rerun with both. Cause and test for
+each are on the <a href="failures.html#b5">failure-analysis page</a>.</p>
 
-<aside class="note">This page's own smoke test is <code>site/figscripts/dynamics.py --smoke</code>, with results in
+<aside class="note">The checks of the figure data are in <code>site/figscripts/dynamics.py --smoke</code>, with results in
 <code>figures/site/dynamics_checks.json</code>.</aside>
-<p>The figures below were drawn only after their own checks passed. The standing contact force of checkpoint 0 over 1 to 2 s
+<p>Three checks of the figure data have independent answers. The standing contact force of checkpoint 0 over 1 to 2 s
 of the course gives 15.2063 kg, against 15.2064 kg summed from the MJCF. The stride frequency of checkpoint 90 at 0.5 m/s,
 found from the autocorrelation of the front-left contact signal, is 2.632 Hz, against the battery's 2.628 Hz from the mean
 interval between touchdowns. The time-lapse has 1836 frames and the side-by-side video 780, as their durations at 30 frames
@@ -234,9 +231,9 @@ but that measure cannot tell slip from rolling.</p>
 
 <p>The battery's slip is the mean horizontal speed of the foot geom's centre while the foot is in stance. The foot is a sphere
 of radius 0.022 m fixed to the calf, so its centre moves whenever the calf rotates during stance, with or without sliding at
-the contact, and the 1 N stance threshold also takes in the instants of touchdown and lift-off. The numbers above are
-therefore an upper bound on slip that we have not separated into slip and rolling; they do not show that the policy exploits
-sliding. The k 9 drag is different: there the foot kept contact while travelling 0.77 m.</p>
+the contact, and the 1 N stance threshold also takes in the instants of touchdown and lift-off. The numbers above therefore
+bound slip and rolling together and are not evidence that the policy exploits sliding. The k 9 drag is different: there the
+foot kept contact while travelling 0.77 m.</p>
 
 <h3 id="falls">Every fall in the battery</h3>
 
@@ -289,7 +286,7 @@ velocity kicks; terrain cases are 10 s rollouts.</figcaption>
 <tr><td>B4</td><td>step 6 cm, seed 4</td><td class="r">1</td><td class="r">83</td><td class="r">83</td></tr>
 </tbody></table></figure>
 
-<p>Three groups stand out. Each of the checkpoints k 0 to 5 falls to a 20 N s push in at least one direction; from k 6, before forward walking, the
+<p>Each of the checkpoints k 0 to 5 falls to a 20 N s push in at least one direction; from k 6, before forward walking, the
 policy survives 30 N s in both directions at every checkpoint but k 31. A push of 50 N s topples every checkpoint, including the final one, and 40 N s
 topples most. The downhill slopes fail at one checkpoint only: k 10, the first that trots, falls in 9 of 10 seeds at −10°
 and −15°, between 4.02 and 5.52 s, with the base and in some seeds the front-right hip on the ground. Neither k 9 nor k 11
@@ -307,8 +304,7 @@ k 89, and 3 cm RMS, seed 4, at k 14 and k 90. Each tile shows up to 6 s ending 1
 checkpoint, the downhill falls at k 10, and every step and slope case. The full list is the table above. B1, B3 and B5 have
 no failure to show.</p></div>
 
-<p>B2 records only whether the robot falls within 4 s of the push, not how it recovers, so this page makes no statement about
-recovery beyond survival.</p>
+<p>B2 records whether the robot falls within 4 s of the push. How it recovers is not measured.</p>
 
 <h2 id="signals">Joints, actions, contacts and tracking</h2>
 
@@ -365,8 +361,8 @@ front-left calf and the base touch the edge (<code>dynamics/videos.py</code>, <c
 
 <p>No rollout of the command grid falls, at any checkpoint (1729 rollouts). The fast turns, ±1.2 rad/s, are tracked from k 3,
 with the turning in place of the course: their error ratio drops from 0.998 and 1.000 at k 2 to 0.073 and 0.048. The slow
-turns, ±0.4 rad/s, are the worst-tracked command at 68 of the 71 checkpoints from k 20; this is run C's slow turn-in-place weakness, analysed on the <a
-href="failures.html#deadband-C">failure-analysis page</a>. The standing command is held to within 0.001 m/s by the standing
+turns, ±0.4 rad/s, are the worst-tracked command at 68 of the 71 checkpoints from k 20, the slow turn-in-place deadband of run C (<a
+href="failures.html#deadband-C">failure analysis</a>). The standing command is held to within 0.001 m/s by the standing
 checkpoints and worsens to 0.063 m/s at k 10, when the new trot keeps stepping under a zero command; by k 90 it is 0.004 m/s.
 Tracking-error heatmaps over the command space are adapted from <a href="references.html#margolis2022rapid">Margolis et al.
 2022</a>, Fig. 3b.</p>
@@ -396,32 +392,28 @@ command 0.5 m/s), rendered from the recorded states; the table and traces are it
 
 <h2 id="reproducibility">The same seed twice: C against Cd</h2>
 
-<p>C and Cd share configuration and seed; they differ in how often brax evaluates and saves (10 against 91 evaluations) and
-in its <code>num_resets_per_eval</code> (10 against 1). The step-0 parameters are identical. After that they diverge: the
-relative parameter distance ‖θ<sub>C</sub> − θ<sub>Cd</sub>‖ / ‖θ<sub>C</sub>‖ is 0.40 at 22.9 M steps and 0.97 at the end
-(<code>runs/Cd/compare_C.json</code>, recomputed in this page's smoke test). The behaviour agrees closely on the registered
-test: both pass P1 to P4, with 0.0117 m/s for Cd and 0.0120 m/s for C. On the battery both trot from 22.9 M steps and both
-end with a 40 N s push threshold; in between, the push thresholds differ at three of C's ten checkpoints (Figure 16). They part on terrain the
-policy never trained on: C's final policy climbs the +15° slope to 2.44 to 2.57 m, Cd's to 0.76 to 1.11 m.</p>
+<p>C and Cd share configuration, seed, reset schedule and training keys. Their brax settings differ
+(<code>num_evals</code> 10 against 91, <code>num_resets_per_eval</code> 10 against 1), and both give 90 epochs of 14
+training steps, an environment reset after every epoch and the same sequence of epoch keys, with evaluation on a key of its
+own (brax 0.14.2, <code>brax/training/agents/ppo/train.py</code>, the loop over <code>num_resets_per_eval</code>). The step-0
+parameters are identical. After that the runs diverge: the relative parameter distance
+‖θ<sub>C</sub> − θ<sub>Cd</sub>‖ / ‖θ<sub>C</sub>‖ is 0.40 at 22.9 M steps and 0.97 at the end
+(<code>runs/Cd/compare_C.json</code>). The known source of the divergence is GPU run-to-run nondeterminism: the same
+environment run twice on this stack differs by 4.4e-4 m after 100 steps (DECISIONS D6). No test shows that it is the only source.</p>
+
+<p>The behaviour agrees closely on the registered test: both pass P1 to P4, with 0.0117 m/s for Cd and 0.0120 m/s for C. On
+the battery both trot from 22.9 M steps and both end with a 40 N s push threshold; in between, the push thresholds differ at
+three of C's ten checkpoints (Figure 16). They part on terrain the policy never trained on: C's final policy climbs the +15°
+slope to 2.44 to 2.57 m, Cd's to 0.76 to 1.11 m.</p>
 
 <figure class="wide"><img src="figures/site/dynamics_c_cd.svg" alt="Three panels comparing run Cd's 91 checkpoints (line) with run C's 10 checkpoints (open circles): forward 0.5 m/s error on a log scale, both falling below 0.1 at 22.9 M steps; push threshold, both 30 then 40 N s at the end; terrain survival, both between 86 and 100 percent">
 <figcaption>Run C at its ten checkpoints (open circles) and run Cd at all 91 (line and dots), on the same battery: (a) speed
 error on the forward 0.5 m/s segment, (b) push threshold, (c) B4 rollouts without a fall. From
 <code>runs/{C,Cd}/battery/ckpt_*/summary.json</code>.</figcaption></figure>
 
-<div class="remark error"><p><span class="label">Cause of the divergence: not settled</span>D16 expected Cd to repeat C step
-for step, since both reset every environment after every epoch of 14 training steps and split the training keys in the same
-order. D17 was later corrected to say the divergence is not GPU nondeterminism alone, because Cd resets once per evaluation
-where C resets ten times. We read brax 0.14.2's training loop (<code>brax/training/agents/ppo/train.py</code>, the loop over
-<code>num_resets_per_eval</code>) for this page: it splits a new epoch key and resets the environments after every epoch in
-both settings, which is D16's description, and the evaluations between epochs use a key of their own. We could not confirm the
-mechanism the D17 correction names. A cause the record does support is that this GPU stack is not bitwise reproducible: the
-same environment run twice differs by 4.4e-4 m (DECISIONS D6). Which of these produces a relative distance of 0.40 by
-22.9 M steps has not been tested, so we do not attribute it.</p></div>
-
 <h3 id="other-runs">The other runs at their checkpoints</h3>
 
-<p>Runs A to D have 5 to 10 checkpoints each, too coarse to show the transition, but the battery was run on them too. Runs A
+<p>The battery also ran on runs A to D, at their 5 to 10 checkpoints each, which are too far apart to show the transition. Runs A
 and A2, with the registered reward, never move forward: their course error at 0.5 m/s stays within 0.02 m/s of the
 command. A3, B, C and D track that segment to within 0.06 m/s at their 45.9 M checkpoint. The design decisions behind these runs are on the <a href="experiments.html#runs">experiments
 page</a>.</p>

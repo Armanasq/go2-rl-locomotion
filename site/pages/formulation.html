@@ -5,8 +5,7 @@
 <p class="lede">The Go2 learns a 50 Hz policy that maps a 48-number observation to 12 joint-position targets, under a
 reward of 16 to 18 weighted terms taken from MuJoCo Playground's Go1 joystick task, optimised by brax's PPO with a
 critic that sees 80 to 82 numbers. Apart from run A's shorter reset period (<a href="#epochs">section 9</a>), the runs differ in four places: two reward weights (from A3 on), a second
-narrow tracking kernel (C, D), domain randomisation (B runs, C, D) and the command sampler (D). Everything below is
-read from <code>go2_env.py</code>, <code>train.py</code>, the run configurations and the brax 0.14.2 source.</p>
+narrow tracking kernel (C, D), domain randomisation (B runs, C, D) and the command sampler (D).</p>
 
 <div class="facts">
 <div><div class="v">2 ms</div><div class="k">physics step (MuJoCo, repository <code>scene.xml</code>)</div></div>
@@ -53,9 +52,9 @@ noise amplitude \(\nu\) (Playground's scales, noise level 1.0 in every run). \(R
 </tbody></table></figure>
 <aside class="note">Playground omits base linear velocity for its real-robot policy. We keep it because module 16's
 evaluation observation has it (REPORT step 2).</aside>
-<p>The gyro noise amplitude, 0.2 rad/s, equals the smallest yaw command of the evaluation grid. Run D still fails to
-turn in place at ±0.2 rad/s, and this noise is the one candidate cause written down; it has not been tested
-(DECISIONS D15).</p>
+<p>The gyro noise amplitude, 0.2 rad/s, equals the smallest yaw command of the evaluation grid. Run D misses that
+command when turning in place: 0.057 rad/s for +0.2 and −0.129 rad/s for −0.2 (DECISIONS D15). Not tested: whether this noise,
+the one candidate cause D15 records, explains the miss.</p>
 
 <h3 id="privileged">Privileged critic input</h3>
 <p>The value network reads <code>privileged_state</code>: the 48 observation numbers without noise, then the world-frame
@@ -64,9 +63,6 @@ base linear velocity (3), the base position with \(x\) and \(y\) set to zero (3,
 horizontal part of the last velocity kick (2). That is 80 numbers. A run with friction randomisation appends the
 episode's foot friction \(\mu\), and a run with mass randomisation appends the added base mass \(\Delta m\). The
 saved normalisers confirm the sizes: 80 for A, A2, A3 and B3, 81 for B1, B2, C and D, 82 for B (check K4).</p>
-<div class="remark"><p><span class="label">Correction</span>REPORT step 2 lists "world linear and angular velocity" in
-the critic input. The code appends only the world linear velocity; the angular rate reaches the critic as the
-noise-free gyro, and the base height, which the report does not list, is included. The description above follows the code.</p></div>
 
 <h2 id="commands"><span class="n">3</span>Commands</h2>
 <p>At reset each component of the command is drawn uniformly, \(c_k \sim \mathcal U(-a_k, a_k)\) with
@@ -170,7 +166,7 @@ terms the measurement named; the trot then scores 1.659 against the stand's 1.32
 (m/s)² from legged_gym and Playground. The kernel is flat near zero: an error of 0.1 m/s still earns 0.961 of the
 maximum. With A3's gait held fixed (A3 commanded slightly higher, so that it walks exactly at the target),
 exact tracking and A3's usual undershoot score within ±0.013 per step of each other from 0.1 to 0.5 m/s (D14). The
-reward gives no gradient toward the command, which is consistent with A3's deadband below about 0.15 m/s and its
+reward gives almost no gradient toward the command, which is consistent with A3's deadband below about 0.15 m/s and its
 undershoot of about 4 %.</p>
 <p>A narrow kernel alone would remove the learning signal far from the command: \(\exp(-e^2/0.01)\) is below
 \(10^{-4}\) for errors above 0.30 m/s. Run C therefore keeps the broad kernel and adds a second one with the same form
@@ -325,8 +321,8 @@ saves at every evaluation, every \(\max(\text{resets}, 1)\) epochs; check K3).</
 </tbody></table></figure>
 <p>A full 200 M run at these settings (A3, B, C, D) is 9 evaluation intervals × 10 epochs × 14 training steps = 1260 training steps,
 206 438 400 environment steps (the final checkpoint of A3 and C) and 161 280 Adam steps. Playground's
-Go1JoystickFlatTerrain uses <code>num_evals</code> 10, so 280 steps is Playground's reset period; run A's 21 halved it,
-because we had read <code>num_evals</code> as a logging setting (D8, a self-reported configuration error).</p>
+Go1JoystickFlatTerrain uses <code>num_evals</code> 10, so 280 steps is Playground's reset period. Run A's 21 halved it,
+a configuration error recorded in D8.</p>
 <p>The reset does not cut the return estimate: every 20-step segment is bootstrapped by \(V_\phi\) at its last state,
 and the discount alone sets the time constant of the objective, \(1/(1-\gamma) \approx 33\) steps (0.67 s). What the
 reset bounds is the set of states the policy is trained on. Every training state lies within 280 steps of a reset

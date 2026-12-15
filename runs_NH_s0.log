@@ -59,3 +59,13 @@ W1215 16:18:44.952202 1420066 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSl
 W1215 16:22:32.875023 1420066 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.260 because aliased operand 658 shares instruction with operand 659
 W1215 16:22:32.875329 1420066 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSliceFusionRewriterV2: skipping ffi_call.548 because aliased operand 642 shares instruction with operand 683
 [16:22:51Z] step  22,937,600 ( 11.5%) wall    7.5 min ETA   57.5 min | eval reward    17.27 len  739.5 | sps   1026115 std 0.348 v_loss 0.0009
+[16:26:38Z] step  45,875,200 ( 22.9%) wall   11.2 min ETA   37.8 min | eval reward    31.27 len  931.0 | sps   1157850 std 0.384 v_loss 0.0019
+[16:30:20Z] step  68,812,800 ( 34.4%) wall   14.9 min ETA   28.5 min | eval reward    36.46 len  955.9 | sps   1084511 std 0.388 v_loss 0.0019
+[16:33:56Z] step  91,750,400 ( 45.9%) wall   18.5 min ETA   21.9 min | eval reward    39.68 len  982.7 | sps   1136885 std 0.368 v_loss 0.0019
+[16:37:24Z] step 114,688,000 ( 57.3%) wall   22.0 min ETA   16.4 min | eval reward    40.78 len  980.9 | sps   1194310 std 0.366 v_loss 0.0019
+[16:41:00Z] step 137,625,600 ( 68.8%) wall   25.6 min ETA   11.6 min | eval reward    39.85 len  984.7 | sps   1040915 std 0.365 v_loss 0.0019
+[16:44:18Z] step 160,563,200 ( 80.3%) wall   28.9 min ETA    7.1 min | eval reward    40.71 len  986.5 | sps   1273956 std 0.366 v_loss 0.0018
+[16:47:25Z] step 183,500,800 ( 91.8%) wall   32.0 min ETA    2.9 min | eval reward    42.23 len  993.5 | sps   1280079 std 0.377 v_loss 0.0018
+[16:50:48Z] step 206,438,400 (103.2%) wall   35.4 min ETA   -1.1 min | eval reward    41.20 len 1000.0 | sps    990414 std 0.372 v_loss 0.0018
+done in 35.4 min
+EXIT 0

@@ -351,7 +351,7 @@ me with a test or by reading the code before anything changed.
   - XLA's own use stays 1.5 to 2.2 GB; its pool steps from 2 210 to 4 258 MB at 5.9 M steps; nvidia-smi shows 7.1 of 12.2 GB
     at the moment Warp fails to allocate 9.4 MB (`prepare_convex_context`, a scratch array allocated inside the physics call).
   - Counting Warp's cached CUDA graphs per FFI callable (`A_memdiag2`): the busiest callable holds 2, 3, 4, 5, 6 graphs at
-    0, 2.6, 3.6, 4.9, 5.9 M steps, one more per epoch, and the run dies capturing the 7th. In `GraphMode.WARP` (MJX's
+    0, 2.46, 3.60, 4.75, 5.90 M steps [corrected 15 Dec from "2.6, 3.6, 4.9, 5.9", which misread `runs/A_memdiag2/progress.jsonl`], one more per epoch, and the run dies capturing the 7th. In `GraphMode.WARP` (MJX's
     default) Warp captures a new graph whenever XLA passes new buffer addresses (after every brax reset here), keeps up to 32,
     and each graph keeps its in-graph allocations for 8192 envs.
 - Options tested, same config, each to past the old crash point and the first eval at 11.47 M steps:

@@ -18,7 +18,6 @@ B3 grid	19 commands, 6 s, scored 2-6 s	dynamics/battery.py	GRID read; 11 vx + 4 
 B4 terrain	13 settings x 5 seeds, version 2, 1 s stand + 9 s at 0.5 m/s	dynamics/battery.py; dynamics/terrain.py	read; summary B4_terrain_version = 2
 B5 friction	0.25 / 0.5 / 1.0, nominal 0.8	dynamics/battery.py; dynamics/smoke_battery.py S6	read; S6 docstring: contacts read 0.8
 B5 friction set on feet	"feet"	runs/Cd/battery/ckpt_*/summary.json	B5_friction_set_on field
-smoke S3 history: failed twice (mj_ray gaps, finite-probe curvature)	2 failures	dynamics/smoke_battery.py	docstring
 standing load k0 vs MJCF mass	15.2063 vs 15.2064 kg	figures/site/dynamics_checks.json	smoke K2: 15.20630 vs 15.206408
 stride k90 autocorrelation vs battery	2.632 vs 2.628 Hz	figures/site/dynamics_checks.json	smoke K3: 2.6316 vs 2.6276
 timelapse frames	1836 (61.2 s)	figures/site/dynamics_checks.json	smoke K5, ffmpeg count; 30 x (31 x 1.2 + 60 x 0.4)
@@ -91,10 +90,10 @@ slow turn worst	68 of 71 checkpoints k20-90	runs/Cd/battery/ckpt_*/summary.json	
 stand command error k0-8 / k10 / k90	<= 0.001 / 0.063 / 0.004 m/s	runs/Cd/battery/ckpt_*/summary.json	B3 cmd (0,0,0) exy
 push thresholds	10 at k0-5; 30 at 72; 40 at 12 (first k34, k88-90); 20 at k31	figures/site/dynamics_checks.json	tables.push_counts; style.push_threshold
 C vs Cd push differ	3 of 10 (k20: 20 vs 30; k70, k80: 40 vs 30)	runs/{C,Cd}/battery	style.push_threshold
-relative parameter distance	0 / 0.40 / 0.97	figures/site/dynamics_checks.json	smoke K6 (0, 0.4005, 0.9667) from npz; runs/Cd/compare_C.json
+relative parameter distance	0 / 0.40 / 0.97	runs/Cd/compare_C.json; figures/site/dynamics_checks.json	runs/Cd/compare_C.json rel_norm 0.40049 (22.9M), 0.96667 (final), step0 0; also recomputed by smoke K6 (0, 0.4005, 0.9667)
 C terrain survival range	86 to 100 % (both runs)	runs/{C,Cd}/battery	terrain_survival; Cd min 0.862 at k10
-GPU non-reproducibility	4.4e-4 m	DECISIONS.md D6	read
-brax reset loop	resets after every epoch in both settings	brax 0.14.2 training/agents/ppo/train.py lines 806-823	read
+GPU run-to-run nondeterminism, the known source of the C/Cd divergence; no test shows it is the only one	4.4e-4 m	DECISIONS.md D6; D17	read (D6: 4.4e-4 m after 100 steps; D17 bracketed correction)
+C and Cd share reset schedule and training keys	90 epochs of 14 training steps in both; reset after every epoch; same epoch-key sequence; evaluation on its own key	brax 0.14.2 training/agents/ppo/train.py lines 370-387 and 806-823; DECISIONS D17	read: epochs = (num_evals - 1) x num_resets_per_eval = 9 x 10 (C) = 90 x 1 (Cd); 2 293 760 / 163 840 = 14; epoch_key split from local_key once per epoch; eval_key split off at line 387
 other runs checkpoints	5 to 10 (A2 5)	runs/*/battery	counted
 A, A2 forward error min	0.483, 0.490	runs/A*/battery	B1.segments[1].track.exy
 A3, B, C, D at 45.9 M	0.042, 0.033, 0.014, 0.056	runs/*/battery/ckpt_00045875200	B1.segments[1].track.exy

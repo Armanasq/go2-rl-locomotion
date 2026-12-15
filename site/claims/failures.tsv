@@ -25,7 +25,6 @@ selection threshold	+0.02 per step	DECISIONS.md	D14 selection rule
 sigma_f 0.02 fails at 0.5 m/s	+0.011	DECISIONS.md	D14 outcome of the check
 sigma_f 0.02 margins	0.240/0.128/0.050/0.011/0.108/0.255	DECISIONS.md	D14; drawn in failures_margin from D14 (files overwritten)
 sigma_f 0.01 margins range	+0.026 to +0.426	DECISIONS.md	D14; files give 0.0252..0.4258, D14 rounds up (K2 in figscripts/failures.py)
-D14 quotes 0.2324 as	+0.233	DECISIONS.md + smoke/...fine...cmd0.2_0_0*.json	margin 0.2324 from files; D14 lists +0.233
 C mean speed error	0.0120	results.json	runs.C.fixed.exy_mean 0.01204
 C forward and lateral in band	-1.0 to 1.5, ±0.8	runs/C/extend.json	E1.usable [-1.0,1.5], E2.usable [-0.8,0.8]
 C in place +0.2/-0.2/+0.4/-0.4	0.078 / -0.069 / 0.270 / -0.309	runs/C/extend.json	E3.rows 0.0775, -0.0690, 0.2696, -0.3094
@@ -155,3 +154,4 @@ D +15 deg final x	0.81 to 1.13 m	runs/D/battery/ckpt_00206438400/summary.json	B4
 distance past foot of slope D / C	0.31 to 0.35 m / 1.8 to 1.9 m	runs/{C,D}/battery/ckpt_00206438400/summary.json + dynamics/terrain.py	x - (0.5 + 0.3*seed/4): D 0.313..0.347, C 1.768..1.937 (failures_checks.json past_foot)
 foot of slope	x = 0.5 + 0.075 x seed	dynamics/terrain.py	docstring slope: x0 = 0.5 + 0.3 * seed / 4
 slopes no fall C, D	0 / 30 each	runs/{C,D}/battery/ckpt_00206438400/summary.json	B4 slope fell_t all null
+C_s1 speed error (P2) and P1-P4	0.0129 m/s, all PASS	results.json runs.C_s1.fixed.exy_mean; runs/C_s1/validate.log	validate.log summary line: exy_mean 0.0129, all_pass True

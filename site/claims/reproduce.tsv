@@ -1,17 +1,16 @@
 claim	value on page	source file	how it was checked
-evaluation re-runs on CPU in under two minutes	under two minutes	results.json	t_s = 82.77 s for validate.py A3 B C D
+evaluation re-runs on CPU in under two minutes	under two minutes	results.json	git show f671d2c:results.json: t_s = 82.77 s for validate.py A3 B C D (the current file's t_s, 89.07, is the C_s1-only run)
 training run wall time about 40 min	about 40 minutes	runs_A3.log, runs_B.log, runs_C.log, runs_D.log	'done in' lines: 38.1, 36.9, 39.9, 38.0 min
 GPU-h per full run	0.62 to 0.67; table 0.616 to 0.669	GPU_LEDGER.md	rows A3 0.638, B 0.616, C 0.669, D 0.634
 one 12 GB GPU	12 GB / 12 GiB	runs_C.log; README.md	Warp banner line 9 '(12 GiB, sm_120 ...)'; README Install
-eval pytest time	1 s (0.91 s)	run on 15 Dec 2026	ran `CUDA_VISIBLE_DEVICES= .venv-eval/bin/python -m pytest -q -p no:cacheprovider`: '6 passed, 1 skipped in 0.91s', exit 0
-rl pytest time and count	28 s; 21 passed	run on 15 Dec 2026	ran `CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu .venv-rl/bin/python -m pytest -q -p no:cacheprovider test_go2_env.py`: '21 passed, 1 warning in 28.24s', exit 0; grep -c '^def test_' = 21
+eval pytest time and count	1 s (0.94 s); 36 collected, 36 passed, 1 skipped; all pass	test_m16b.py	ran 15 Dec 2026 (this pass) `CUDA_VISIBLE_DEVICES= .venv-eval/bin/python -m pytest -q -p no:cacheprovider`: '36 passed, 1 skipped in 0.94s'; --co lists 2 + 10 export + 24 trace tests
+rl pytest time and count	28 s; 22 passed (28.32 s)	test_go2_env.py	ran 15 Dec 2026 (this pass) `CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu .venv-rl/bin/python -m pytest -q -p no:cacheprovider test_go2_env.py`: '22 passed, 1 warning in 28.32s'; 22 def test_, last is test_obs_options_shapes_and_history (D17)
 pytest warning is JAXopt deprecation	JAXopt	run output; REPORT.md step 2	warning text 'DeprecationWarning: JAXopt is no longer maintained'; REPORT step 2 names it
-eval tests cover A3 B C D export vectors	A3, B, C, D	runs/*/export_check_vectors.npz	ls runs/*/export_check_vectors.npz -> A3 B C D
 training smoke wall times	3.1 to 3.5 min (3.1 C, 3.2 D, 3.5 Cd)	runs_C_smoke.log, runs_D_smoke.log, runs_Cd_smoke.log	'done in' lines
 training smoke GPU-h	0.06 to 0.10	GPU_LEDGER.md	rows: C smoke+HLO 0.09, D smoke+HLO 0.10, Cd smoke 0.06
 smoke command flags	--num_timesteps 3000000 --num_envs 2048 --num_evals 2 --graph_cache_max 2	runs/C_smoke/config.json	args field
 smoke pass criteria	finishes, every reward term logged, no NaN, no overflow warning	REPORT.md step 8	'Training smoke of 3.3 M steps: both terms are logged, no NaNs, no overflow warnings'
-overflow filtered out, metrics near 1e15	1e15	REPORT.md	self-reported error 5
+overflow filtered out, metrics near 1e15	1e15	REPORT.md	self-reported error 16 (step 2: naconmax, Warp overflow warning filtered with grep, reward metrics 1e15)
 full-run flags	--num_timesteps 200000000 --num_envs 8192 --num_evals 10 --graph_cache_max 2 --env smoke/C_env.json	runs/C/config.json; README.md Experiment	args field; env JSON equals smoke/C_env.json (json compare done)
 env files equal stored env arg	a3_env.json, B_env.json, C_env.json, D_env.json	runs/{A3,B,C,D}/config.json, smoke/*_env.json	python json.loads compare with sort_keys: all 4 match
 seed 0 default	0	train.py	add_argument('--seed', type=int, default=0); config seed 0
@@ -27,9 +26,8 @@ ablation GPU-h	1.099	GPU_LEDGER.md	row B1, B2, B3
 Cd command	--num_evals 91 --ppo '{"num_resets_per_eval": 1}' --graph_cache_max 2	runs/Cd/config.json; ps of running process	args field; ps -eo args on 15 Dec
 Cd estimate	about 1.0 GPU-h; C's 0.67 plus 90 evaluations	DECISIONS.md D16	Choice paragraph
 Cd checkpoint spacing	2 293 760	PREREG.md addendum 5	hand-computed known answer line
-ledger has only Cd smoke	smoke entry only	GPU_LEDGER.md	last row 'Cd training smoke 0.06'
 export criterion and 1000 observations	≤ 1e-5; 1000	export_check.py	docstring
-TF32 first failure	1.0e-3	export_check.py; REPORT.md	JAX_DEFAULT_MATMUL_PRECISION comment; error 13
+TF32 first failure	1.0e-3	export_check.py; REPORT.md	JAX_DEFAULT_MATMUL_PRECISION comment; self-reported error 24
 export max diff A3	1.14e-6	runs/A3/export_check.json	max_abs_diff 1.1445e-06
 export max diff B	1.29e-6	runs/B/export_check.json	max_abs_diff 1.2912e-06
 export max diff C	1.31e-6	runs/C/export_check.json	max_abs_diff 1.3105e-06
@@ -41,9 +39,9 @@ trace max C	0.00075 mm; 2.3e-5 rad	results.json	runs.C.sim2sim_traces max 0.0007
 trace max D	0.00078 mm; 2.6e-5 rad	results.json	runs.D.sim2sim_traces max 0.000783, 2.59e-5
 export+trace GPU-h	0.025 to 0.03	GPU_LEDGER.md	rows B 0.029, C 0.025, D 0.03 (A3 row 0.064 includes DR smoke)
 trace commands	0.5 0 0; 0 0.25 0; 0 0 0.8	runs/C/sim2sim_trace_*.json file names; smoke_sim2sim_trace.py usage	ls runs/C
-validate rewrites results.json with named runs only		validate.py	main(): res built fresh, write_text(results.json)
+validate keeps other runs' rows when given names; with no names writes every run with final.npz		validate.py	main(): lines 35 and 63-64 ("a subset of runs: keep the other runs' earlier rows")
 module 09 known answer	0.016446061797238447 vs 0.016446061797238665, 1e-9	results.json; third_party/go2-nav-sim/modules/m16_learning/results.json	known_answer_m09; m09_eval.exy_mean read directly from go2-nav-sim file
-validate time	83 s	results.json	t_s 82.77
+validate time	83 s; results.json at commit f671d2c	results.json	git show f671d2c:results.json t_s 82.77
 B P2 known miss	0.0442 vs 0.033	results.json; test_m16b.py KNOWN_MISSES; DECISIONS D12	runs.B.fixed.exy_mean 0.04422; P2 False
 A3 C D pass P1-P4	pass	results.json	runs.*.P1..P4 True
 evaluate modes	fixed sweep profiles pushes pushes_wide m09	evaluate.py	main() mode branches; output eval_<modes>.json
@@ -57,17 +55,16 @@ battery smoke S2a	2.8e-17 m vs 1e-12	dynamics/smoke_battery.json	S2.euler_identi
 battery smoke S2b	0.50190 vs 0.50225, 0.01 m/s	dynamics/smoke_battery.json	S2.mean_vx_world, S2.disp_rate
 battery smoke S3	7.3e-8 m intercept; 0.1 mm; 0 ray misses	dynamics/smoke_battery.json	max of S3.zero_size_intercept_m (slope15 7.28e-8); S3_ray_misses 0
 battery smoke S4/S5	no NaN; 8 segments	dynamics/smoke_battery.json	S4.nan_arrays []; S5.n_segments 8
-S3 history	1 of 1200 rays; 9 cm step; 3.2 mm at 4 cm rough	dynamics/smoke_battery.py	docstring History
 S2 refined from 1e-3	1e-3 m/s	dynamics/smoke_battery.py; PREREG addendum 5	docstring S2
 battery tests	26 s course, B1-B5	PREREG.md addendum 5; dynamics/battery.py	addendum text
 battery run command	run_all.py 6 C D A3 A A2 B B1 B2 B3	ps -eo args on 15 Dec 2026	process 418657
-battery progress	54 of 73 after about 17 min, 6 workers	runs_battery_1.log; ps etime	log '54/73' while etime 17:28
+battery progress	54 of 73 after about 17 min, 6 workers; 73 checkpoints, nine runs; no total time	runs_battery_1.log	log '54/73' while ps etime 17:28 (earlier check); log first line "checkpoints to evaluate 73", last line EXIT 0, no timing lines
 hardware GPU	NVIDIA GeForce RTX 5070, 12 GiB, sm_120	runs_C.log	line 9
 CUDA as Warp reports	CUDA Toolkit 13.4, Driver 13.5	runs_C.log	line 6
 visible device 1	1	runs/C/config.json	cuda_visible '1'
 jax version	0.12.1	runs/C/config.json; requirements-rl.txt	jax field; pin
 CPU cores	24	nproc; smoke/fig_step0.py	ran nproc = 24; fig label '24 cores, shared'
-load average	12.8 to 14.3	results.json	load_average_start/end
+load average	12.8 to 14.3	results.json	git show f671d2c:results.json load_average_start [12.83, 14.34, 14.24], end [13.10, 13.91, 14.09]
 OS	Ubuntu 24.04.5 LTS	/etc/os-release	ran cat on 15 Dec 2026
 Python	3.12.3	venvs	ran .venv-eval/bin/python --version and .venv-rl/bin/python --version
 training stack pins	mujoco/mjx/warp 4.1.0, warp-lang 1.20.1, brax 0.14.2, jax 0.12.1	requirements-rl.txt	grep
@@ -80,16 +77,15 @@ Menagerie commit	79a68d43c43bf2a2b281495be4c0fe7759506db2	third_party/go2-nav-si
 16 mesh files	16	third_party/go2-nav-sim/modules/assets/unitree_go2/assets	ls | wc -l
 paths.py exit condition	modules/m16_learning/learning.py	paths.py	read
 GO2_RL_PYTHON used by ablate.py		paths.py; ablate.py	grep RL_PYTHON
-JAX preallocates 75 %	75 %	REPORT.md error 12; DECISIONS D3	read
+JAX preallocates 75 %	75 %	REPORT.md; DECISIONS.md	REPORT self-reported error 23; DECISIONS D3 cost bullet (XLA_PYTHON_CLIENT_PREALLOCATE=false)
 MUJOCO_GL setdefault scripts	analyse, render, render_saved, video_checkpoints, dynamics/videos	those files	grep MUJOCO_GL
 EGL guard GPU 1 only	{1}	egl_guard.py	check(); excerpt copied verbatim
 EGL ignores CUDA_VISIBLE_DEVICES		DECISIONS.md D13	read
-0.47 GPU-h crashes and diagnosis	0.47	REPORT.md error 1; GPU_LEDGER.md cumulative 0.47 after A_cap2_diag	read
+0.47 GPU-h crashes and diagnosis	0.47	REPORT.md; GPU_LEDGER.md	REPORT self-reported error 12; ledger cumulative 0.47 after A_cap2_diag
 5.08 GPU-h up to run D	5.08	GPU_LEDGER.md	D export row cumulative
 about 2.7 GPU-h for A3 B C D with exports	about 2.7	GPU_LEDGER.md	hand sum 0.638+0.616+0.669+0.634+0.064+0.029+0.025+0.03 = 2.705
 render limits	1280 x 720, 25 s	render.py	docstring and assert
-frames by time; 1.2x too fast	1.2	REPORT.md error 8; render.py comment	read
-render_saved writes to media		REPORT.md error 22; render_saved.py	read
+render_saved writes to media		REPORT.md; render_saved.py	self-reported error 33; read
 video_checkpoints reads ckpt pkl		video_checkpoints.py; .gitignore	rd.glob('ckpt_*.pkl'); gitignore runs/*/ckpt_*.pkl
 videos.py modes	grid timelapse clips methods failures terrain	dynamics/videos.py	docstring and fn dict
 figs.py names	11 names	dynamics/figs.py	ALL dict
@@ -99,9 +95,21 @@ ablation reads kept ckpt_00114688000.npz		runs/{A3,B,B1,B2,B3}/ckpt_00114688000.
 gitignored files	third_party, venvs, ckpt_*.pkl, _site	.gitignore	read
 CPU determinism	0.0024911527010912267 twice, bitwise	run 15 Dec 2026; runs/C/extend.json; ablation.json	ran scratchpad det_check.py (extend.steady on module 09 twice, .venv-eval, CUDA_VISIBLE_DEVICES=): equal; matches stored values bitwise
 difference vs go2-nav-sim stored values	1.7e-15; 2.2e-16	results.json; runs/C/extend.json; go2-nav-sim results.json	subtraction
-GPU not bitwise	4.4e-4 m after 100 steps	REPORT.md error 4; DECISIONS D6	read
-Cd comparison registered	22 937 600 and final; no threshold	PREREG.md addendum 5; DECISIONS D16	read; pending
+GPU not bitwise	4.4e-4 m after 100 steps	REPORT.md; DECISIONS.md	REPORT self-reported error 15; DECISIONS D6, D17
+Cd comparison registered	22 937 600 and the end; no threshold	PREREG.md	addendum 5; addendum 6 Determinism item
 CITATION.cff fields	title, author, ORCID 0000-0001-6271-4533, references go2-nav-sim	CITATION.cff	read
 no LICENSE file	none	repo root; third_party/go2-nav-sim root	ls LICENSE* -> no such file (both)
 Menagerie Go2 licence BSD-style, Unitree copyright		third_party/go2-nav-sim/modules/assets/unitree_go2/LICENSE	head -8
 browser check	BROWSER CHECK PASS	site/check_browser.py run	ran on _site reproduce
+rendering counted in ledger	counted (DECISIONS D18)	GPU_LEDGER.md; DECISIONS.md	ledger rows "Cd videos ... rendering, timed", "Hero still re-render ... 0.01"; D18 GPU ledger gaps bullet
+Cd wall time and GPU-h	42.9 min; 0.721 GPU-h	runs_Cd.log; GPU_LEDGER.md	"done in 42.9 min", EXIT 0; ledger Cd row 0.721
+Cd all 91 checkpoints at multiples	91	GPU_LEDGER.md; REPORT.md	ledger Cd row "91 ckpts at k x 2 293 760, hand values matched"; REPORT step 10 "none off by a step"
+D17 run commands	--seed 1, --seed 2; smoke/N_env.json, smoke/NH_env.json	scripts/queue_D17.sh; runs/C_s1/config.json	queue spec list and train.py line; C_s1 args.seed 1
+battery smoke S6	0.25, 0.5 and 1.0 at mu 0.25, 0.5 and 1.0; priority 1	dynamics/smoke_battery.json; dynamics/smoke_battery.py	S6.contact_mu {"0.25":[0.25],"0.5":[0.5],"1.0":[1.0]}, pass_ true; docstring S6 (feet priority 1; added 15 Dec with the B5 fix)
+battery smoke S1 to S6	S1 to S6	dynamics/smoke_battery.json	keys S1..S6, all_pass true
+C and Cd share schedule and keys	brax 0.14.2 ppo/train.py lines 806 to 823	DECISIONS.md; REPORT.md	D17 item 1 correction; REPORT step 10
+C vs Cd distance	0.40 at 22.9 M, 0.97 at the end; step 0 identical	runs/Cd/compare_C.json	22.9M.rel_norm 0.40049; final.rel_norm 0.96667; step0.rel_norm 0.0
+Cd and C P2	0.0117, 0.0120; P1-P4 pass	results.json	runs.Cd.fixed.exy_mean 0.011731; runs.C 0.011955; P1..P4 True
+C_s1 P2	0.0129; P1-P4 pass	results.json; runs/C_s1/validate.log	runs.C_s1.fixed.exy_mean 0.012946; validate.log "exy_mean 0.0129", all_pass True
+final.pkl and final.npz kept	A3, B, C, D, Cd, C_s1, N_s0	results.json; .gitignore	git ls-files runs | grep final: A3 B C C_s1 Cd D N_s0 (and smoke runs)
+battery summaries kept, traces regenerated	summary.json; B*.npz	.gitignore; DECISIONS.md	.gitignore line runs/*/battery/*/B*.npz; D22 choice (b)

@@ -79,7 +79,7 @@ export max abs diff run A3	1.14e-6	runs/A3/export_check.json	max_abs_diff = 1.14
 export max abs diff run B	1.29e-6	runs/B/export_check.json	max_abs_diff = 1.2911605770105083e-06; pass_ = True
 export max abs diff run C	1.31e-6	runs/C/export_check.json	max_abs_diff = 1.310533550180626e-06; pass_ = True
 export max abs diff run D	1.24e-6	runs/D/export_check.json	max_abs_diff = 1.2433634377986835e-06; pass_ = True
-export criterion and first fail	1.0e-3	REPORT.md	Export and harness smoke table: "first FAIL 1.0e-3; cause by test: GPU TF32 matmul"; criterion "≤ 1e-5"; 1000 observations
+export check pins matmul precision; TF32 difference	1.0e-3	REPORT.md; export_check.py	Export and harness smoke table: "first FAIL 1.0e-3; cause by test: GPU TF32 matmul"; export_check.py sets matmul precision highest; criterion 1e-5; 1000 observations
 observation 0 agreement	1.2e-8	results.json	max over runs and traces of A1_obs0_maxdiff = 1.192e-08
 0.5 s gap vs tolerance factor	800 times	results.json	2 mm / max pos_mm_0.5s (B, 0.002506) = 798
 train vs repo model gap	23.1 mm	REPORT.md	Step 1 table, row "(gap) CPU train vs CPU repo model 23.1 mm"; smoke/step1_mjx.json
@@ -227,12 +227,10 @@ C rough medians	4.38 m	runs/C/battery/ckpt_00206438400/summary.json	rough 0.01 m
 C rough 4 cm median	1.21 m	runs/C/battery/ckpt_00206438400/summary.json	see previous row
 A3 downhill fall	1.43 m	runs/A3/battery/ckpt_00206438400/summary.json	B4 slope -15 seed 2: fell_t not null, x = 1.43, other = [base]; no other slope fall in any run (terrain version 2)
 slope foot shift	0.075 m further per seed	dynamics/terrain.py	slope: H = (x - (0.5 + 0.3 * seed / 4)) tan s; TERRAIN_VERSION = 2
-terrain version 1 defect	five copies of one rollout	DECISIONS.md	D18: "The five slope seeds were one run. terrain.py's slope had no seed term"
-D2 met by letter	met by its letter, not reversed	DECISIONS.md	D18: "not reversed ... listed for Arman as a condition met by its letter"
+D2 condition met, not reversed	condition recorded as met; D2 stays in force	DECISIONS.md	D18: "D2's reversal condition is met as written ... Choice: not reversed, because the cause D2 guarded against is absent"
 commanded displacement	4.5 m	dynamics/battery.py	B4 schedule [(1.0, stand), (9.0, vx 0.5)] -> 9 s x 0.5 m/s; keyframe x = 0 (smoke)
 step shift per seed	0.075 m	dynamics/terrain.py	step edge at 1.0 + 0.3 * seed / 4
 terrain grid	2 cm grid	dynamics/terrain.py	DX = 0.02
-B5 first version bug	μ 0.8	site/figscripts/results.py --smoke	floor set to mu -> foot-floor contact friction 0.8 at mu 0.25/0.5/1.0; foot geom_priority 1, floor 0
 B5 fix	foot friction	dynamics/battery.py	B5: mf.geom_friction[foot_ids(mf), 0] = mu; smoke: feet set -> contact friction == mu
 B1 course mean error segments 1-6 run A3	0.0321	runs/A3/battery/ckpt_00206438400/summary.json	mean B1.segments[1..6].track.exy = 0.03210
 B5 mean error mu 0.25 run A3	0.0263	runs/A3/battery/ckpt_00206438400/summary.json	mean B5[mu=0.25].segments[1..6].exy = 0.02630; fell_t = None; B5_friction_set_on = feet
@@ -272,3 +270,12 @@ stand tolerance criterion	2 mm	PREREG.md	P4: within 2 mm base position and 0.02 
 terrain rough levels	1, 2, 3 or 4 cm	dynamics/battery.py	TERRAINS rough (0.01..0.04), slope (5,10,15,-5,-10,-15), step (0.03,0.06,0.09); 5 seeds
 flat start zone	x < 0.5 m	dynamics/terrain.py	docstring: flat (H = 0) over the start zone x < 0.5 m
 E grids	68 points	runs/*/extend.json	26 + 17 + 13 + 12 rows, 0 falls in every run
+Cd P1-P4 row	0, 0.0117, 0, 0.00048 mm, 9.3e-6 rad, PASS	results.json	runs.Cd: fixed.falls 0, exy_mean 0.011731, sweep_falls 0, max pos_mm_0.5s 0.000482, max joint_rad_0.5s 9.28e-6, all_pass true
+C_s1 P1-P4 row	0, 0.0129, 0, 0.0013 mm, 2.7e-5 rad, PASS	results.json; runs/C_s1/validate.log	runs.C_s1: falls 0, exy_mean 0.012946, sweep_falls 0, max pos_mm_0.5s 0.001274, max joint_rad_0.5s 2.66e-5, all_pass true; validate.log exy_mean 0.0129
+N_s0 P1-P4 row	0, 0.0174, 0, 0.029 mm, 8.6e-4 rad, PASS	results.json; runs/N_s0/validate.log	runs.N_s0: falls 0, exy_mean 0.017437, sweep_falls 0, max pos_mm_0.5s 0.029399, max joint_rad_0.5s 8.63e-4, all_pass true; validate.log exy_mean 0.0174
+three runs of C span	0.0117 to 0.0129 m/s; 0.0012 m/s; six times 0.0002	results.json	Cd 0.011731, C 0.011955, C_s1 0.012946; spread 0.001215; 0.0012/0.0002 = 6 (rounded values)
+D17 runs described	Cd checkpoint every epoch; C_s1 seed 1; N_s0 no base linear velocity in policy observation	DECISIONS.md; runs/C_s1/config.json	D16, D17 items 1-2; config args.seed 1
+B and D battery push threshold lower by	10 N s	runs/*/eval_sweep_pushes_pushes_wide.json; DECISIONS.md	B 40 vs 30, D 50 vs 40; D18 "gives 10 N s less than evaluate.py's for B and D"
+B5 sets foot friction; priority	priority 1	DECISIONS.md; dynamics/battery.py	D18 B5 bullet: feet have priority 1 in go2.xml; B5 sets the foot friction
+NH_s0 P1-P4 row	0, 0.0165, 0, 0.0030 mm, 8.5e-6 rad, PASS	results.json; runs/NH_s0/validate.log	runs.NH_s0: falls 0, exy_mean 0.016500, sweep_falls 0, max pos_mm_0.5s 0.002995, max joint_rad_0.5s 8.54e-6, all_pass true; validate.log exy_mean 0.0165
+NH_s0 description	N with the last 15 frames stacked	DECISIONS.md; PREREG.md	D17 item 3; addendum 6 (obs_history 15)

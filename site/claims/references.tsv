@@ -28,7 +28,7 @@ Rudin Fig. 3	4000 robots, after 500 and 1000 policy updates	scratchpad/txt/rudin
 unitree_rl_gym commit 276801e exists	276801e46c5d	https://api.github.com/repos/unitreerobotics/unitree_rl_gym/commits/276801e	GitHub API
 unitree_rl_gym Go2 gains and action scale	Kp 20, Kd 0.5, action scale 0.25	unitree_rl_gym 276801e legged_gym/envs/go2/go2_config.py	lines 26, 27, 29; also go2_env.py header line 10
 D2 sag with unitree_rl_gym and Playground gains	75.5 mm; 35.6 mm	DECISIONS.md	D2 evidence line 363
-unitree_rl_gym cited by README and REPORT only	README; REPORT source U	README.md; REPORT.md; grep site/pages	grep -c unitree_rl_gym site/pages/*.html = 0
+unitree_rl_gym is REPORT source U	REPORT source U	REPORT.md	sources list, entry U
 mujoco versions	4.1.0 / 4.1.0 / 3.4.0	requirements-rl.txt; requirements-eval.txt; humanoid_requirements.lock	pins; dist-info mujoco-4.1.0 in .venv-rl and .venv-eval, mujoco-3.4.0 in .venv-hum
 mujoco-mjx versions	4.1.0 / not installed / 3.4.0	requirements-rl.txt; humanoid_requirements.lock	pins; mujoco_mjx-4.1.0 and mujoco_mjx-3.4.0 dist-info; none in .venv-eval
 mujoco-warp versions	4.1.0 / not installed / not installed	requirements-rl.txt; humanoid_requirements.lock	pin in rl; no mujoco-warp line in humanoid lock; mujoco_warp-4.1.0 dist-info in .venv-rl only
@@ -48,7 +48,7 @@ Go2Joystick is a brax Env on MJX	as stated	site/pages/implementation.html	#env f
 Playground 0.1.0 breaks on MuJoCo 4.1	MJX 3.x API, make_data nconmax	DECISIONS.md	D20 evidence
 MuJoCo Warp maintainers	Google DeepMind and NVIDIA	https://github.com/google-deepmind/mujoco_warp README	"MJWarp is maintained by Google DeepMind and NVIDIA"; no citation file (CITATION.cff 404)
 Warp citation	M. Macklin; Warp: A High-performance Python Framework for GPU Simulation and Graphics; NVIDIA GTC, March 2022	https://github.com/NVIDIA/warp/blob/main/CITATION.cff	preferred-citation title, author, year 2022, month 3, notes GTC
-Warp graph cache OOM	6 881 280 steps, twice; cap 2; D7	README.md; REPORT.md	README "Infrastructure failures" and REPORT error 1
+Warp graph cache OOM	6 881 280 steps, twice; cap 2; D7	README.md; REPORT.md	README "Infrastructure failures" and REPORT error 12
 JAX citation	12 authors; JAX: composable transformations of Python+NumPy programs; 2018	https://github.com/jax-ml/jax README	BibTeX jax2018github
 jit and vmap of reset and step	as stated	site/pages/implementation.html	#compiled
 Brax authors and title	C. D. Freeman, E. Frey, A. Raichuk, S. Girgin, I. Mordatch, O. Bachem; Brax - A Differentiable Physics Engine for Large Scale Rigid Body Simulation	https://export.arxiv.org/api/query?id_list=2106.13281	arXiv API metadata (title, authors, published, comment, journal_ref) fetched 2026-12-15; smoke_refs.py compared title and first author; same in google/brax README BibTeX (version 0.14.2)

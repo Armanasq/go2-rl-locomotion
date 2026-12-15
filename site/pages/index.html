@@ -190,7 +190,7 @@ fall: base below 0.15 m or tilt over 60°.</p>
 <li>A reward can prefer standing: under the registered weights a still robot scored 1.237 per step and a trot 1.162, and run A learned to stand</li>
 <li>The wide tracking kernel gives little gradient near the command; with a narrow one added, C reached 0.012 m/s where B had 0.044 (C also drops B's mass randomisation)</li>
 <li>Rare commands stay unlearned: slow turns in place were 1.3 % of samples; oversampling them fixed ±0.4 rad/s but not ±0.2 rad/s</li>
-<li>Two of our own tests did not test what they claimed (friction, terrain seeds); checking caught both, and both were rerun</li>
+<li>Checks on the battery found two defective tests: B5 never changed the foot friction, and the five slope-terrain seeds gave one field; both were fixed and rerun on every checkpoint</li>
 </ul>
 </section>
 

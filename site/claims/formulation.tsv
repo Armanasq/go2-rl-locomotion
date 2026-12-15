@@ -28,10 +28,10 @@ noise joint_vel	1.5 rad/s	go2_env.py	DEFAULTS noise joint_vel=1.5
 observation order and indices	0-2 linvel, 3-5 gyro, 6-8 gravity, 9-20 q, 21-32 dq, 33-44 last action, 45-47 command	go2_env.py	_obs: hstack order of 'state'; block sizes 3,3,3,12,12,12,3
 noise uniform U(-1,1) times amplitude	eq. 2	go2_env.py	_obs lambda u: x + (2*uniform - 1) * lvl * s
 smallest yaw command of the evaluation grid	0.2 rad/s	PREREG.md	Addendum 1 E3 grid -1.2 to 1.2 step 0.2; C-D criterion >= 0.2 rad/s
-D fails turn in place at +-0.2; gyro noise hypothesis untested	0.2 rad/s	DECISIONS.md	D15 Outcome: 'untested hypothesis, gyro observation noise (+-0.2 rad/s) as large as the command'
+D misses turn in place at +-0.2; gyro noise not tested	0.2 rad/s	DECISIONS.md	D15 Outcome: 'untested hypothesis, gyro observation noise (+-0.2 rad/s) as large as the command'
+D turn in place at +0.2 and -0.2 rad/s	0.057 and −0.129 rad/s	DECISIONS.md; runs/D/extend.json	D15 Outcome '(0.057, −0.129)'; extend.json E3.rows[7].wz 0.05719 (cmd 0,0,0.2), E3.rows[5].wz -0.12876 (cmd 0,0,-0.2)
 critic block sizes	48+3+3+12+4+4+4+2 = 80	go2_env.py	_obs priv hstack; observation_size privileged_state formula
 critic sizes per run	80 A, A2, A3, B3; 81 B1, B2, C, D; 82 B	runs/*/final.pkl or last ckpt; runs/*/config.json	check K4: normaliser mean['privileged_state'] shape and value first kernel (n,512)
-REPORT lists world angular velocity in critic	correction	REPORT.md step 2 table; go2_env.py _obs	REPORT row 'Critic observation (80)'; code priv contains d.qvel[:3] only and d.qpos[:3]*[0,0,1]
 command ranges	1.5 m/s, 0.8 m/s, 1.2 rad/s	go2_env.py	DEFAULTS cmd_a=(1.5,0.8,1.2)
 reset command uniform	U(-a,a)	go2_env.py	reset: cmd = jax.random.uniform(k4, (3,), minval=-cmd_a, maxval=cmd_a)
 resample interval	round(5 X / 0.02), mean 250 steps (5 s)	go2_env.py	steps_until_next_cmd = round(exponential * cmd_mean_s / dt); cmd_mean_s=5.0; 5/0.02 = 250
@@ -148,7 +148,7 @@ epoch table A3/C	14, 280, 5.6 s, 22 937 600	site/figscripts/formulation.py	check
 epoch table Cd	14, 280, 5.6 s, 2 293 760	site/figscripts/formulation.py; PREREG.md addendum 5	check K3 Cd
 full run counts	1260 training steps, 206 438 400 env steps, 161 280 Adam steps	hand; runs/A3 ckpt	9 x 10 x 14 = 1260; x 163840 = 206438400 (= final ckpt); x 128 = 161280
 Playground num_evals	10	DECISIONS.md	D8 finding
-D8 self-reported error		DECISIONS.md; REPORT.md	D8 'self-reported configuration error'
+D8 configuration error		DECISIONS.md; REPORT.md	D8 'self-reported configuration error'
 discount time constant	33 steps (0.67 s)	hand	1/(1-0.97) = 33.3; x 0.02 = 0.67 s
 about one resample per window	about one	hand	280 / 250 = 1.12
 A2 did not walk		REPORT.md step 4; DECISIONS.md D9	A2 speed error 0.744 at 91.8 M

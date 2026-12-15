@@ -37,24 +37,22 @@ Fine-kernel terms for C and D	2	go2_env.py; smoke/C_env.json	tracking_lin_vel_fi
 Reward clip and scaling	sum x dt, clipped at 0 (upper 1e4)	go2_env.py	reward = jp.clip(sum(terms.values()) * self.dt, 0.0, 1e4)
 HLO test: reset and step equal, control differs	true, true, true	smoke/step4_dr_d0hlo.json	reset_equal, step_equal, control_differs, D0_pass
 HLO step text length	520 136 characters	smoke/step4_dr_d0hlo.json	len_step 520136
-HLO record time, after the options	14:50 machine time, D0_pass true; go2_env.py changed 14:17	smoke/step4_dr_d0hlo.json; go2_env.py	mtimes 2026-12-15 14:50:58 and 14:17:00; JSON D0_pass true, reset_equal, step_equal, control_differs true, len_step 520136
-Registered env twice, GPU	4.4e-4 m after 100 steps	DECISIONS.md D6; REPORT.md error 4; smoke/smoke_step4_dr_d0hlo.py docstring	text
-First HLO failure cause	three unused state fields	REPORT.md error 3; DECISIONS.md D6	text
+HLO record written after the observation options (last go2_env.py change)	after the observation options	smoke/step4_dr_d0hlo.json; go2_env.py; DECISIONS.md D19	mtimes 2026-12-15 14:50:58 (JSON) and 14:17:00 (go2_env.py); D19 'Last run 14:50Z, after the D17 edit: PASS'
+Registered env twice, GPU	4.4e-4 m after 100 steps	DECISIONS.md D6; REPORT.md error 15; smoke/smoke_step4_dr_d0hlo.py docstring	text
+First HLO failure cause, fixed before any DR run	three unused state fields	REPORT.md error 14; DECISIONS.md D6	text: 'three unused state fields ... Fixed before any DR run'
 naconmax sizing	32 x num_envs	go2_env.py	DEFAULTS naconmax_per_env=32; _make_data naconmax = naconmax_per_env * num_envs
-naconmax error	63 of 64 robots fell through the floor; metrics 1e15	REPORT.md error 5; smoke/smoke_step2_env.py docstring	text
+naconmax error	63 of 64 robots fell through the floor; metrics 1e15	REPORT.md error 16; smoke/smoke_step2_env.py docstring	text
 Run A crash step	6 881 280	runs/A_memdiag2/progress.jsonl; DECISIONS.md D7	last record step 6881280 = 6 x 7 x 163840 (hand; checked in site/figscripts/implementation.py K2)
 XLA use during crash	1.5 to 2.2 GB	DECISIONS.md D7	text
 Warp failed allocation	9.4 MB	runs_A_memdiag2.log; DECISIONS.md D7	"Failed to allocate 9437184 bytes"
 Warp default graph cache	up to 32	DECISIONS.md D7; train.py cap_graphs comment	text
-Graph count rises (log)	2.46, 3.60, 4.75, 5.90 M steps; every 1 146 880 steps	runs/A_memdiag2/progress.jsonl	mem/warp_graphs_max_per_callable rises at 2457600, 3604480, 4751360, 5898240 (figscript K3)
-Graph count rises (D7 text)	0, 2.6, 3.6, 4.9, 5.9 M	DECISIONS.md D7	text
 WARP_STAGED throughput	44 895 steps/s	DECISIONS.md D7; REPORT.md step 4	text
 Cap 2 throughput	70 720 steps/s	DECISIONS.md D7; REPORT.md step 4	text
 Cap faster than staged	58 %	DECISIONS.md D7	70720/44895 = 1.575 (hand)
 Graphs per callable A3, C, D	never above 2	runs/{A3,C,D}/progress.jsonl	max mem/warp_graphs_max_per_callable = 2.0
 XLA peak A3, C, D	2215 to 2223 MB	runs/{A3,C,D}/progress.jsonl	last record mem/xla_peak_bytes_in_use_MB 2223, 2216, 2215
-JAX preallocation	75 %	REPORT.md error 12	text
-Crash and diagnosis GPU-hours	0.47 of 3.0	GPU_LEDGER.md; REPORT.md error 1	cumulative 0.47 at A_cap2_diag row
+JAX preallocation	75 %	REPORT.md error 23	text
+Crash and diagnosis GPU-hours	0.47 of 3.0	GPU_LEDGER.md; REPORT.md error 12	cumulative 0.47 at A_cap2_diag row
 Network sizes	512, 256, 128; 24 outputs	train.py NET; policy_np.py docstring	policy_hidden_layer_sizes; last layer 12 means + 12 std
 Export check observations	1000	export_check.py	rng.normal(size=(1000, 48))
 Export criterion	1e-5	export_check.py	pass_ = err <= 1e-5
@@ -69,12 +67,11 @@ Battery stance threshold	1 N	dynamics/battery.py	F_CONTACT = 1.0
 Unloaded contacts	11.5 %	DECISIONS.md D4; REPORT.md step 2	text
 Terrain grid	2 cm	dynamics/terrain.py	DX = 0.02
 Video limits	1280 x 720, 25 s	render.py	assert width <= 1280 and height <= 720 and seconds <= 25.0
-Video speed error	1.2 times too fast	REPORT.md error 8	text
 video_checkpoints schedule	5 s: stand, 0.5 m/s, 0.8 rad/s	video_checkpoints.py	SCHED
 go2-nav-sim commit	83fcb8558122515fef814be97dc38eadeb45e69c	paths.py; third_party/go2-nav-sim/.git/HEAD	NAV_SIM_COMMIT; HEAD file content
 Module 16 quick rerun	22 keys; 0.016446 m/s	REPORT.md step 0; DECISIONS.md D1; smoke/m16_quick_rerun_2026-12-15.json	text
 test_go2_env.py result	22 passed in 52 s, 1 DeprecationWarning (jaxopt)	command run 2026-12-15 15:2x	CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu .venv-rl/bin/python -m pytest -q -p no:cacheprovider -rw test_go2_env.py; 22 = grep -c "^def test_"
-test_m16b.py result	25 passed in 1.6 s: 2 + 7 export vectors + 16 trace records	command run 2026-12-15 15:2x	CUDA_VISIBLE_DEVICES= .venv-eval/bin/python -m pytest -q -p no:cacheprovider -rw test_m16b.py; ls runs/*/export_check_vectors.npz = 7; non-_smoke trace files = 16 (includes runs/smoke_train)
+test_m16b.py result	36 passed in 1.07 s: 2 + 10 export vectors + 24 trace records	command run 2026-12-15 (editorial pass)	CUDA_VISIBLE_DEVICES= .venv-eval/bin/python -m pytest -q -p no:cacheprovider -rw test_m16b.py -> '36 passed in 1.07s'; ls runs/*/export_check_vectors.npz = 10 (A3, B, C, C_s1, Cd, D, N_s0, NH_s0, N_smoke, NH_smoke); traces with 'smoke' not in dir name = 24 (test_m16b.py TRACES filter)
 Hand cases	18 registered, 2 fine kernel	test_go2_env.py; smoke/step2_unit_cases.json	count of case() calls; 18 rows in step2_unit_cases.json
 quat_rotate_inv test	20 random quaternions	test_go2_env.py	range(20)
 Sampler test keys	4000; 200 000	test_go2_env.py	range(4000); split(..., 200_000)
@@ -107,10 +104,9 @@ Battery S3	largest intercept 7.3e-8 m (slope 15), criterion 0.1 mm	dynamics/smok
 Battery S3 ray misses	0	dynamics/smoke_battery.json	S3_ray_misses
 Battery S4	no NaN	dynamics/smoke_battery.json	S4 nan_arrays []
 Battery S5	8 segments, no fall; trot on 5, irregular on lateral 0.4	dynamics/smoke_battery.json	S5 n_segments 8, fell_t null, seg labels
-S3 history	1 of 1200 rays; 3.2 mm; 1.974 x penetration; radii 10, 3, 1 mm	dynamics/smoke_battery.py	docstring
+S3 earlier versions	registered ray test; 1 cm probe at 0.5 mm; 1.974 x penetration; radii 10, 3, 1 mm	dynamics/smoke_battery.py	docstring 'History, reported in full'
 S2b registered value	1e-3 m/s	dynamics/smoke_battery.py	docstring
-Adapter observation test now present	test_observation_matches_gpu_env, A1_obs0_maxdiff <= 1e-5	test_m16b.py	read; max A1_obs0_maxdiff over 16 records 1.19e-8
-REPORT step 10 cited by policy_np.export	REPORT.md has no step 10	REPORT.md; policy_np.py	grep "^## " REPORT.md: steps 0 to 9 only
+Adapter observation test	test_observation_matches_gpu_env, A1_obs0_maxdiff <= 1e-5	test_m16b.py	read; max A1_obs0_maxdiff over 16 records 1.19e-8
 GPU	RTX 5070, 12 GB	REPORT.md step 0	text
 Step 0 MJX JAX train	154 706	smoke/step0_throughput_fresh.jsonl	mjx-jax train 8192 policy_sps 154705.5
 Step 0 MJX JAX repo	cannot load (cylinder-box collisions)	smoke/step0_throughput.json	error NotImplementedError
@@ -141,3 +137,4 @@ Humanoid venv versions	Playground 0.1.0, MuJoCo/MJX 3.4.0, brax 0.13.0, JAX 0.8.
 G1 compiled mass	33.341142 kg	humanoid/smoke_g1_env.json	H1 xml 33.341142, compiled 33.341142000000005
 G1 actuators	29	humanoid/smoke_g1_env.json	H2 xml 29, action_size 29
 Humanoid results	none yet	humanoid/runs/	only G1_smoke2 present
+

@@ -48,3 +48,21 @@ runs/C_s1/sim2sim_trace_0.5_0_0.json 0.0 0.0003432879623753871 True True
 [16:15:16Z] train NH_s0
 [16:16:35Z] step           0 (  0.0%) wall    1.2 min ETA    nan min | eval reward     6.96 len  906.1 | sps       nan std nan v_loss nan
 [16:22:51Z] step  22,937,600 ( 11.5%) wall    7.5 min ETA   57.5 min | eval reward    17.27 len  739.5 | sps   1026115 std 0.348 v_loss 0.0009
+[16:26:38Z] step  45,875,200 ( 22.9%) wall   11.2 min ETA   37.8 min | eval reward    31.27 len  931.0 | sps   1157850 std 0.384 v_loss 0.0019
+[16:30:20Z] step  68,812,800 ( 34.4%) wall   14.9 min ETA   28.5 min | eval reward    36.46 len  955.9 | sps   1084511 std 0.388 v_loss 0.0019
+[16:33:56Z] step  91,750,400 ( 45.9%) wall   18.5 min ETA   21.9 min | eval reward    39.68 len  982.7 | sps   1136885 std 0.368 v_loss 0.0019
+[16:37:24Z] step 114,688,000 ( 57.3%) wall   22.0 min ETA   16.4 min | eval reward    40.78 len  980.9 | sps   1194310 std 0.366 v_loss 0.0019
+[16:41:00Z] step 137,625,600 ( 68.8%) wall   25.6 min ETA   11.6 min | eval reward    39.85 len  984.7 | sps   1040915 std 0.365 v_loss 0.0019
+[16:44:18Z] step 160,563,200 ( 80.3%) wall   28.9 min ETA    7.1 min | eval reward    40.71 len  986.5 | sps   1273956 std 0.366 v_loss 0.0018
+[16:47:25Z] step 183,500,800 ( 91.8%) wall   32.0 min ETA    2.9 min | eval reward    42.23 len  993.5 | sps   1280079 std 0.377 v_loss 0.0018
+[16:50:48Z] step 206,438,400 (103.2%) wall   35.4 min ETA   -1.1 min | eval reward    41.20 len 1000.0 | sps    990414 std 0.372 v_loss 0.0018
+runs/NH_s0/export_check.json 1.7006600786517723e-06 True
+runs/NH_s0/sim2sim_trace_0_0_0.8.json 1.1920928910669204e-08 0.0005164671646323837 True True
+runs/NH_s0/sim2sim_trace_0_0.25_0.json 0.0 0.0012629425304704761 True True
+runs/NH_s0/sim2sim_trace_0.5_0_0.json 0.0 0.002994795077648771 True True
+[16:53:17Z] NH_s0 done
+[16:53:17Z] train C_s2
+[16:54:26Z] step           0 (  0.0%) wall    1.0 min ETA    nan min | eval reward     4.13 len  700.4 | sps       nan std nan v_loss nan
+[17:00:48Z] step  22,937,600 ( 11.5%) wall    7.4 min ETA   57.0 min | eval reward    26.95 len  965.6 | sps    886828 std 0.270 v_loss 0.0008
+[17:05:04Z] step  45,875,200 ( 22.9%) wall   11.7 min ETA   39.2 min | eval reward    42.20 len  978.1 | sps    934089 std 0.328 v_loss 0.0016
+[17:09:17Z] step  68,812,800 ( 34.4%) wall   15.9 min ETA   30.3 min | eval reward    44.16 len  997.3 | sps    954479 std 0.355 v_loss 0.0015

@@ -4,8 +4,8 @@
 <h1>Validation and results</h1>
 <p class="lede">Run C passes the registered criteria P1 to P4 with a mean speed error of 0.0120 m/s on module 16's ten fixed
 commands, below module 09 (0.0164 m/s) and its DAgger imitation (0.0166 m/s). The model-based CEM gait and MPC still track
-4.4 and 3.5 times better. Every number here was measured in CPU MuJoCo on policies trained only in MJX, with one training
-seed per configuration and no hardware.</p>
+4.4 and 3.5 times better. Every number here was measured in CPU MuJoCo on policies trained in MJX, and no policy has run
+on hardware.</p>
 
 <div class="facts">
 <div><div class="v">0.0120 m/s</div><div class="k">mean speed error, run C, 10 fixed commands (P2 threshold 0.033)</div></div>
@@ -44,12 +44,20 @@ the first 0.5 s on three commands.</figcaption>
 <tr><td>B</td><td class="r">0</td><td class="r">0.0442</td><td class="r">0</td><td class="r">0.0025</td><td class="r">6.8e-5</td><td><span class="miss">KNOWN MISS</span> P2</td></tr>
 <tr class="hl"><td>C</td><td class="r">0</td><td class="r">0.0120</td><td class="r">0</td><td class="r">0.00075</td><td class="r">2.3e-5</td><td><span class="pass">PASS</span></td></tr>
 <tr><td>D</td><td class="r">0</td><td class="r">0.0118</td><td class="r">0</td><td class="r">0.00078</td><td class="r">2.6e-5</td><td><span class="pass">PASS</span></td></tr>
+<tr class="sep"><td>Cd (C, seed 0 again)</td><td class="r">0</td><td class="r">0.0117</td><td class="r">0</td><td class="r">0.00048</td><td class="r">9.3e-6</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>C_s1 (C, seed 1)</td><td class="r">0</td><td class="r">0.0129</td><td class="r">0</td><td class="r">0.0013</td><td class="r">2.7e-5</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>N_s0 (C without base velocity)</td><td class="r">0</td><td class="r">0.0174</td><td class="r">0</td><td class="r">0.029</td><td class="r">8.6e-4</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>NH_s0 (N with 15 frames of history)</td><td class="r">0</td><td class="r">0.0165</td><td class="r">0</td><td class="r">0.0030</td><td class="r">8.5e-6</td><td><span class="pass">PASS</span></td></tr>
 </tbody></table></figure>
 
-<p>None of the four runs is the registered run. Runs A and A2 used the registered reward and never walked; A3 changed two
+<p>None of these runs is the registered run. Runs A and A2 used the registered reward and never walked; A3 changed two
 reward weights after that (DECISIONS D9), and C and D descend from A3. Their thresholds did not move. B misses P2 by
 0.011 m/s. Its miss comes from commands near its deadband (D12) and is kept as a known miss in <code>test_m16b.py</code>.
-D's P2 is 0.0002 m/s below C's; with one seed per run we do not read that difference as an improvement.</p>
+D's P2 is 0.0002 m/s below C's. The three runs of C's configuration span 0.0117 to 0.0129 m/s, six times that
+difference, so the data do not show D tracking the fixed commands better than C. The last four rows are later runs of C's configuration: Cd
+repeats C with a checkpoint every epoch (DECISIONS D16), and of the D17 runs, C_s1 changes the seed, N_s0 removes the base
+linear velocity from the policy observation, and NH_s0 adds the last 15 frames to N's observation
+(<a href="experiments.html#extensions">experiments</a>). The rest of this page covers A3, B, C and D.</p>
 <p>The ten fixed commands contain nothing slower than 0.25 m/s, so P1 to P4 cannot see the deadbands that the command
 sweeps below find. Passing them says the policies track these ten commands, not every command in the training range.</p>
 
@@ -92,8 +100,8 @@ per-command errors are in <a href="results.json">results.json</a> <code>runs.&lt
 <p>Two checks separate the export and the simulator from the policy. The first compares the numpy export with brax's own
 inference on 1000 observations (<code>export_check.py</code>, criterion 1e-5). The largest absolute difference in the action
 is 1.14e-6 for A3, 1.29e-6 for B, 1.31e-6 for C and 1.24e-6 for D (<code>runs/&lt;run&gt;/export_check.json</code>).
-The first run of this check failed at 1.0e-3. A test traced the gap to TF32 matrix multiplies in brax's GPU inference, and
-the check now pins the matmul precision.</p>
+The check pins JAX's matrix-multiply precision, because brax's GPU inference in its TF32 default differs from the export by
+1.0e-3.</p>
 <p>The second check runs the same policy from the same start in the MJX training environment and in the CPU loop that the
 evaluation uses (<code>smoke/smoke_sim2sim_trace.py</code>). It covers three commands: 0.5 m/s forward, 0.25 m/s lateral and
 0.8 rad/s turning. The first observation agrees to 1.2e-8 in every run, which checks that the two loops build the same
@@ -209,10 +217,9 @@ transport is 1.5 to 1.7 against module 09's 4.1. No PPO joint reaches its torque
 limit on the rear thighs. C's tracking gain over A3 came with a faster stride and 20&nbsp;% more mean power, 81.6 W against
 68.1 W. D's duty factor ranges from 0.46 on the rear right foot to 0.63 on the front right. That spread of 0.17 is about
 twice the largest of the other three runs (0.09, B).</p>
-<p>The policies stand 4.9 (A3), 8.9 (B), 10.2 (C) and 12.0 mm (D) above the 0.270 m keyframe. DECISIONS D2 is to be
-reversed if the standing height error exceeds 1 cm; REPORT checked it only for A3. As written, the condition is met by C
-and D. Their error is upward, while D2 guarded against the PD sagging below the keyframe. DECISIONS D18 records the
-condition as met by its letter, not reversed, and listed for Arman.</p>
+<p>The policies stand 4.9 (A3), 8.9 (B), 10.2 (C) and 12.0 mm (D) above the 0.270 m keyframe. C and D therefore meet
+the reversal condition of DECISIONS D2, a standing height error above 1 cm. Their error is upward, and D2 guarded against
+the PD sagging below the keyframe, so D2 stays in force with the condition recorded as met (D18).</p>
 <figure class="wide"><img src="figures/step5_C_gait.png" alt="Foot contact bars for FL, FR, RL and RR over two seconds and the normal force of each foot, showing FL with RR alternating with FR with RL"><figcaption>Run
 C's foot contacts and normal forces at 0.5 m/s, 10 to 12 s (<code>analyse.py</code>). FL and RR land together, alternating
 with FR and RL. The other runs: <a href="figures/step5_A3_gait.png">A3</a>, <a href="figures/step5_B_gait.png">B</a>,
@@ -229,7 +236,7 @@ the pushes on <code>final.npz</code> from a settled stand with rate-limited comm
 <p>The sweep sets the foot friction to seven values from 0.25 to 1.0 (nominal 0.8) and runs three commands per value for 3 s
 each. No PPO run falls in any of the 21 runs. The tracking error across the sweep differs by run:</p>
 <ul>
-<li>A3's error rises with friction, from 0.0245 m/s at 0.25 to 0.0396 m/s at 1.0; we have not measured why</li>
+<li>A3's error rises with friction, from 0.0245 m/s at 0.25 to 0.0396 m/s at 1.0 (cause not tested)</li>
 <li>B's lies between 0.0451 and 0.0777 m/s</li>
 <li>C's lies between 0.0122 and 0.0145 m/s, the flattest of the four</li>
 <li>D's lies between 0.0178 and 0.0209 m/s</li>
@@ -255,10 +262,10 @@ over 6 s (<code>runs/&lt;run&gt;/battery/ckpt_00206438400/summary.json</code>).<
 <tr><td>D</td><td>yes</td><td class="r">50</td><td>±60</td><td class="r">40</td><td>±50</td></tr>
 </tbody></table></figure>
 <p>Training with velocity kicks raised the threshold from A3's 15 N s to 40 to 50 N s. For C, 40 N s is a sideways velocity
-change of 2.6 m/s on the 15.2 kg robot. The battery's threshold is lower for B and D. The two protocols differ in start state,
-command ramp and test grid, and we have not tested which of these causes the difference. We therefore quote D's 50 N s only
-together with its protocol. The step 5 push figures (<a href="figures/step5_C_push.png">C</a>,
-<a href="figures/step5_D_push.png">D</a>) cover only the registered 0 to 15 N s, where no run falls.</p>
+change of 2.6 m/s on the 15.2 kg robot. The battery's threshold is 10 N s lower for B and D. The two protocols differ in
+start state, command ramp and test grid. Not tested: which of the three causes the difference. D's 50 N s is quoted with its
+protocol. The step 5 push figures (<a href="figures/step5_C_push.png">C</a>, <a href="figures/step5_D_push.png">D</a>)
+cover the registered 0 to 15 N s, where no run falls.</p>
 
 <h3 id="grid">Command grid (battery B3)</h3>
 <p>B3 holds each of 19 commands for 6 s from the keyframe: forward speed −1.0 to 1.5 m/s in steps of 0.25, lateral ±0.4 and
@@ -280,8 +287,8 @@ x = 0.5 m and moves 0.075 m further per seed, as the step edge does</li>
 phases</li>
 </ul>
 <p>Each rollout stands for 1 s and then walks at 0.5 m/s for 9 s. Distance made good is the base x position at 10 s or at
-the fall. The robot starts at x = 0, so the commanded displacement is 4.5 m. The numbers here are from terrain version 2. In
-version 1 the slope had no seed term, so its five slope seeds were five copies of one rollout (DECISIONS D18).</p>
+the fall. The robot starts at x = 0, so the commanded displacement is 4.5 m. The numbers are from terrain version 2
+(DECISIONS D18).</p>
 
 <figure class="wide"><img src="figures/site/results_terrain.png" alt="Dot plot of base x position after 10 s for runs A3, B, C and D on thirteen terrain settings, five seeds each, with falls marked as crosses and a dashed line at the commanded 4.5 m"><figcaption>Battery
 B4 for the final checkpoints of A3, B, C and D, terrain version 2
@@ -311,10 +318,9 @@ to 1.21 m (C, 4 cm), and the falls start at 3 cm. With one seed per configuratio
 are too small to rank them on terrain.</p>
 
 <h3 id="course-friction">Friction on the course (battery B5)</h3>
-<p>B5 runs the 26 s B1 course without a reset at foot friction 0.25, 0.5 and 1.0. Its first version set the floor's friction,
-which changed nothing because the foot geoms have contact priority 1 and MuJoCo then uses their μ 0.8; <code>battery.py</code>
-now sets the foot friction, and <code>site/figscripts/results.py --smoke</code> checks that the contact friction equals the set
-μ. No run falls at any of the three values. The table gives the mean speed error over the course's six moving segments.</p>
+<p>B5 runs the 26 s B1 course without a reset at foot friction 0.25, 0.5 and 1.0. It sets the friction of the feet, not of
+the floor, because the foot geoms have contact priority 1 and MuJoCo then uses their μ (DECISIONS D18);
+<code>site/figscripts/results.py --smoke</code> checks that the contact friction equals the set μ. No run falls at any of the three values. The table gives the mean speed error over the course's six moving segments.</p>
 <figure class="table"><figcaption>Battery B5 on the final checkpoints, with B1 (the same course at the nominal μ 0.8) for
 reference. Mean over the segments forward 0.5, forward 1.0, turn 0.8, lateral 0.4, backward 0.5 and walk with turn of
 <code>segments[*].exy</code> (<code>runs/&lt;run&gt;/battery/ckpt_00206438400/summary.json</code>, <code>B5</code> and
@@ -343,11 +349,12 @@ D on the first 20 s of the fixed-command profile, as in the run C clip in sectio
 
 <h2 id="limits"><span class="n">9</span>What these results do not show</h2>
 <ul>
-<li>Every configuration was trained once, with seed 0. The C-against-D and run-against-run differences on this page are
-single-seed differences, and we do not claim the smaller ones</li>
+<li>A3, B and D were trained once, with seed 0. C's configuration has three runs (C, Cd and C_s1), whose P2 values span
+0.0012 m/s; differences between runs smaller than that are not claimed. The robustness tests on this page use C's first run</li>
 <li>Every number is sim-to-sim: MJX/Warp training and CPU MuJoCo evaluation on the same Menagerie model. No policy has run on
 a Go2, and the trace checks above say nothing about a gap between this model and the robot</li>
-<li>The registered criteria were passed by A3, C and D. None of these is the registered run, whose reward did not walk.
+<li>The registered criteria were passed by A3, C and D, and by the later runs Cd, C_s1, N_s0 and NH_s0. None of these is the
+registered run, whose reward did not walk.
 C-D and D-D, the criteria for slow turning in place, fail</li>
 <li>The policies are blind. B4 shows where a flat-ground gait stops, not a terrain capability</li>
 <li>The push thresholds of <code>evaluate.py</code>'s push test and battery B2 differ by up to 10 N s; both are
