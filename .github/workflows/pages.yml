@@ -1,0 +1,36 @@
+# Builds the research website with site/build.py (standard-library Python; it also checks links, assets and wording)
+# and publishes _site/ to GitHub Pages. The build fails, and nothing is published, if the checks fail.
+name: site
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'figures/**', 'media/**', 'runs/**/*.json', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python site/build.py --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

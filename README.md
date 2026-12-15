@@ -8,6 +8,9 @@ than the hand-designed controller it is compared with (0.0164 m/s), across frict
 40 N s. Every number in this repository comes from a script in it, with the criteria written
 before the run (PREREG.md) and every decision recorded with its evidence (DECISIONS.md).
 
+**Website:** <https://armanasq.github.io/go2-rl-locomotion/> has the figures and videos, a learning-dynamics page with a
+91-checkpoint explorer, the failure analysis, and the reproduction steps. It is built from `site/` by `site/build.py`.
+
 This project builds on [go2-nav-sim](https://github.com/Armanasq/go2-nav-sim) (Go2 model loader, the pinned MuJoCo Menagerie
 Go2 model, module 09's model-based trot and module 16's evaluation harness). It does not copy that code:
 `scripts/setup.sh` checks it out at a pinned commit into `third_party/`. Inside go2-nav-sim's curriculum this work is
@@ -41,6 +44,10 @@ policies are in `runs/<name>/final.npz` (numpy) and `final.pkl` (brax).
 | `PREREG.md`, `DECISIONS.md`, `REPORT.md`, `GPU_LEDGER.md` | criteria, decisions, step-by-step report, GPU-hours |
 | `docs/tutorial.md` | the tutorial chapter |
 | `paths.py`, `scripts/setup.sh` | where go2-nav-sim is found, and how it is fetched |
+| `dynamics/` | learning-dynamics battery (B1 to B5) on every checkpoint, its smoke tests, figures, videos, stills |
+| `humanoid/` | Unitree G1 on MuJoCo Playground's joystick task (D20, D21): training, evaluation and their smoke tests, `.venv-hum` lock file |
+| `scripts/` | setup, run queues and pipelines (each logs to `runs_*.log` and appends to `GPU_LEDGER.md`) |
+| `site/`, `.github/workflows/pages.yml` | the website: pages, claim tables (every number with its source), figure scripts, build and checks |
 
 
 ## Objective
@@ -202,11 +209,21 @@ XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python smoke/smoke_sim2sim_trac
 .venv-eval/bin/python -m pytest -q
 ```
 
-- Seed 0 for every run.
+- Seed 0 for runs A to D.
 - 200 M environment steps per run.
 - Evaluation: module 16's 10 fixed commands (4 s each, last 2 s averaged), the friction sweep (μ ∈ {0.25 … 1.0} × 3 commands
   × 3 s), 10 random command profiles of 6 s, and lateral pushes while walking at 0.5 m/s.
 - Load average during evaluation is recorded in `results.json`.
+
+Extensions after the main study (DECISIONS D16 to D22; status on 15 Dec):
+
+| Run | What it tests | Status |
+|---|---|---|
+| Cd | C again with a checkpoint every epoch (91), each scored by the battery: how walking emerges | done; P1 to P4 PASS, 0.0117 m/s |
+| C_s1, C_s2 | seeds 1 and 2 of C | running |
+| N_s0 to N_s2 | C without the base linear velocity in the policy observation | N_s0 done: P1 to P4 PASS, 0.0174 m/s; others queued |
+| NH_s0 to NH_s2 | as N, with the last 15 observations stacked | queued |
+| G1 | Playground's Unitree G1 joystick task, with this study's CPU evaluation | training smoke done; evaluation smoke FAIL on the critic's accelerometer at reset, cause under test |
 
 ## Validation
 
@@ -318,5 +335,7 @@ measured.
 ## Citation
 
 If you use this work, please cite it (`CITATION.cff`) and the exact commit used.
+
+Website: <https://armanasq.github.io/go2-rl-locomotion/>.
 
 Author: Arman Asgharpoor Golroudbari.
