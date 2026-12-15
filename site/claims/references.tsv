@@ -1,0 +1,84 @@
+claim	value on page	source	how checked
+PPO authors and title	J. Schulman, F. Wolski, P. Dhariwal, A. Radford, O. Klimov; Proximal Policy Optimization Algorithms	https://export.arxiv.org/api/query?id_list=1707.06347	arXiv API metadata (title, authors, published, comment, journal_ref) fetched 2026-12-15; smoke_refs.py compared title and first author
+PPO year and venue	arXiv preprint, 2017	https://export.arxiv.org/api/query?id_list=1707.06347	published 2017-07-20; no journal_ref or comment on arXiv
+PPO clipped surrogate is eq. (7)	eq. (7)	https://arxiv.org/pdf/1707.06347	PDF text (PyMuPDF): min(r_t A_t, clip(r_t,1-eps,1+eps) A_t) labelled (7)
+PPO combined loss is eq. (9)	eq. (9)	https://arxiv.org/pdf/1707.06347	PDF text: L^{CLIP+VF+S} with c1, c2 and entropy bonus S labelled (9)
+PPO paper example epsilon	0.2	https://arxiv.org/pdf/1707.06347	PDF text after (7): "say, eps = 0.2"
+epsilon used	0.3, brax default	site/pages/formulation.html; brax 0.14.2	formulation.html #loss "Here eps = 0.3" and PPO table "clipping eps 0.3 brax default"
+README cites PPO eq. 7 and eq. 9	eq. 7, eq. 9	README.md	References section
+GAE authors and title	J. Schulman, P. Moritz, S. Levine, M. Jordan, P. Abbeel; High-Dimensional Continuous Control Using Generalized Advantage Estimation	https://export.arxiv.org/api/query?id_list=1506.02438	arXiv API metadata (title, authors, published, comment, journal_ref) fetched 2026-12-15; smoke_refs.py compared title and first author
+GAE venue	ICLR 2016	https://iclr.cc/archive/www/doku.php%3Fid=iclr2016:accepted-main.html	listed under Accepted Papers (Conference Track) with link to arxiv.org/abs/1506.02438; PDF page 1 reads "Published as a conference paper at ICLR 2016"
+GAE is eq. (16)	eq. (16)	https://arxiv.org/pdf/1506.02438	PDF text: sum_l (gamma lambda)^l delta_{t+l} labelled (16)
+brax advantage differs from GAE; value target matches	as stated	site/pages/formulation.html	#advantage, eq. (9) and (10), check K1
+Playground authors (13) and title	K. Zakka, B. Tabanpour, Q. Liao, M. Haiderbhai, S. Holt, J. Y. Luo, A. Allshire, E. Frey, K. Sreenath, L. A. Kahrs, C. Sferrazza, Y. Tassa, P. Abbeel; MuJoCo Playground	https://export.arxiv.org/api/query?id_list=2502.08844	arXiv API metadata (title, authors, published, comment, journal_ref) fetched 2026-12-15; smoke_refs.py compared title and first author; arXiv gives "Carmelo Sferrazza" (initial C.)
+Playground arXiv year	2025	https://export.arxiv.org/api/query?id_list=2502.08844	published 2025-02-12
+Playground RSS version	Demonstrating MuJoCo Playground, RSS XXI, 2025, doi:10.15607/RSS.2025.XXI.020	https://www.roboticsproceedings.org/rss21/p020.html	proceedings index lists the title and the same 13 authors; p020 page BibTeX YEAR 2025, DOI 10.15607/RSS.2025.XXI.020
+Playground commit f941964 exists	f94196458d65	https://api.github.com/repos/google-deepmind/mujoco_playground/commits/f941964	GitHub API returned sha f94196458d65, 2026-12-14
+Playground rss2025 go1 joystick.py exists at f941964	rss2025/mujoco_playground/_src/locomotion/go1/joystick.py	raw.githubusercontent.com/google-deepmind/mujoco_playground/f941964/...	HTTP 200
+what the MDP takes from Playground	observation, noise, action scale, reward terms and weights, command sampler, reward convention; locomotion_params.py for PPO settings	site/pages/formulation.html	#sources paragraph
+runs A and A2 used Go1 weights and learned to stand	as stated	site/pages/formulation.html; site/pages/experiments.html	formulation #reward "Runs A and A2 used Playground's weights unchanged, and both learned to stand"
+G1 study uses Playground G1JoystickFlatTerrain unchanged, playground 0.1.0, one no_linvel variant	as stated	humanoid/train_g1.py; DECISIONS.md D20; humanoid_requirements.lock	module docstring and D20; lock line playground==0.1.0
+Rudin authors and title	N. Rudin, D. Hoeller, P. Reist, M. Hutter; Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning	https://export.arxiv.org/api/query?id_list=2109.11978	arXiv API metadata (title, authors, published, comment, journal_ref) fetched 2026-12-15; smoke_refs.py compared title and first author; also scratchpad/txt/rudin.txt page 1
+Rudin venue	CoRL 2021, PMLR 164:91-100	https://proceedings.mlr.press/v164/	volume index: Proceedings of the 5th Conference on Robot Learning, PMLR 164:91-100, rudin22a; arXiv comment "CoRL 2021"
+legged_gym commit 8fa29ac exists	8fa29acc6fd1	https://api.github.com/repos/leggedrobotics/legged_gym/commits/8fa29ac	GitHub API
+Rudin Table 2 kernel	phi(x) = exp(-||x||^2/0.25)	scratchpad/txt/rudin.txt	lines 617-626, Table 2 caption
+legged_gym tracking_sigma	0.25	legged_gym 8fa29ac legged_gym/envs/base/legged_robot_config.py	line 149 tracking_sigma = 0.25
+legged_gym soft limits shrink about the middle	m +/- 0.5 r soft_dof_pos_limit	legged_gym 8fa29ac legged_gym/envs/base/legged_robot.py	lines 303-304
+Rudin Fig. 3	4000 robots, after 500 and 1000 policy updates	scratchpad/txt/rudin.txt	line 215 caption
+unitree_rl_gym commit 276801e exists	276801e46c5d	https://api.github.com/repos/unitreerobotics/unitree_rl_gym/commits/276801e	GitHub API
+unitree_rl_gym Go2 gains and action scale	Kp 20, Kd 0.5, action scale 0.25	unitree_rl_gym 276801e legged_gym/envs/go2/go2_config.py	lines 26, 27, 29; also go2_env.py header line 10
+D2 sag with unitree_rl_gym and Playground gains	75.5 mm; 35.6 mm	DECISIONS.md	D2 evidence line 363
+unitree_rl_gym cited by README and REPORT only	README; REPORT source U	README.md; REPORT.md; grep site/pages	grep -c unitree_rl_gym site/pages/*.html = 0
+mujoco versions	4.1.0 / 4.1.0 / 3.4.0	requirements-rl.txt; requirements-eval.txt; humanoid_requirements.lock	pins; dist-info mujoco-4.1.0 in .venv-rl and .venv-eval, mujoco-3.4.0 in .venv-hum
+mujoco-mjx versions	4.1.0 / not installed / 3.4.0	requirements-rl.txt; humanoid_requirements.lock	pins; mujoco_mjx-4.1.0 and mujoco_mjx-3.4.0 dist-info; none in .venv-eval
+mujoco-warp versions	4.1.0 / not installed / not installed	requirements-rl.txt; humanoid_requirements.lock	pin in rl; no mujoco-warp line in humanoid lock; mujoco_warp-4.1.0 dist-info in .venv-rl only
+warp-lang versions	1.20.1 / not installed / 1.20.1	requirements-rl.txt; humanoid_requirements.lock	pins and dist-info
+jax versions	0.12.1 CUDA 12 plugin / not installed / 0.8.3 CUDA 12 plugin	requirements-rl.txt; humanoid_requirements.lock; runs/C/config.json	pins jax, jaxlib, jax-cuda12-plugin; config.json "jax": "0.12.1"
+brax versions	0.14.2 / not installed / 0.13.0	requirements-rl.txt; humanoid_requirements.lock	pins and dist-info
+playground version	0.1.0 in .venv-hum only	humanoid_requirements.lock	pin playground==0.1.0; playground-0.1.0.dist-info; PyPI playground 0.1.0 author Google DeepMind
+MJX backend Go2	warp	runs/C/config.json	env.impl
+MJX backend G1	jax	humanoid/smoke_g1_env.json	impl
+MuJoCo paper	E. Todorov, T. Erez, Y. Tassa; MuJoCo: A physics engine for model-based control; IROS 2012, pp. 5026-5033	https://api.crossref.org/works/10.1109/IROS.2012.6386109	Crossref title, authors, container, page 5026-5033, 2012; same BibTeX in google-deepmind/mujoco README
+evaluation in CPU MuJoCo 4.1.0 on the Menagerie scene	as stated	site/pages/results.html; site/pages/implementation.html; requirements-eval.txt	results #setup, implementation lede
+MuJoCo docs: higher-priority geom friction is used	as stated	https://mujoco.readthedocs.io/en/stable/modeling.html#contact-parameters	page text: "If one of the two geoms has higher priority, its friction coefficients are used"; anchor id contact-parameters exists
+Go2 foot geoms priority 1	priority="1"	third_party/go2-nav-sim/modules/assets/unitree_go2/go2.xml	grep priority
+B5 floor friction never reached a foot contact	as stated	site/pages/failures.html	#b5
+MJX documentation page	MuJoCo XLA (MJX) - MuJoCo Documentation	https://mujoco.readthedocs.io/en/stable/mjx.html	page title fetched
+Go2Joystick is a brax Env on MJX	as stated	site/pages/implementation.html	#env first paragraph
+Playground 0.1.0 breaks on MuJoCo 4.1	MJX 3.x API, make_data nconmax	DECISIONS.md	D20 evidence
+MuJoCo Warp maintainers	Google DeepMind and NVIDIA	https://github.com/google-deepmind/mujoco_warp README	"MJWarp is maintained by Google DeepMind and NVIDIA"; no citation file (CITATION.cff 404)
+Warp citation	M. Macklin; Warp: A High-performance Python Framework for GPU Simulation and Graphics; NVIDIA GTC, March 2022	https://github.com/NVIDIA/warp/blob/main/CITATION.cff	preferred-citation title, author, year 2022, month 3, notes GTC
+Warp graph cache OOM	6 881 280 steps, twice; cap 2; D7	README.md; REPORT.md	README "Infrastructure failures" and REPORT error 1
+JAX citation	12 authors; JAX: composable transformations of Python+NumPy programs; 2018	https://github.com/jax-ml/jax README	BibTeX jax2018github
+jit and vmap of reset and step	as stated	site/pages/implementation.html	#compiled
+Brax authors and title	C. D. Freeman, E. Frey, A. Raichuk, S. Girgin, I. Mordatch, O. Bachem; Brax - A Differentiable Physics Engine for Large Scale Rigid Body Simulation	https://export.arxiv.org/api/query?id_list=2106.13281	arXiv API metadata (title, authors, published, comment, journal_ref) fetched 2026-12-15; smoke_refs.py compared title and first author; same in google/brax README BibTeX (version 0.14.2)
+Brax venue	NeurIPS 2021 Datasets and Benchmarks Track	https://datasets-benchmarks-proceedings.neurips.cc/paper/2021	listed (round 1) with the same title and 6 authors; arXiv comment "In submission at NeurIPS 2021 Datasets and Benchmarks Track"
+brax PPO files	training/agents/ppo/{train,losses,networks}.py	README.md	References section
+num_evals sets reset period, halved run A episodes	as stated	site/pages/failures.html	#horizon
+export checked against brax inference	1e-5	site/pages/implementation.html	#export
+Menagerie citation	K. Zakka, Y. Tassa, MuJoCo Menagerie contributors; MuJoCo Menagerie: A collection of high-quality simulation models for MuJoCo; 2022	https://github.com/google-deepmind/mujoco_menagerie README	BibTeX menagerie2022github
+Go2 Menagerie commit	79a68d43c43bf2a2b281495be4c0fe7759506db2	third_party/go2-nav-sim/modules/fetch_go2.sh; GitHub API	SHA= line; GitHub API commit exists (2026-11-27); unitree_go2/go2.xml HTTP 200 at that commit
+G1 Menagerie commit	1b86ece576591213e2b666ebf59508454200ca97	.venv-hum/.../mujoco_playground/_src/mjx_env.py; DECISIONS.md D20; GitHub API	MENAGERIE_COMMIT_SHA line 40; D20 "1b86ece5"; unitree_g1/g1.xml HTTP 200 at that commit
+Hwangbo authors, title, venue	J. Hwangbo, J. Lee, A. Dosovitskiy, D. Bellicoso, V. Tsounis, V. Koltun, M. Hutter; Learning agile and dynamic motor skills for legged robots; Science Robotics 4(26) eaau5872, 2019	https://api.crossref.org/works/10.1126/scirobotics.aau5872; https://export.arxiv.org/api/query?id_list=1901.08652	Crossref and arXiv journal_ref "Science Robotics 4.26 (2019): eaau5872"
+Hwangbo Fig. 2A and Fig. S1	gait pattern; commanded vs measured velocity	scratchpad/txt/hwangbo2019.txt	lines 445, 1672
+Hwangbo standing behaviour quote	"a standing behavior", local minimum	scratchpad/txt/hwangbo2019.txt	lines 941-949
+runs A, A2 stood: energy and clearance costs outweigh tracking (D9)	as stated	site/pages/formulation.html	#reward paragraph
+Fu authors, title, venue	Z. Fu, A. Kumar, J. Malik, D. Pathak; CoRL 2021, PMLR 164:928-937	https://proceedings.mlr.press/v164/; https://export.arxiv.org/api/query?id_list=2111.01674	PMLR index fu22a; arXiv comment CoRL 2021; PDF footer line 52
+Fu Fig. 7, epoch 500, Fig. 11	as stated	scratchpad/txt/fu_energy.txt	lines 459, 585, 818
+Rapid authors, title, venue	G. B. Margolis, G. Yang, K. Paigwar, T. Chen, P. Agrawal; RSS XVIII 2022; doi:10.15607/RSS.2022.XVIII.022	https://www.roboticsproceedings.org/rss18/p022.html; https://export.arxiv.org/api/query?id_list=2205.02824	proceedings index and p022 BibTeX; arXiv comment "Accepted ... RSS 2022"
+Rapid Fig. 3b jittering in place	error equal to the command	scratchpad/txt/rapid.txt	lines 637-641
+fig_grid_heatmap plots |error|/|command| per command and checkpoint	as stated	dynamics/figs.py	fig_grid_heatmap docstring
+WTW authors, title, venue	G. B. Margolis, P. Agrawal; CoRL 2022, PMLR 205:22-31	https://proceedings.mlr.press/v205/; https://export.arxiv.org/api/query?id_list=2212.03238	PMLR index margolis23a; arXiv comment "Oral presentation at CoRL 2022"
+WTW Fig. 4 and Fig. 2	gait curriculum vs simulation steps; reference timing and measured contacts	scratchpad/txt/wtw.txt	lines 1032-1048, 116-119
+battery gait label from touchdown phases relative to FL	as stated	dynamics/battery.py	label() and gait() docstrings
+DayDreamer authors, title, venue	P. Wu, A. Escontrela, D. Hafner, K. Goldberg, P. Abbeel; CoRL 2022, PMLR 205:2226-2240, PMLR order ends P. Abbeel, K. Goldberg	https://proceedings.mlr.press/v205/; https://export.arxiv.org/api/query?id_list=2206.14176	arXiv author order vs PMLR index wu23c author order
+DayDreamer Fig. 4 and milestones	filled circles = falls; 5 min, 20 min later, about 1 hour	scratchpad/txt/daydreamer.txt	lines 303-311, 402-404
+Walk in the Park authors, title	L. Smith, I. Kostrikov, S. Levine; A Walk in the Park: Learning to Walk in 20 Minutes With Model-Free Reinforcement Learning; arXiv 2022	https://export.arxiv.org/api/query?id_list=2208.07860	arXiv API metadata (title, authors, published, comment, journal_ref) fetched 2026-12-15; smoke_refs.py compared title and first author
+Walk in the Park RSS version	Demonstrating A Walk in the Park..., I. Kostrikov, L. M. Smith, S. Levine, RSS XIX 2023, doi:10.15607/RSS.2023.XIX.056	https://www.roboticsproceedings.org/rss19/p056.html	proceedings index and p056 BibTeX
+Walk in the Park Fig. 5	average velocity against wall-clock time	scratchpad/txt/walkinpark.txt	lines 788, 815-818
+Affonso authors, title, venue	7 authors; Learning to Walk With Less: A Dyna-Style Approach to Quadrupedal Locomotion; IEEE Access 14, 124123-124135, 2026	https://api.crossref.org/works/10.1109/ACCESS.2026.3722220; https://export.arxiv.org/api/query?id_list=2509.06296	Crossref title, authors, volume 14, pages, 2026; arXiv journal_ref and DOI agree
+Affonso Fig. 9	300, 400, 500 iterations, identical seeds	https://arxiv.org/pdf/2509.06296	PDF text lines 1277-1286
+PREREG addendum 5 side-by-side checkpoints, deterministic actions	k = 0, 1, 2, 3, 5, 8, 13, 20, 45, 90	PREREG.md	Addendum 5
+go2-nav-sim title and author	A. Asgharpoor Golroudbari; Go2 Nav Sim: ROS 2 Navigation and State Estimation for a Simulated Unitree Go2	CITATION.cff	references entry
+go2-nav-sim commit	83fcb8558122515fef814be97dc38eadeb45e69c	paths.py; GitHub API	NAV_SIM_COMMIT; GitHub API commit exists (2026-12-05)
+what comes from go2-nav-sim	model loader, Menagerie model, module 09 trot, module 16 evaluation code, no copied code	site/pages/implementation.html; README.md	#nav-sim first paragraph; README module 09 line

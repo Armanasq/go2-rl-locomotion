@@ -1,0 +1,143 @@
+claim	value on page	source file	how checked
+Warp, repo model, 8192 envs, policy steps/s (fresh process)	188 304	smoke/step0_throughput_fresh.jsonl	row stack=mjx-warp variant=repo n=8192, policy_sps 188303.53
+Largest numpy vs brax action difference over runs A3, B, C, Cd, D	1.34e-6 (range 1.14e-6 to 1.34e-6)	runs/{A3,B,C,Cd,D}/export_check.json	max_abs_diff: A3 1.1445e-6, B 1.2912e-6, C 1.3105e-6, Cd 1.3399e-6, D 1.2434e-6
+Largest 0.5 s base-position difference GPU vs CPU over 15 traces	0.0025 mm	runs/B/sim2sim_trace_0_0.25_0.json	pos_mm_0.5s 0.0025059 (max over runs/{A3,B,C,Cd,D}/sim2sim_trace_*.json)
+Number of traces (A3, B, C, Cd, D)	15	runs/{A3,B,C,Cd,D}/sim2sim_trace_*.json	3 files per run x 5 runs (ls)
+Training wall time A3	38.0 min	runs/A3/progress.jsonl	last record wall_s 2282.91 s / 60
+Training wall time C	39.9 min	runs/C/progress.jsonl	last record wall_s 2393.24 s / 60
+Training wall time D	38.0 min	runs/D/progress.jsonl	last record wall_s 2277.89 s / 60
+Final step of A3, C, D	206 438 400	runs/{A3,C,D}/progress.jsonl	last record step
+PPO batches per run	1260	train.py; runs/A3/config.json	206438400 / (8192 x 20) = 1260 (hand)
+Batch size per training step	163 840	runs/A_memdiag2/config.json	args.num_envs 8192 x ppo.unroll_length 20
+Average env steps/s A3	90 428	runs/A3/progress.jsonl	206438400 / 2282.906 s
+Average env steps/s C	86 259	runs/C/progress.jsonl	206438400 / 2393.240 s
+Average env steps/s D	90 627	runs/D/progress.jsonl	206438400 / 2277.891 s
+GPU-hours A3	0.638	GPU_LEDGER.md	row "A3 (energy x0.2 ...)"
+GPU-hours C	0.669	GPU_LEDGER.md	row "C (A3 + fine tracking kernel ...)"
+GPU-hours D	0.634	GPU_LEDGER.md	row "D (C + turn-in-place sampling 0.15 ...)"
+GPU-hours before PREREG	at most 0.57	GPU_LEDGER.md	"total, upper bound ... <= 34 min (0.57 GPU-h)"
+Cumulative GPU-hours to Cd training smoke	5.14	GPU_LEDGER.md	last row, cumulative column
+EGL contexts on GPU1; rendering estimate	about 0.2 GB; at most 0.42 GPU-h	GPU_LEDGER.md; DECISIONS D18	line 38 (superseded note) and row "Rendering before 15:05, untimed"
+Training environments	8192	train.py; runs/A3/config.json	--num_envs default 8192; args.num_envs
+Library versions in .venv-rl	jax 0.12.1, brax 0.14.2, mujoco-mjx 4.1.0, mujoco-warp 4.1.0	requirements-rl.txt	pinned lines
+Library versions in .venv-eval	mujoco 4.1.0, numpy 2.5.5	requirements-eval.txt	pinned lines
+go2-nav-sim MODULE_SPEC rule	"Install nothing new"	third_party/go2-nav-sim/modules/MODULE_SPEC.md	line 21
+D1 reversal condition	reversed if MuJoCo versions differ	DECISIONS.md	D1 "Reverse if: the two venvs' MuJoCo versions differ"
+Repository model settings	2 ms Euler, elliptic cone, impratio 100, 100 Newton iterations, all collision geoms	smoke/step1_cpu.json; go2_model.py	opt: timestep 0.002, integrator 0, cone 1, impratio 100, iterations 100, solver 2; go2_model.py docstring
+Action scale / target	q_home + 0.5 a	go2_env.py	DEFAULTS action_scale=0.5; step: target = q_home + action * action_scale
+Control period, PD period, physics step	20 ms, 4 ms, 2 ms; five ticks of two steps	go2_env.py; smoke/step1_cpu.json	DEFAULTS ctrl_dt 0.02, pd_dt 0.004; timestep 0.002; n_hold = 0.004/0.002 = 2, n_pd = 10/2 = 5 (hand)
+Contact threshold	23 mm (radius 22 mm plus margin)	go2_env.py	FOOT_R = 0.022, CONTACT_Z = FOOT_R + 0.001; DECISIONS D4
+Fall test	base below 0.15 m or tilt above 60 deg	go2_env.py	DEFAULTS fall_z 0.15, fall_tilt_deg 60.0; step: or ~isfinite(qpos)
+Command timer mean	5 s	go2_env.py	DEFAULTS cmd_mean_s 5.0
+Policy observation size	48	go2_env.py	3+3+3+12+12+12+3; observation_size 48 with defaults
+Critic observation size	80 (+1 each for friction and mass DR)	go2_env.py	48+3+3+12+4+4+4+2 = 80 (hand); n_dr_priv
+Observation options and their users	obs_linvel (default True), obs_history (default 1); runs N, NH	go2_env.py DEFAULTS; DECISIONS D17; runs/{N_s0,N_smoke,NH_smoke}/config.json	read DEFAULTS; config env: N_s0 False/1, N_smoke False/1, NH_smoke False/15
+Registered reward terms	16	go2_env.py	DEFAULTS scales has 16 keys (counted)
+Fine-kernel terms for C and D	2	go2_env.py; smoke/C_env.json	tracking_lin_vel_fine, tracking_ang_vel_fine
+Reward clip and scaling	sum x dt, clipped at 0 (upper 1e4)	go2_env.py	reward = jp.clip(sum(terms.values()) * self.dt, 0.0, 1e4)
+HLO test: reset and step equal, control differs	true, true, true	smoke/step4_dr_d0hlo.json	reset_equal, step_equal, control_differs, D0_pass
+HLO step text length	520 136 characters	smoke/step4_dr_d0hlo.json	len_step 520136
+HLO record time, after the options	14:50 machine time, D0_pass true; go2_env.py changed 14:17	smoke/step4_dr_d0hlo.json; go2_env.py	mtimes 2026-12-15 14:50:58 and 14:17:00; JSON D0_pass true, reset_equal, step_equal, control_differs true, len_step 520136
+Registered env twice, GPU	4.4e-4 m after 100 steps	DECISIONS.md D6; REPORT.md error 4; smoke/smoke_step4_dr_d0hlo.py docstring	text
+First HLO failure cause	three unused state fields	REPORT.md error 3; DECISIONS.md D6	text
+naconmax sizing	32 x num_envs	go2_env.py	DEFAULTS naconmax_per_env=32; _make_data naconmax = naconmax_per_env * num_envs
+naconmax error	63 of 64 robots fell through the floor; metrics 1e15	REPORT.md error 5; smoke/smoke_step2_env.py docstring	text
+Run A crash step	6 881 280	runs/A_memdiag2/progress.jsonl; DECISIONS.md D7	last record step 6881280 = 6 x 7 x 163840 (hand; checked in site/figscripts/implementation.py K2)
+XLA use during crash	1.5 to 2.2 GB	DECISIONS.md D7	text
+Warp failed allocation	9.4 MB	runs_A_memdiag2.log; DECISIONS.md D7	"Failed to allocate 9437184 bytes"
+Warp default graph cache	up to 32	DECISIONS.md D7; train.py cap_graphs comment	text
+Graph count rises (log)	2.46, 3.60, 4.75, 5.90 M steps; every 1 146 880 steps	runs/A_memdiag2/progress.jsonl	mem/warp_graphs_max_per_callable rises at 2457600, 3604480, 4751360, 5898240 (figscript K3)
+Graph count rises (D7 text)	0, 2.6, 3.6, 4.9, 5.9 M	DECISIONS.md D7	text
+WARP_STAGED throughput	44 895 steps/s	DECISIONS.md D7; REPORT.md step 4	text
+Cap 2 throughput	70 720 steps/s	DECISIONS.md D7; REPORT.md step 4	text
+Cap faster than staged	58 %	DECISIONS.md D7	70720/44895 = 1.575 (hand)
+Graphs per callable A3, C, D	never above 2	runs/{A3,C,D}/progress.jsonl	max mem/warp_graphs_max_per_callable = 2.0
+XLA peak A3, C, D	2215 to 2223 MB	runs/{A3,C,D}/progress.jsonl	last record mem/xla_peak_bytes_in_use_MB 2223, 2216, 2215
+JAX preallocation	75 %	REPORT.md error 12	text
+Crash and diagnosis GPU-hours	0.47 of 3.0	GPU_LEDGER.md; REPORT.md error 1	cumulative 0.47 at A_cap2_diag row
+Network sizes	512, 256, 128; 24 outputs	train.py NET; policy_np.py docstring	policy_hidden_layer_sizes; last layer 12 means + 12 std
+Export check observations	1000	export_check.py	rng.normal(size=(1000, 48))
+Export criterion	1e-5	export_check.py	pass_ = err <= 1e-5
+Export first failure	1.0e-3	REPORT.md export section; export_check.py comment	text
+CPU JAX and GPU highest precision	7.8e-7 and 5.7e-7	REPORT.md export section	text
+Saved test vectors	64	export_check.py	obs[:64]
+HarnessController policy period	every fifth call (20 ms)	policy_np.py	every = round(ctrl_dt / pd_dt) = round(0.02/0.004) = 5
+Command slice of module 16 observation	o[34:37] of 42 numbers	policy_np.py	HarnessController docstring and __call__
+Ablation checkpoint	114 688 000 steps	ablate.py	docstring
+Battery logging rate	250 Hz	dynamics/battery.py	docstring: every PD tick (250 Hz)
+Battery stance threshold	1 N	dynamics/battery.py	F_CONTACT = 1.0
+Unloaded contacts	11.5 %	DECISIONS.md D4; REPORT.md step 2	text
+Terrain grid	2 cm	dynamics/terrain.py	DX = 0.02
+Video limits	1280 x 720, 25 s	render.py	assert width <= 1280 and height <= 720 and seconds <= 25.0
+Video speed error	1.2 times too fast	REPORT.md error 8	text
+video_checkpoints schedule	5 s: stand, 0.5 m/s, 0.8 rad/s	video_checkpoints.py	SCHED
+go2-nav-sim commit	83fcb8558122515fef814be97dc38eadeb45e69c	paths.py; third_party/go2-nav-sim/.git/HEAD	NAV_SIM_COMMIT; HEAD file content
+Module 16 quick rerun	22 keys; 0.016446 m/s	REPORT.md step 0; DECISIONS.md D1; smoke/m16_quick_rerun_2026-12-15.json	text
+test_go2_env.py result	22 passed in 52 s, 1 DeprecationWarning (jaxopt)	command run 2026-12-15 15:2x	CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu .venv-rl/bin/python -m pytest -q -p no:cacheprovider -rw test_go2_env.py; 22 = grep -c "^def test_"
+test_m16b.py result	25 passed in 1.6 s: 2 + 7 export vectors + 16 trace records	command run 2026-12-15 15:2x	CUDA_VISIBLE_DEVICES= .venv-eval/bin/python -m pytest -q -p no:cacheprovider -rw test_m16b.py; ls runs/*/export_check_vectors.npz = 7; non-_smoke trace files = 16 (includes runs/smoke_train)
+Hand cases	18 registered, 2 fine kernel	test_go2_env.py; smoke/step2_unit_cases.json	count of case() calls; 18 rows in step2_unit_cases.json
+quat_rotate_inv test	20 random quaternions	test_go2_env.py	range(20)
+Sampler test keys	4000; 200 000	test_go2_env.py	range(4000); split(..., 200_000)
+Turn-in-place hand value	0.16594	test_go2_env.py	0.15 + 0.85 x 0.01875 = 0.1659375
+Mass	15.206408 kg	smoke/step1_cpu.json	mass_mjcf, mass_hand
+C3 Warp vs CPU repo model	0.00055 mm, 6.5e-6 rad	smoke/step1_mjx.json	C3 pos_mm 0.000546, joint_rad 6.49e-6
+C1 train model	2.65 mm	smoke/step1_mjx.json	C1 pos_mm 2.654
+C1b at 50 iterations	8.8e-5 mm	smoke/step1_mjx.json	C1b pos_mm 8.85e-5
+Model gap train vs repo	23.1 mm	smoke/step1_mjx.json	gap_train_vs_repo_cpu pos_mm 23.10
+E1	0.0016 mm; criterion 1 mm	smoke/step2_env.json; smoke/smoke_step2_env.py	E1_dz_max_mm 0.00157
+E2e termination	rolled 90 deg, 0.12 m: done after 1 step	smoke/step2_termination.json; REPORT.md step 2	a_roll90_done 1, b_low_done 1, c_upright 0
+Contact flag agreement	92.4 %, criterion 95 %	smoke/step2_contact.json	agree 0.92358
+DR friction	0.0006 mm (mu 0.1), 0.0026 mm (mu 1.0)	smoke/step4_dr.json	D1_mu0.1 diff_mm 0.000611, D1_mu1.0 diff_mm 0.00256
+DR mass	0.0006 mm	smoke/step4_dr.json	D2 diff_mm 0.000599
+DR kicks	gaps 1.04 to 3.00 s, largest 1.498 m/s	smoke/step4_dr.json	D3 gap_min 1.04, gap_max 3.0, mag_max 1.4978
+Trace observation 0 difference	1.2e-8	runs/*/sim2sim_trace_0_0_0.8.json	A1_obs0_maxdiff 1.19e-8 (0.0 for other commands)
+Trace 0.5 s joint max	6.8e-5 rad	runs/B/sim2sim_trace_0_0.25_0.json	joint_rad_0.5s 6.785e-5
+Trace table A3	0.00070, 1.3e-5, 0.012, 3.9e-4	runs/A3/sim2sim_trace_*.json	max over 3 files of pos_mm_0.5s, joint_rad_0.5s, pos_mm_2s, joint_rad_2s
+Trace table B	0.0025, 6.8e-5, 0.125, 1.5e-3	runs/B/sim2sim_trace_*.json	as above
+Trace table C	0.00075, 2.3e-5, 0.0048, 1.4e-4	runs/C/sim2sim_trace_*.json	as above
+Trace table D	0.00078, 2.6e-5, 0.0052, 1.1e-4	runs/D/sim2sim_trace_*.json	as above
+Trace table Cd	0.00048, 9.3e-6, 0.0017, 2.8e-5	runs/Cd/sim2sim_trace_*.json	max over 3 files: 0.000482, 9.28e-6, 0.00168, 2.82e-5
+Module 09 known answer in validate.py	difference 2.2e-16 (criterion 1e-9)	results.json	known_answer_m09 measured 0.016446061797238447, module16 0.016446061797238665
+Module 09 at (0.5,0,0) known answer	difference 1.7e-15 (criterion 1e-6)	runs/{A3,B,C,D}/extend.json; ablation.json	known_answer measured 0.0024911527010912267, module16 0.0024911527010929658
+Mass after +2 kg	17.206408 kg	ablation.json	known_answers.mass.M_plus2
+Battery S1	15.20647 kg against 15.206408 kg, criterion 2 %	dynamics/smoke_battery.json	S1 load_kg 15.2064747, mass_xml 15.206408
+Battery S2a	2.8e-17 m, criterion 1e-12 m	dynamics/smoke_battery.json	S2 euler_identity_max_m 2.78e-17
+Battery S2b	0.50190 against 0.50225 m/s, criterion 0.01 m/s	dynamics/smoke_battery.json	S2 mean_vx_world, disp_rate
+Battery S3	largest intercept 7.3e-8 m (slope 15), criterion 0.1 mm	dynamics/smoke_battery.json	S3 zero_size_intercept_m slope15 7.28e-8
+Battery S3 ray misses	0	dynamics/smoke_battery.json	S3_ray_misses
+Battery S4	no NaN	dynamics/smoke_battery.json	S4 nan_arrays []
+Battery S5	8 segments, no fall; trot on 5, irregular on lateral 0.4	dynamics/smoke_battery.json	S5 n_segments 8, fell_t null, seg labels
+S3 history	1 of 1200 rays; 3.2 mm; 1.974 x penetration; radii 10, 3, 1 mm	dynamics/smoke_battery.py	docstring
+S2b registered value	1e-3 m/s	dynamics/smoke_battery.py	docstring
+Adapter observation test now present	test_observation_matches_gpu_env, A1_obs0_maxdiff <= 1e-5	test_m16b.py	read; max A1_obs0_maxdiff over 16 records 1.19e-8
+REPORT step 10 cited by policy_np.export	REPORT.md has no step 10	REPORT.md; policy_np.py	grep "^## " REPORT.md: steps 0 to 9 only
+GPU	RTX 5070, 12 GB	REPORT.md step 0	text
+Step 0 MJX JAX train	154 706	smoke/step0_throughput_fresh.jsonl	mjx-jax train 8192 policy_sps 154705.5
+Step 0 MJX JAX repo	cannot load (cylinder-box collisions)	smoke/step0_throughput.json	error NotImplementedError
+Step 0 Warp train	196 847	smoke/step0_throughput_fresh.jsonl	mjx-warp train 8192 policy_sps 196846.95
+CPU 16 processes repo	16 819	smoke/step0_throughput.log	cpu-mujoco repo n=16 policy_sps 16818.6
+CPU 16 processes train	46 175	smoke/step0_throughput.log	cpu-mujoco train n=16 policy_sps 46175.1
+Load averages, 16-process CPU runs	27.8 and 32.4	smoke/step0_throughput.log	loadavg[0] of the two n=16 rows
+Warp vs CPU ratio	11.2	smoke/step0_throughput_fresh.jsonl; smoke/step0_throughput.log	188303.5 / 16818.6
+Warp repo vs Warp train	4.3 % lower	smoke/step0_throughput_fresh.jsonl	1 - 188303.5/196846.95 = 0.0434
+Benchmark policy steps per configuration	50	bench_throughput.py; REPORT.md step 0	bench_mjx iters=50
+Iteration-limit warnings	98 508, all in Warp 'train' runs	smoke/step0_throughput.log	grep -c "solver iterations limit reached - please increase iterations beyond 4" = 98508; last at line 197083, Warp 'train' n=8192 result at line 197085, repo-model results from line 197098
+brax sps overstatement	967 k against 30 k	REPORT.md export section	text
+K3 threshold	30 000 steps/s	REPORT.md step 3; PREREG	text
+D3 reversal	about 50 000 steps/s	DECISIONS.md D3	text
+Slow intervals in A3 log	8 after evaluations and one at 2.3 M steps	runs/A3/progress.jsonl	intervals between training records below 30000 steps/s start at eval steps 22937600 ... 183500800 and at 2293760
+Observation sizes in unit test	48, 45, 135, 96	test_go2_env.py test_obs_options_shapes_and_history	read; hand values 48-3=45, 45x3=135, 48x2=96
+NH history length	15 frames, 0.3 s	DECISIONS D17; runs/NH_smoke/config.json	obs_history 15; 15 x 20 ms
+egl_guard override	EGL_GUARD_GPU, default 1, off disables	egl_guard.py check	read
+Guard callers	render.py, dynamics/videos.py, dynamics/stills.py	grep -l egl_guard	grep
+validate.py subset merge	keeps other runs rows	validate.py __main__	read: results.json runs | res runs when argv given
+Battery S6	contact mu 0.25, 0.5, 1.0 read back	dynamics/smoke_battery.json	S6 contact_mu, pass_ true
+Default foot friction	0.8	DECISIONS D18	read
+Terrain version	2	dynamics/terrain.py	TERRAIN_VERSION = 2
+Terrain smoke T2	0.21159 m = 1.2 tan 10 deg	dynamics/smoke_terrain_seeds.json	H 0.2115923768501586, want 0.21159237685015797; hand: 1.2*tan(10 deg)=0.211592
+Terrain smoke T3	0 at 1.14 m, 0.06 at 1.16 m	dynamics/smoke_terrain_seeds.json	H [0.0, 0.06]
+Terrain smoke T1	no duplicate seed fields	dynamics/smoke_terrain_seeds.json	duplicate_seed_fields []
+Humanoid venv versions	Playground 0.1.0, MuJoCo/MJX 3.4.0, brax 0.13.0, JAX 0.8.3	humanoid_requirements.lock	grep of pinned lines
+G1 compiled mass	33.341142 kg	humanoid/smoke_g1_env.json	H1 xml 33.341142, compiled 33.341142000000005
+G1 actuators	29	humanoid/smoke_g1_env.json	H2 xml 29, action_size 29
+Humanoid results	none yet	humanoid/runs/	only G1_smoke2 present

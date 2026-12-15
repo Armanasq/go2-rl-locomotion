@@ -1,0 +1,22 @@
+id	citation	identifier	how opened
+schulman2017ppo	J. Schulman et al., Proximal Policy Optimization Algorithms, arXiv 2017	arXiv:1707.06347	arXiv API and PDF opened 2026-12-15
+schulman2016gae	J. Schulman et al., High-Dimensional Continuous Control Using Generalized Advantage Estimation, ICLR 2016	arXiv:1506.02438	arXiv API, abstract page, PDF and ICLR 2016 accepted list opened
+zakka2025playground	K. Zakka et al. (13 authors), MuJoCo Playground, arXiv 2025; RSS XXI 2025; mujoco_playground f941964	arXiv:2502.08844; doi:10.15607/RSS.2025.XXI.020	arXiv API, PDF, RSS proceedings page, GitHub API opened
+rudin2021walk	N. Rudin, D. Hoeller, P. Reist, M. Hutter, Learning to Walk in Minutes..., CoRL 2021, PMLR 164; legged_gym 8fa29ac	arXiv:2109.11978	arXiv API, PDF text, PMLR v164 index, legged_gym source at commit opened
+unitree_rl_gym	Unitree Robotics, unitree_rl_gym 276801e	https://github.com/unitreerobotics/unitree_rl_gym/tree/276801e46c5d	GitHub API and go2_config.py at commit opened
+todorov2012mujoco	E. Todorov, T. Erez, Y. Tassa, MuJoCo: A physics engine for model-based control, IROS 2012	doi:10.1109/IROS.2012.6386109	Crossref record and mujoco README BibTeX opened
+mujoco_docs	MuJoCo documentation, Modeling, Contact parameters	https://mujoco.readthedocs.io/en/stable/modeling.html#contact-parameters	page opened
+mjx	MuJoCo XLA (MJX), mujoco-mjx 4.1.0 / 3.4.0	https://mujoco.readthedocs.io/en/stable/mjx.html	page opened
+mujoco_warp	MuJoCo Warp (MJWarp), mujoco-warp 4.1.0	https://github.com/google-deepmind/mujoco_warp	README opened
+macklin2022warp	M. Macklin, Warp: A High-performance Python Framework for GPU Simulation and Graphics, GTC 2022; warp-lang 1.20.1	https://github.com/NVIDIA/warp	CITATION.cff opened
+bradbury2018jax	J. Bradbury et al., JAX: composable transformations of Python+NumPy programs, 2018; jax 0.12.1 / 0.8.3	https://github.com/jax-ml/jax	README BibTeX opened
+freeman2021brax	C. D. Freeman et al., Brax - A Differentiable Physics Engine for Large Scale Rigid Body Simulation, NeurIPS 2021 Datasets and Benchmarks; brax 0.14.2 / 0.13.0	arXiv:2106.13281	arXiv API, NeurIPS D&B 2021 listing, brax README opened
+zakka2022menagerie	K. Zakka, Y. Tassa, MuJoCo Menagerie contributors, MuJoCo Menagerie, 2022; unitree_go2 79a68d43, unitree_g1 1b86ece5	https://github.com/google-deepmind/mujoco_menagerie	README BibTeX and GitHub API for both commits opened
+hwangbo2019agile	J. Hwangbo et al., Learning agile and dynamic motor skills for legged robots, Science Robotics 4(26) eaau5872, 2019	doi:10.1126/scirobotics.aau5872; arXiv:1901.08652	Crossref, arXiv API, PDF text opened
+fu2021energy	Z. Fu, A. Kumar, J. Malik, D. Pathak, Minimizing Energy Consumption Leads to the Emergence of Gaits in Legged Robots, CoRL 2021, PMLR 164	arXiv:2111.01674	arXiv API, PDF text, PMLR v164 index opened
+margolis2022rapid	G. B. Margolis et al., Rapid Locomotion via Reinforcement Learning, RSS XVIII 2022	doi:10.15607/RSS.2022.XVIII.022; arXiv:2205.02824	arXiv API, PDF text, RSS proceedings page opened
+margolis2022wtw	G. B. Margolis, P. Agrawal, Walk These Ways..., CoRL 2022, PMLR 205	arXiv:2212.03238	arXiv API, PDF text, PMLR v205 index opened
+wu2022daydreamer	P. Wu et al., DayDreamer: World Models for Physical Robot Learning, CoRL 2022, PMLR 205	arXiv:2206.14176	arXiv API, PDF text, PMLR v205 index opened
+smith2022walk	L. Smith, I. Kostrikov, S. Levine, A Walk in the Park..., arXiv 2022; RSS XIX 2023 version	arXiv:2208.07860; doi:10.15607/RSS.2023.XIX.056	arXiv API, PDF text, RSS proceedings page opened
+affonso2026less	F. Affonso et al., Learning to Walk With Less: A Dyna-Style Approach to Quadrupedal Locomotion, IEEE Access 14, 2026	doi:10.1109/ACCESS.2026.3722220; arXiv:2509.06296	arXiv API, PDF text, Crossref opened
+go2-nav-sim	A. Asgharpoor Golroudbari, Go2 Nav Sim, commit 83fcb8558122515fef814be97dc38eadeb45e69c	https://github.com/Armanasq/go2-nav-sim	CITATION.cff, paths.py, GitHub API opened

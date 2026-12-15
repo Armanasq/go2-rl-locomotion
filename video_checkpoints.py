@@ -25,11 +25,11 @@ def cmd_at(t):
 
 
 def drive(m, npz, T=5.0):
-    pi = policy_np.NumpyPolicy(npz); d = mujoco.MjData(m); mujoco.mj_resetDataKeyframe(m, d, 0); mujoco.mj_forward(m, d)
+    pi = policy_np.NumpyPolicy(npz); pi.reset_obs(); d = mujoco.MjData(m); mujoco.mj_resetDataKeyframe(m, d, 0); mujoco.mj_forward(m, d)
     lo, hi = m.actuator_ctrlrange.T; a = np.zeros(12); Q, V, W = [], [], []; fell_t = None
     n_ctrl = round(pi.ctrl_dt / pi.pd_dt); n_hold = round(pi.pd_dt / m.opt.timestep)
     for k in range(round(T / pi.ctrl_dt)):
-        a = pi(policy_np.observation(d, a, cmd_at(d.time))); tgt = policy_np.Q_HOME + pi.scale * a
+        a = pi(pi.obs(d, a, cmd_at(d.time))); tgt = policy_np.Q_HOME + pi.scale * a
         for _ in range(n_ctrl):
             d.ctrl[:] = np.clip(pi.kp * (tgt - d.qpos[7:]) - pi.kd * d.qvel[6:], lo, hi)
             for _ in range(n_hold):

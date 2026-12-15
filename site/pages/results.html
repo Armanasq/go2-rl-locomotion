@@ -1,0 +1,356 @@
+<!-- title: Validation and results -->
+<!-- description: Registered validation, sim-to-sim checks, tracking range, gait, power and robustness of the final PPO policies A3, B, C and D, measured in CPU MuJoCo against module 09, DAgger, CEM and MPC. -->
+<article>
+<h1>Validation and results</h1>
+<p class="lede">Run C passes the registered criteria P1 to P4 with a mean speed error of 0.0120 m/s on module 16's ten fixed
+commands, below module 09 (0.0164 m/s) and its DAgger imitation (0.0166 m/s). The model-based CEM gait and MPC still track
+4.4 and 3.5 times better. Every number here was measured in CPU MuJoCo on policies trained only in MJX, with one training
+seed per configuration and no hardware.</p>
+
+<div class="facts">
+<div><div class="v">0.0120 m/s</div><div class="k">mean speed error, run C, 10 fixed commands (P2 threshold 0.033)</div></div>
+<div><div class="v">0.0027 / 0.0034 m/s</div><div class="k">the same statistic for CEM and MPC</div></div>
+<div><div class="v">0.00075 mm</div><div class="k">largest MJX-against-CPU base position gap after 0.5 s, run C</div></div>
+<div><div class="v">0.078 rad/s</div><div class="k">run C's yaw rate when asked to turn in place at 0.2 rad/s (C-D FAIL)</div></div>
+</div>
+
+<h2 id="setup"><span class="n">1</span>What was evaluated</h2>
+<p>Each run is evaluated on its last parameters (<code>final.pkl</code>, exported to numpy), never a best checkpoint, with
+deterministic actions (tanh of the mean) and no observation noise. The physics is CPU MuJoCo in float64 with go2-nav-sim's
+unmodified Menagerie Go2 scene: 2 ms steps, elliptic friction cone, impratio 100 and every collision geometry. Commands go
+through module 16's evaluation code, the same code that produced the module 09, DAgger, CEM and MPC numbers, from the same
+settled-stand start and with the same rate-limited commands. Training ran in MJX with the Warp backend in float32 on the
+same model, so every result on this page is a sim-to-sim result.</p>
+<p>The four policies differ in reward and training distribution (<a href="experiments.html">experiments</a>): A3 has no
+domain randomisation; B adds randomised foot friction, base mass and velocity kicks; C adds a narrow second tracking kernel
+and keeps friction and kick randomisation; D is C with 15&nbsp;% of resampled commands turned into turns in place. How the
+policies got here is on <a href="dynamics.html">learning dynamics</a>; why the slow turn fails is on
+<a href="failures.html">failures</a>.</p>
+
+<h2 id="registered"><span class="n">2</span>Registered criteria P1 to P4</h2>
+<p>PREREG fixed four checks before run A started; addenda 3 and 4 apply the same thresholds to C and D.
+<code>validate.py</code> measures them and writes <code>results.json</code>. In the same process it first re-measures
+module 09 and reproduces module 16's value, 0.016446061797238447 against 0.016446061797238665 m/s.</p>
+
+<figure class="table"><figcaption>P1 to P4 for the final policies (<a href="results.json">results.json</a>,
+<code>runs.&lt;run&gt;</code>). P1 and P2: module 16's ten fixed commands, 4 s each. P3: friction sweep, seven foot
+friction values from 0.25 to 1.0 by three commands. P4: P1 to P3 run in CPU MuJoCo, plus the largest MJX-against-CPU gap over
+the first 0.5 s on three commands.</figcaption>
+<table>
+<thead><tr><th>Run</th><th class="r">P1 falls</th><th class="r">P2 mean speed error <span class="unit">m/s</span></th><th class="r">P3 sweep falls</th><th class="r">P4 base position <span class="unit">mm</span></th><th class="r">P4 joint angle <span class="unit">rad</span></th><th>Result</th></tr></thead>
+<tbody>
+<tr class="sep"><td>threshold</td><td class="r">0 / 10</td><td class="r">≤ 0.033</td><td class="r">0 / 21</td><td class="r">≤ 2</td><td class="r">≤ 0.02</td><td></td></tr>
+<tr><td>A3</td><td class="r">0</td><td class="r">0.0297</td><td class="r">0</td><td class="r">0.00070</td><td class="r">1.3e-5</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>B</td><td class="r">0</td><td class="r">0.0442</td><td class="r">0</td><td class="r">0.0025</td><td class="r">6.8e-5</td><td><span class="miss">KNOWN MISS</span> P2</td></tr>
+<tr class="hl"><td>C</td><td class="r">0</td><td class="r">0.0120</td><td class="r">0</td><td class="r">0.00075</td><td class="r">2.3e-5</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>D</td><td class="r">0</td><td class="r">0.0118</td><td class="r">0</td><td class="r">0.00078</td><td class="r">2.6e-5</td><td><span class="pass">PASS</span></td></tr>
+</tbody></table></figure>
+
+<p>None of the four runs is the registered run. Runs A and A2 used the registered reward and never walked; A3 changed two
+reward weights after that (DECISIONS D9), and C and D descend from A3. Their thresholds did not move. B misses P2 by
+0.011 m/s. Its miss comes from commands near its deadband (D12) and is kept as a known miss in <code>test_m16b.py</code>.
+D's P2 is 0.0002 m/s below C's; with one seed per run we do not read that difference as an improvement.</p>
+<p>The ten fixed commands contain nothing slower than 0.25 m/s, so P1 to P4 cannot see the deadbands that the command
+sweeps below find. Passing them says the policies track these ten commands, not every command in the training range.</p>
+
+<h2 id="comparison"><span class="n">3</span>Comparison on identical commands</h2>
+<p>The other controllers were measured by go2-nav-sim's module 16 with the same code, commands and start. Their numbers are
+read from its <code>results.json</code>, pinned at commit <code>83fcb85</code>. The known answer above shows the two
+measurements agree to 2e-16 m/s on module 09.</p>
+
+<figure class="table"><figcaption>All controllers on module 16's ten fixed commands and its friction sweep. Mean and
+maximum speed error over the ten commands, largest yaw-rate error, and falls in the 21 sweep runs. PPO rows:
+<a href="results.json">results.json</a>; other rows: module 16's <code>results.json</code> (<code>m09_eval</code>,
+<code>dagger_eval</code>, <code>cem_eval</code>, <code>m10_eval</code>, <code>sweep_falls</code>). MPC was not run in the
+sweep.</figcaption>
+<table>
+<thead><tr><th>Controller</th><th class="r">Falls</th><th class="r">Mean speed error <span class="unit">m/s</span></th><th class="r">Max speed error <span class="unit">m/s</span></th><th class="r">Max yaw-rate error <span class="unit">rad/s</span></th><th class="r">Sweep falls</th></tr></thead>
+<tbody>
+<tr class="hl"><td>PPO C, from scratch</td><td class="r">0 / 10</td><td class="r">0.0120</td><td class="r">0.0240</td><td class="r">0.0298</td><td class="r">0 / 21</td></tr>
+<tr><td>PPO D, from scratch</td><td class="r">0 / 10</td><td class="r">0.0118</td><td class="r">0.0364</td><td class="r">0.0676</td><td class="r">0 / 21</td></tr>
+<tr><td>PPO A3, from scratch</td><td class="r">0 / 10</td><td class="r">0.0297</td><td class="r">0.0727</td><td class="r">0.0331</td><td class="r">0 / 21</td></tr>
+<tr><td>PPO B, from scratch</td><td class="r">0 / 10</td><td class="r">0.0442</td><td class="r">0.1561</td><td class="r">0.0353</td><td class="r">0 / 21</td></tr>
+<tr class="sep"><td>module 09, hand-designed</td><td class="r">0 / 10</td><td class="r">0.0164</td><td class="r">0.0613</td><td class="r">0.0015</td><td class="r">2 / 21</td></tr>
+<tr><td>DAgger, imitates module 09</td><td class="r">0 / 10</td><td class="r">0.0166</td><td class="r">0.0631</td><td class="r">0.0018</td><td class="r">0 / 21</td></tr>
+<tr><td>module 09 with CEM-tuned gait</td><td class="r">0 / 10</td><td class="r">0.0027</td><td class="r">0.0081</td><td class="r">0.0013</td><td class="r">0 / 21</td></tr>
+<tr><td>module 10 MPC</td><td class="r">0 / 10</td><td class="r">0.0034</td><td class="r">0.0119</td><td class="r">0.0011</td><td class="r">not run</td></tr>
+</tbody></table></figure>
+
+<p>C's mean speed error is 27&nbsp;% below module 09's and 28&nbsp;% below DAgger's. Neither the reward nor the training data
+contained module 09. On the same statistic CEM is 4.4 times and MPC 3.5 times better than C. On the largest single-command
+error they are 3.0 and 2.0 times better.</p>
+<p>The widest gap is in yaw rate. C's largest yaw-rate error, 0.0298 rad/s, is 19 times module 09's and 26 times MPC's. D's
+is 0.0676 rad/s. Module 09, its DAgger imitation, CEM and MPC all stay within 0.0018 rad/s on every command.</p>
+<p>The friction sweep is the one column where the PPO runs are ahead of module 09: none of them falls, and module 09 falls
+twice at foot friction 0.25. CEM and DAgger also have no sweep falls.</p>
+<figure class="wide"><img src="figures/step5_compare.png" alt="Grouped bar chart on a log scale of speed error per fixed command for PPO A3, module 09, MPC, BC, DAgger, CEM and DAgger with ES, with the P2 threshold of 0.033 m/s as a dashed line"><figcaption>Speed
+error per fixed command (mean over the last 2 s, log scale), as drawn at step 5 with run A3 as the PPO entry
+(<code>smoke/fig_step5_compare.py</code>). BC falls on every command and has no bars. C and D are not in this figure; their
+per-command errors are in <a href="results.json">results.json</a> <code>runs.&lt;run&gt;.fixed.rows</code>.</figcaption></figure>
+
+<h2 id="sim2sim"><span class="n">4</span>Sim-to-sim evidence</h2>
+<p>Two checks separate the export and the simulator from the policy. The first compares the numpy export with brax's own
+inference on 1000 observations (<code>export_check.py</code>, criterion 1e-5). The largest absolute difference in the action
+is 1.14e-6 for A3, 1.29e-6 for B, 1.31e-6 for C and 1.24e-6 for D (<code>runs/&lt;run&gt;/export_check.json</code>).
+The first run of this check failed at 1.0e-3. A test traced the gap to TF32 matrix multiplies in brax's GPU inference, and
+the check now pins the matmul precision.</p>
+<p>The second check runs the same policy from the same start in the MJX training environment and in the CPU loop that the
+evaluation uses (<code>smoke/smoke_sim2sim_trace.py</code>). It covers three commands: 0.5 m/s forward, 0.25 m/s lateral and
+0.8 rad/s turning. The first observation agrees to 1.2e-8 in every run, which checks that the two loops build the same
+input.</p>
+
+<figure class="table"><figcaption>Largest gap between MJX/Warp (float32) and CPU MuJoCo (float64) over the three commands,
+same policy and start (<code>runs/&lt;run&gt;/sim2sim_trace_*.json</code>, collected in <a href="results.json">results.json</a>
+<code>sim2sim_traces</code>). P4 uses the 0.5 s columns.</figcaption>
+<table>
+<thead><tr><th>Run</th><th class="r">Base position, 0.5 s <span class="unit">mm</span></th><th class="r">Joint angle, 0.5 s <span class="unit">rad</span></th><th class="r">Base position, 2 s <span class="unit">mm</span></th><th class="r">Joint angle, 2 s <span class="unit">rad</span></th></tr></thead>
+<tbody>
+<tr><td>A3</td><td class="r">0.00070</td><td class="r">1.3e-5</td><td class="r">0.012</td><td class="r">3.9e-4</td></tr>
+<tr><td>B</td><td class="r">0.0025</td><td class="r">6.8e-5</td><td class="r">0.125</td><td class="r">1.5e-3</td></tr>
+<tr class="hl"><td>C</td><td class="r">0.00075</td><td class="r">2.3e-5</td><td class="r">0.0048</td><td class="r">1.4e-4</td></tr>
+<tr><td>D</td><td class="r">0.00078</td><td class="r">2.6e-5</td><td class="r">0.0052</td><td class="r">1.1e-4</td></tr>
+</tbody></table></figure>
+
+<p>The 0.5 s gaps are at least 800 times smaller than the 2 mm tolerance. They grow from 0.5 s to 2 s, as two closed loops in
+different precisions should, and B's grows most. These checks compare two implementations of one model. They show that
+training in MJX and evaluating in CPU MuJoCo is not a source of error here. They do not measure a model-to-reality gap.
+Step 1 found that switching to a cheaper training model would move the base by 23.1 mm in 1 s, ten times more than any
+simulator difference (<code>smoke/step1_mjx.json</code>). That is why training used the unmodified model.</p>
+
+<figure><video src="media/step5_C_profile.mp4" controls muted loop playsinline preload="metadata"></video><figcaption>Run C
+in CPU MuJoCo with the repository scene: the first 20 s of the chained fixed-command profile (stand, then 0.3, 0.5, 0.8 and
+−0.3 m/s forward, 4 s each). Rendered from the logged trajectory by <code>render_saved.py</code>. The same clips for the
+other runs: <a href="media/step5_A3_profile.mp4">A3</a>, <a href="media/step5_B_profile.mp4">B</a>,
+<a href="media/step5_D_profile.mp4">D</a>.</figcaption></figure>
+
+<h2 id="tracking"><span class="n">5</span>Velocity tracking and command range</h2>
+<p><code>analyse.py</code> chains the ten fixed commands into one 40 s run with no reset and runs module 09 on the same
+profile. In the figure, module 09's lateral velocity and yaw rate swing visibly at its stride frequency during forward
+walking, and C's stay close to zero. In the per-command statistic the picture is mixed. Module 09's steady error at 0.3,
+0.5 and −0.3 m/s forward is at most 0.002 m/s, against C's 0.0069 to 0.0111 m/s. At 0.8 m/s module 09 runs 0.061 m/s slow,
+and C's error is 0.0132 m/s (<code>smoke/step5_compare.md</code>; <a href="results.json">results.json</a>
+<code>runs.C.fixed.rows</code>).</p>
+<figure class="wide"><img src="figures/step5_C_tracking.png" alt="Three stacked time series over 40 s of commanded and measured forward velocity, lateral velocity and yaw rate for PPO run C and module 09"><figcaption>Commanded
+against measured velocity in the heading frame for run C and module 09, the ten fixed commands chained (CPU MuJoCo, repository
+scene). The other runs: <a href="figures/step5_A3_tracking.png">A3</a>, <a href="figures/step5_B_tracking.png">B</a>,
+<a href="figures/step5_D_tracking.png">D</a>.</figcaption></figure>
+
+<h3 id="range">Command range, E1 to E4</h3>
+<p>PREREG addendum 1 sweeps each axis on its own, one 4 s rate-limited command per point, with the steady value taken as
+the mean of the last 2 s (<code>extend.py</code>). The grids are E1, forward speed from −1.0 to 1.5 m/s in steps of 0.1; E2,
+lateral speed from −0.8 to 0.8 m/s; E3, turning in place from −1.2 to 1.2 rad/s in steps of 0.2; and E4, twelve
+turn-while-walking combinations. A point is in band when the robot does not fall and the steady error is at most
+max(0.05, 0.2&nbsp;|command|). The registered "usable range" is the in-band interval that contains 0 and is contiguous. The
+deadband criteria C-D and D-D require every grid point with |command| ≥ 0.1 m/s or ≥ 0.2 rad/s to be in band.</p>
+
+<figure class="table"><figcaption>Command sweeps (<code>runs/&lt;run&gt;/extend.json</code>). No run fell at any of the 68
+points (26 + 17 + 13 + 12). E3 values are the measured steady yaw rate; the in-band limit is 0.05 rad/s of error at
+±0.2 rad/s and 0.08 rad/s at ±0.4 rad/s.</figcaption>
+<table>
+<thead><tr><th>Run</th><th class="r">E1 usable <span class="unit">m/s</span></th><th class="r">E2 usable <span class="unit">m/s</span></th><th class="r">E3 usable <span class="unit">rad/s</span></th><th class="r">E3 at +0.2 / −0.2</th><th class="r">E3 at +0.4 / −0.4</th><th>Deadband criterion</th></tr></thead>
+<tbody>
+<tr><td>A3</td><td class="r">0 to 0</td><td class="r">0 to 0</td><td class="r">0 to 0</td><td class="r">0.042 / −0.034</td><td class="r">0.281 / −0.287</td><td>none registered</td></tr>
+<tr><td>B</td><td class="r">0 to 0</td><td class="r">0 to 0</td><td class="r">0 to 0</td><td class="r">0.027 / −0.003</td><td class="r">0.292 / −0.227</td><td>none registered</td></tr>
+<tr class="hl"><td>C</td><td class="r">−1.0 to 1.5</td><td class="r">−0.8 to 0.8</td><td class="r">0 to 0</td><td class="r">0.078 / −0.069</td><td class="r">0.270 / −0.309</td><td>C-D <span class="fail">FAIL</span></td></tr>
+<tr><td>D</td><td class="r">−1.0 to 1.5</td><td class="r">−0.8 to 0.8</td><td class="r">0 to 0</td><td class="r">0.057 / −0.129</td><td class="r">0.331 / −0.380</td><td>D-D <span class="fail">FAIL</span></td></tr>
+</tbody></table></figure>
+
+<p>A3 and B have a deadband around zero. A3 does not move for forward commands of ±0.1 m/s (at most 0.004 m/s measured) or
+for lateral commands from −0.1 to 0.2 m/s (at most 0.002 m/s). B also stands still at −0.2 m/s forward (−0.001 m/s
+measured). The registered usable range must contain 0, so it is 0 to 0 on every axis for both runs. That hides how much
+each run does track: A3 is in band on every forward and lateral point except ±0.1 and ±0.2 m/s, and B on every point except
+−0.4 to +0.1 m/s forward and −0.2 to +0.3 m/s lateral. C's added narrow tracking kernel removes the linear deadband, and C
+and D track the full forward and lateral grids within the band, including ±0.1 m/s.</p>
+<p>Turning in place is where C and D fail. Asked for 0.2 rad/s, C turns at 0.078 and D at 0.057. At −0.4 rad/s C turns at
+−0.309, outside the band, and D at −0.380, inside it. D's extra turn-in-place sampling brought ±0.4 rad/s into the band and
+moved −0.2 rad/s closer (−0.129 against C's −0.069), but not into the band. At +0.2 rad/s D is further off than C. The
+thresholds did not move, and both criteria are reported as failed. The tests that ruled out the reward as the cause, and the
+open hypothesis about gyro noise, are on <a href="failures.html">failures</a>. The weakness is specific to turning in place.
+Walking at 0.5 m/s, C turns at 0.173, 0.368, −0.196 and −0.396 rad/s when asked for ±0.2 and ±0.4 (REPORT step 8), and none
+of the twelve E4 turn-while-walking runs falls for any policy.</p>
+
+<figure class="wide"><img src="figures/step7_C_extensions.png" alt="Four panels for run C: measured against commanded forward speed, lateral speed and yaw rate with the in-band region shaded, and the xy paths of twelve turn-while-walking runs"><figcaption>Run
+C on E1 to E4 (<code>runs/C/extend.json</code>). In the third panel the measured yaw rate leaves the shaded band at ±0.2 and
+±0.4 rad/s. The other runs: <a href="figures/step7_A3_extensions.png">A3</a>, <a href="figures/step7_B_extensions.png">B</a>.</figcaption></figure>
+<figure class="wide"><img src="figures/step7_D_extensions.png" alt="The same four panels for run D, with the yaw rate at -0.4 rad/s now inside the band and at +0.2 rad/s still outside"><figcaption>Run
+D on the same grids (<code>runs/D/extend.json</code>). The turn-in-place curve is closer to the command at ±0.4 rad/s than
+C's, and still outside the band at +0.2 rad/s.</figcaption></figure>
+
+<h2 id="gait"><span class="n">6</span>Gait, torque and power</h2>
+<p>All four runs settled on a diagonal trot, FL with RR and FR with RL, with no reference gait, phase clock or imitation data.
+<code>analyse.py</code> measures the gait from foot contact (normal force above 1 N) over 10 to 12 s of the 0.5 m/s segment.
+Its stride frequency is the peak of an FFT over that 2 s window, so it resolves only 0.5 Hz. The battery course
+(<code>dynamics/battery.py</code>, segment "forward 0.5") gives a second estimate from the mean interval between FL
+touchdowns, and the two agree within that resolution. The battery's phase-based label is "trot" for all four final
+policies.</p>
+
+<figure class="table"><figcaption>Gait and power over the 40 s fixed-command profile (<code>runs/&lt;run&gt;/analyse.json</code>;
+second stride column from <code>runs/&lt;run&gt;/battery/ckpt_00206438400/summary.json</code>, <code>B1.segments[1].gait</code>).
+Power is mechanical, Σ|τ&nbsp;q̇| over the twelve joints. Cost of transport is that power divided by m&nbsp;g&nbsp;v, with m the
+robot's 15.2 kg, over the steady last 2 s of the 0.5 and 0.8 m/s segments. Module 09 ran the same profile in the same
+process.</figcaption>
+<table>
+<thead><tr><th></th><th class="r">A3</th><th class="r">B</th><th class="r">C</th><th class="r">D</th><th class="r">module 09</th></tr></thead>
+<tbody>
+<tr><td>stride, FFT <span class="unit">Hz</span></td><td class="r">2.0</td><td class="r">2.0</td><td class="r">3.0</td><td class="r">2.5</td><td class="r"></td></tr>
+<tr><td>stride, FL touchdowns <span class="unit">Hz</span></td><td class="r">2.16</td><td class="r">2.26</td><td class="r">2.90</td><td class="r">2.54</td><td class="r"></td></tr>
+<tr><td>duty factor, range over feet</td><td class="r">0.59–0.63</td><td class="r">0.56–0.65</td><td class="r">0.54–0.60</td><td class="r">0.46–0.63</td><td class="r"></td></tr>
+<tr class="sep"><td>mean power <span class="unit">W</span></td><td class="r">68.1</td><td class="r">64.0</td><td class="r">81.6</td><td class="r">79.4</td><td class="r">241.4</td></tr>
+<tr><td>95th percentile power <span class="unit">W</span></td><td class="r">206</td><td class="r">209</td><td class="r">214</td><td class="r">230</td><td class="r">647</td></tr>
+<tr><td>cost of transport at 0.5 m/s</td><td class="r">1.55</td><td class="r">1.51</td><td class="r">1.63</td><td class="r">1.68</td><td class="r">4.08</td></tr>
+<tr><td>cost of transport at 0.8 m/s</td><td class="r">1.68</td><td class="r">1.61</td><td class="r">1.56</td><td class="r">1.63</td><td class="r">4.06</td></tr>
+<tr><td>largest |τ| <span class="unit">N m</span></td><td class="r">22.2</td><td class="r">21.3</td><td class="r">20.3</td><td class="r">20.7</td><td class="r">31.1</td></tr>
+<tr><td>time at a torque limit</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">reaches 23.7 N m</td></tr>
+<tr class="sep"><td>standing height <span class="unit">m</span></td><td class="r">0.275</td><td class="r">0.279</td><td class="r">0.280</td><td class="r">0.282</td><td class="r">0.301</td></tr>
+</tbody></table></figure>
+
+<p>Every PPO run uses 26 to 34&nbsp;% of module 09's mean mechanical power on the same profile. Its cost of
+transport is 1.5 to 1.7 against module 09's 4.1. No PPO joint reaches its torque limit, while module 09 reaches the 23.7 N m
+limit on the rear thighs. C's tracking gain over A3 came with a faster stride and 20&nbsp;% more mean power, 81.6 W against
+68.1 W. D's duty factor ranges from 0.46 on the rear right foot to 0.63 on the front right. That spread of 0.17 is about
+twice the largest of the other three runs (0.09, B).</p>
+<p>The policies stand 4.9 (A3), 8.9 (B), 10.2 (C) and 12.0 mm (D) above the 0.270 m keyframe. DECISIONS D2 is to be
+reversed if the standing height error exceeds 1 cm; REPORT checked it only for A3. As written, the condition is met by C
+and D. Their error is upward, while D2 guarded against the PD sagging below the keyframe. DECISIONS D18 records the
+condition as met by its letter, not reversed, and listed for Arman.</p>
+<figure class="wide"><img src="figures/step5_C_gait.png" alt="Foot contact bars for FL, FR, RL and RR over two seconds and the normal force of each foot, showing FL with RR alternating with FR with RL"><figcaption>Run
+C's foot contacts and normal forces at 0.5 m/s, 10 to 12 s (<code>analyse.py</code>). FL and RR land together, alternating
+with FR and RL. The other runs: <a href="figures/step5_A3_gait.png">A3</a>, <a href="figures/step5_B_gait.png">B</a>,
+<a href="figures/step5_D_gait.png">D</a>; torque and power figures: <a href="figures/step5_C_torque_power.png">C</a>,
+<a href="figures/step5_D_torque_power.png">D</a>.</figcaption></figure>
+
+<h2 id="robustness"><span class="n">7</span>Robustness</h2>
+<p>The results in this section come from two protocols. <code>evaluate.py</code>, built on module 16's rollout and rate limiter, measures the friction sweep and
+the pushes on <code>final.npz</code> from a settled stand with rate-limited commands. The evaluation battery of PREREG addendum
+5 (<code>dynamics/battery.py</code>) starts from the keyframe with step commands. It ran on the final checkpoint
+<code>ckpt_00206438400</code> of all four runs: A3, B, C and D.</p>
+
+<h3 id="friction">Friction sweep</h3>
+<p>The sweep sets the foot friction to seven values from 0.25 to 1.0 (nominal 0.8) and runs three commands per value for 3 s
+each. No PPO run falls in any of the 21 runs. The tracking error across the sweep differs by run:</p>
+<ul>
+<li>A3's error rises with friction, from 0.0245 m/s at 0.25 to 0.0396 m/s at 1.0; we have not measured why</li>
+<li>B's lies between 0.0451 and 0.0777 m/s</li>
+<li>C's lies between 0.0122 and 0.0145 m/s, the flattest of the four</li>
+<li>D's lies between 0.0178 and 0.0209 m/s</li>
+</ul>
+<p>B, C and D trained with foot friction randomised over 0.2 to 1.2; A3 did not. Source: <a href="results.json">results.json</a>
+<code>runs.&lt;run&gt;.sweep</code>; figures <a href="figures/step5_C_friction_sweep.png">C</a>,
+<a href="figures/step5_D_friction_sweep.png">D</a>.</p>
+
+<h3 id="pushes">Pushes</h3>
+<p>A push is a lateral change of the base velocity by impulse / mass, applied at t = 2 s while walking at 0.5 m/s, in both
+directions. The threshold below is the largest impulse survived in both directions, with every smaller impulse also
+survived.</p>
+<figure class="table"><figcaption>Push thresholds under the two protocols. <code>evaluate.py</code> <code>push_test</code> tests 0 to 15 N s in steps of 3,
+then 15, 20, 25, 30, 35, 40, 50 and 60 N s over 5 s (<code>runs/&lt;run&gt;/eval_sweep_pushes_pushes_wide.json</code>; for A3
+<code>eval_sweep_pushes.json</code> and <code>eval_pushes_wide.json</code>). Battery B2 tests 10 to 50 N s in steps of 10
+over 6 s (<code>runs/&lt;run&gt;/battery/ckpt_00206438400/summary.json</code>).</figcaption>
+<table>
+<thead><tr><th>Run</th><th>Trained with kicks</th><th class="r"><code>evaluate.py</code> threshold <span class="unit">N s</span></th><th>First fall</th><th class="r">Battery B2 threshold <span class="unit">N s</span></th><th>First fall</th></tr></thead>
+<tbody>
+<tr><td>A3</td><td>no</td><td class="r">15</td><td>±20</td><td class="r">10</td><td>±20</td></tr>
+<tr><td>B</td><td>yes</td><td class="r">40</td><td>+50</td><td class="r">30</td><td>±40</td></tr>
+<tr class="hl"><td>C</td><td>yes</td><td class="r">40</td><td>+50</td><td class="r">40</td><td>±50</td></tr>
+<tr><td>D</td><td>yes</td><td class="r">50</td><td>±60</td><td class="r">40</td><td>±50</td></tr>
+</tbody></table></figure>
+<p>Training with velocity kicks raised the threshold from A3's 15 N s to 40 to 50 N s. For C, 40 N s is a sideways velocity
+change of 2.6 m/s on the 15.2 kg robot. The battery's threshold is lower for B and D. The two protocols differ in start state,
+command ramp and test grid, and we have not tested which of these causes the difference. We therefore quote D's 50 N s only
+together with its protocol. The step 5 push figures (<a href="figures/step5_C_push.png">C</a>,
+<a href="figures/step5_D_push.png">D</a>) cover only the registered 0 to 15 N s, where no run falls.</p>
+
+<h3 id="grid">Command grid (battery B3)</h3>
+<p>B3 holds each of 19 commands for 6 s from the keyframe: forward speed −1.0 to 1.5 m/s in steps of 0.25, lateral ±0.4 and
+±0.8 m/s, and yaw ±0.4 and ±1.2 rad/s. Error is the mean absolute error over 2 to 6 s. No run falls. Over the 14
+translation commands, the largest mean speed error is 0.022 m/s for C, 0.030 m/s for D, 0.057 m/s for A3 and 0.150 m/s for B.
+B3 also measures the turn-in-place weakness the E3 sweep found. At yaw +0.4 and −0.4 rad/s the mean yaw-rate error is 0.131
+and 0.092 rad/s for C and 0.074 and 0.041 rad/s for D. At ±1.2 rad/s it is at most 0.064 rad/s for C and 0.049 rad/s for D.</p>
+
+<h3 id="terrain">Unseen terrain (battery B4)</h3>
+<p>The policies have no height scan and were trained only on flat ground, so B4 measures how far a blind flat-ground gait
+carries. <code>dynamics/terrain.py</code> replaces the floor with a height field on a 2 cm grid that is flat for x &lt; 0.5 m.
+There are three kinds of terrain:</p>
+<ul>
+<li>rough: smoothed white noise scaled to an RMS height of 1, 2, 3 or 4 cm over x ≥ 1 m, blended in from 0.5 m, with a
+different field per seed</li>
+<li>slope: a constant incline of ±5, ±10 or ±15°, where a negative angle is downhill; the foot of the slope is at
+x = 0.5 m and moves 0.075 m further per seed, as the step edge does</li>
+<li>step: a single rise of 3, 6 or 9 cm at x = 1.0 m, moved by 0.075 m per seed so the gait meets the edge at different
+phases</li>
+</ul>
+<p>Each rollout stands for 1 s and then walks at 0.5 m/s for 9 s. Distance made good is the base x position at 10 s or at
+the fall. The robot starts at x = 0, so the commanded displacement is 4.5 m. The numbers here are from terrain version 2. In
+version 1 the slope had no seed term, so its five slope seeds were five copies of one rollout (DECISIONS D18).</p>
+
+<figure class="wide"><img src="figures/site/results_terrain.png" alt="Dot plot of base x position after 10 s for runs A3, B, C and D on thirteen terrain settings, five seeds each, with falls marked as crosses and a dashed line at the commanded 4.5 m"><figcaption>Battery
+B4 for the final checkpoints of A3, B, C and D, terrain version 2
+(<code>runs/&lt;run&gt;/battery/ckpt_00206438400/summary.json</code>, drawn by <code>site/figscripts/results.py</code>). Dots are seeds that did not fall, and crosses are falls placed at the
+fall position. On steps of 6 and 9 cm the robots stop at the edge without falling. Downhill, they pass the commanded
+4.5 m.</figcaption></figure>
+
+<figure class="table"><figcaption>Falls out of five seeds in B4. Every setting not listed has no fall in any run: rough 1 and
+2 cm, the other five slopes, and the 3 cm and 9 cm steps.</figcaption>
+<table>
+<thead><tr><th>Setting</th><th class="r">A3</th><th class="r">B</th><th class="r">C</th><th class="r">D</th></tr></thead>
+<tbody>
+<tr><td>rough, 3 cm RMS</td><td class="r">2</td><td class="r">0</td><td class="r">1</td><td class="r">2</td></tr>
+<tr><td>rough, 4 cm RMS</td><td class="r">1</td><td class="r">2</td><td class="r">1</td><td class="r">1</td></tr>
+<tr><td>slope, −15° (downhill)</td><td class="r">1</td><td class="r">0</td><td class="r">0</td><td class="r">0</td></tr>
+<tr><td>step, 6 cm</td><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r">0</td></tr>
+<tr class="sep"><td>total, 65 rollouts</td><td class="r">4</td><td class="r">3</td><td class="r">2</td><td class="r">3</td></tr>
+</tbody></table></figure>
+
+<p>"No fall" overstates what happened on the steps and steep slopes. On the 6 and 9 cm steps every run stops between 0.9 and
+1.4 m, at the edge, except one A3 seed that crossed the 6 cm step (3.77 m). In C's rollouts the front calves and the base
+touch the terrain there. The robot walks into the step and does not climb it. On a 3 cm step, A3, B and D cross in all five
+seeds; C stops at 1.34 m in one seed, with its base touching the step. Uphill progress falls with the angle. At +15° the median
+over the five seeds is 2.53 m for C, 1.62 m for A3, 1.26 m for B and 0.98 m for D. Downhill, A3 fell once at −15°, at
+1.43 m with its base on the ground (seed 2); no other run fell on any slope. On rough terrain the median distance drops from 4.38 m (C, 1 cm)
+to 1.21 m (C, 4 cm), and the falls start at 3 cm. With one seed per configuration, the differences between runs in B4
+are too small to rank them on terrain.</p>
+
+<h3 id="course-friction">Friction on the course (battery B5)</h3>
+<p>B5 runs the 26 s B1 course without a reset at foot friction 0.25, 0.5 and 1.0. Its first version set the floor's friction,
+which changed nothing because the foot geoms have contact priority 1 and MuJoCo then uses their μ 0.8; <code>battery.py</code>
+now sets the foot friction, and <code>site/figscripts/results.py --smoke</code> checks that the contact friction equals the set
+μ. No run falls at any of the three values. The table gives the mean speed error over the course's six moving segments.</p>
+<figure class="table"><figcaption>Battery B5 on the final checkpoints, with B1 (the same course at the nominal μ 0.8) for
+reference. Mean over the segments forward 0.5, forward 1.0, turn 0.8, lateral 0.4, backward 0.5 and walk with turn of
+<code>segments[*].exy</code> (<code>runs/&lt;run&gt;/battery/ckpt_00206438400/summary.json</code>, <code>B5</code> and
+<code>B1</code>; <code>B5_friction_set_on</code> = "feet").</figcaption>
+<table>
+<thead><tr><th>Run</th><th class="r">μ 0.25 <span class="unit">m/s</span></th><th class="r">μ 0.5 <span class="unit">m/s</span></th><th class="r">μ 0.8, B1 <span class="unit">m/s</span></th><th class="r">μ 1.0 <span class="unit">m/s</span></th><th class="r">Falls</th></tr></thead>
+<tbody>
+<tr><td>A3</td><td class="r">0.0263</td><td class="r">0.0286</td><td class="r">0.0321</td><td class="r">0.0347</td><td class="r">0 / 4</td></tr>
+<tr><td>B</td><td class="r">0.0421</td><td class="r">0.0469</td><td class="r">0.0499</td><td class="r">0.0515</td><td class="r">0 / 4</td></tr>
+<tr class="hl"><td>C</td><td class="r">0.0140</td><td class="r">0.0140</td><td class="r">0.0148</td><td class="r">0.0149</td><td class="r">0 / 4</td></tr>
+<tr><td>D</td><td class="r">0.0154</td><td class="r">0.0153</td><td class="r">0.0143</td><td class="r">0.0156</td><td class="r">0 / 4</td></tr>
+</tbody></table></figure>
+<p>A3's error rises with friction on the course, from 0.0263 to 0.0347 m/s, as it does in the sweep above, and C and D stay
+within 0.0013 m/s across the four values. B's error also rises, from 0.0421 to 0.0515 m/s, although its sweep error above
+does not change monotonically with friction.</p>
+
+<h2 id="videos"><span class="n">8</span>Videos</h2>
+<figure><video src="media/step4_C_checkpoints.mp4" controls muted loop playsinline preload="metadata"></video><figcaption>Five
+checkpoints of run C (0, 45.9, 91.8, 160.6 and 206.4 M environment steps), 5 s each in CPU MuJoCo: stand for 1 s, walk at
+0.5 m/s for 2.5 s, turn at 0.8 rad/s for 1.5 s. The final checkpoint reaches 0.502 m/s and 0.814 rad/s
+(<code>runs/C/checkpoint_video.json</code>). The untrained policy outputs about zero, which holds the PD stand, so there is
+no falling stage. The same for <a href="media/step4_A3_checkpoints.mp4">A3</a>, <a href="media/step4_B_checkpoints.mp4">B</a>
+and <a href="media/step4_D_checkpoints.mp4">D</a>.</figcaption></figure>
+<figure><video src="media/step5_D_profile.mp4" controls muted loop playsinline preload="metadata"></video><figcaption>Run
+D on the first 20 s of the fixed-command profile, as in the run C clip in section 4.</figcaption></figure>
+
+<h2 id="limits"><span class="n">9</span>What these results do not show</h2>
+<ul>
+<li>Every configuration was trained once, with seed 0. The C-against-D and run-against-run differences on this page are
+single-seed differences, and we do not claim the smaller ones</li>
+<li>Every number is sim-to-sim: MJX/Warp training and CPU MuJoCo evaluation on the same Menagerie model. No policy has run on
+a Go2, and the trace checks above say nothing about a gap between this model and the robot</li>
+<li>The registered criteria were passed by A3, C and D. None of these is the registered run, whose reward did not walk.
+C-D and D-D, the criteria for slow turning in place, fail</li>
+<li>The policies are blind. B4 shows where a flat-ground gait stops, not a terrain capability</li>
+<li>The push thresholds of <code>evaluate.py</code>'s push test and battery B2 differ by up to 10 N s; both are
+reported with their protocol, and neither replaces the other</li>
+</ul>
+</article>

@@ -60,6 +60,8 @@ def main():
         print(name, {k: row[k] for k in ('P1', 'P2', 'P3', 'P4', 'all_pass')}, 'exy_mean', round(fx['exy_mean'], 4),
               'falls', fx['falls'], 'sweep_falls', sw_falls, 'profile falls', prof['falls'], flush=True)
     res['t_s'] = time.time() - t0; res['load_average_end'] = os.getloadavg()
+    if sys.argv[1:] and (HERE / 'results.json').exists():     # a subset of runs: keep the other runs' earlier rows
+        res['runs'] = json.loads((HERE / 'results.json').read_text())['runs'] | res['runs']
     (HERE / 'results.json').write_text(json.dumps(res, indent=1, default=float))
     print('known answer m09', res['known_answer_m09'])
 

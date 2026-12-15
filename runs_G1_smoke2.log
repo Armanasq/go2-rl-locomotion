@@ -1,0 +1,24 @@
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+E1215 15:20:52.924700 1140600 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call_wrapped for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1215 15:21:10.101809 1140133 slow_operation_alarm.cc:140] The operation took 2m17.177190325s
+
+********************************
+[Compiling module jit_call_wrapped for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+Failed to import mujoco_warp: No module named 'warp.context'
+[15:29:56Z] step           0 (  0.0%) wall   14.2 min ETA    nan min | eval reward    -6.34 len   47.4 | sps       nan
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+[15:44:58Z] step   5,079,040 ( 50.8%) wall   29.3 min ETA   28.4 min | eval reward    -3.22 len   42.9 | sps      9355

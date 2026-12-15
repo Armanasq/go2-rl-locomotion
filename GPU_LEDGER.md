@@ -35,7 +35,7 @@ real UTC). GPU0 was never used by this work.
 | B export check, 3 sim-to-sim traces | 08:25:10 → 08:26:54 | 0.029 | 2.43 | |
 | B1, B2, B3 (one DR each, run_ablation.sh) | 08:27:02 → 09:32:59 | 1.099 | 3.53 | each stopped after its 114.7 M eval; 0.37 h each, not the 0.25 h I estimated in D11 (startup and eval overhead); inside the 4.5 h extension |
 
-CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2 GB, D13) is not counted as GPU-hours.
+CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2 GB, D13) is not counted as GPU-hours. [Superseded 15 Dec (D18): PREREG counts rendering, so rendering is now counted; the untimed sessions before 15:05 are an estimated row below.]
 | D14: budget extended 4.5 → 5.3 GPU-h for run C, recorded in DECISIONS before spending | | | | |
 | D0 HLO re-test, C training smoke (3.3 M steps, 2048 envs) | 11:37 → 11:44:05 | 0.09 | 3.62 | |
 | C (A3 + fine tracking kernel, friction + kick DR, D14) | 11:44:25 → 12:24:34 | 0.669 | 4.29 | finished 200 M |
@@ -43,3 +43,14 @@ CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2
 | HLO re-test, D training smoke | 12:29 → 12:35:26 | 0.10 | 4.42 | |
 | D (C + turn-in-place sampling 0.15, D15) | 12:35:31 → 13:13:34 | 0.634 | 5.05 | finished 200 M |
 | D export check, 3 sim-to-sim traces | 13:22 → 13:24 | 0.03 | 5.08 | inside D14's 5.3 GPU-h; no budget left for another run |
+| Cd training smoke (D16; budget 6.5) | 13:43:12 → 13:46:52 | 0.06 | 5.14 | ckpt steps = hand values |
+| Cd (C rerun, checkpoint every epoch, D16) | 13:47:00 → 14:30:15 | 0.721 | 5.86 | 91 ckpts at k × 2 293 760, hand values matched |
+| Cd export check + 3 sim-to-sim traces | 14:32:24 → 14:35:29 | 0.03 | | run alongside the N smoke |
+| D17 HLO re-test, N and NH training smokes, exports, traces | 14:50:15 → 15:02:42 | 0.207 | | smokes |
+| G1 training smoke, attempt 1 (D20): crashed at the first progress callback, KeyError in train_g1.py (my bug) | 14:51:53 → 15:08:16 | 0.273 | | shared GPU1 with N_s0 |
+| Rendering before 15:05, untimed (D18): six sessions from file timestamps (11:49–11:56, 12:35–12:38, 13:26–13:29, 13:57–14:05, 14:19–14:24, 15:01–15:03), upper bound, counted in full although EGL used about 0.2 GB and little compute | — | 0.42 | | estimate; PREREG counts rendering, line 38 of this file said otherwise and is superseded |
+| Cd videos, clips and posters (EGL rendering on GPU1) | 15:26:30 → 15:32:23 | | | rendering, timed |
+| N_s0 (D17: N, seed 0) + export check + 3 traces | 15:02:42 → 15:38:36 | 0.598 | | finished 200 M |
+| Hero still re-render (EGL, GPU1) | 15:42:51 → 15:42:53 | 0.01 | | rendering, timed |
+| Hero still re-render 2 (EGL, GPU1) | 15:43:07 → 15:43:09 | 0.01 | | rendering, timed |
+| Hero still re-render 3 (EGL, GPU1) | 15:43:52 → 15:43:55 | 0.01 | | rendering, timed |

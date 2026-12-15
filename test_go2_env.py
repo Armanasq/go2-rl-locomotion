@@ -114,7 +114,7 @@ def test_quat_rotate_inv_vs_scipy():
 
 
 def test_sample_command_keeps_or_resamples():
-    import jax
+    import jax  # noqa: E401
     x = jp.array([0.7, -0.3, 0.2]); a = jp.array([1.5, 0.8, 1.2])
     out = np.array([np.asarray(E.sample_command(jax.random.PRNGKey(i), x, a, jp.array([0.9, 0.25, 0.5]))) for i in range(4000)])
     kept = np.isclose(out, np.asarray(x)).mean(0)
@@ -137,10 +137,28 @@ def test_sample_command_turn_in_place_frequency():
     """D15. From x_k = (1, 1, 1), P's sampler gives vx = vy = 0 with probability (0.5 * 0.1) * (0.5 * 0.75) = 0.01875 (each
     component replaced w.p. 0.5, and the replacement zeroed w.p. 1 - b). With p_turn = 0.15 the in-place fraction is
     0.15 + 0.85 * 0.01875 = 0.1659 (hand). Monte Carlo over 200 000 keys: 3 standard errors are 0.0025."""
-    import jax
+    import jax  # noqa: E401
     a, b = jp.array([1.5, 0.8, 1.2]), jp.array([0.9, 0.25, 0.5])
     keys = jax.random.split(jax.random.PRNGKey(0), 200_000)
     cmds = jax.vmap(lambda k: E.sample_command_turn(k, jp.ones(3), a, b, 0.15))(keys)
     frac = float(jp.mean((cmds[:, 0] == 0) & (cmds[:, 1] == 0)))
     assert abs(frac - (0.15 + 0.85 * 0.01875)) < 0.0025, frac
     assert float(jp.max(jp.abs(cmds[:, 2]))) <= 1.2
+
+
+def test_obs_options_shapes_and_history():   # D17
+    go2_env = E; import jax.numpy as jp
+    """obs_linvel=False drops the 3 base-velocity numbers; obs_history=H stacks H frames newest first, zeros before the
+    first step; the critic's input is unchanged. Hand values: 48 - 3 = 45; 45 x 3 = 135."""
+    import jax  # noqa: E401
+    for lin, H, size in ((True, 1, 48), (False, 1, 45), (False, 3, 135), (True, 2, 96)):
+        env = go2_env.Go2Joystick(obs_linvel=lin, obs_history=H, noise_level=0.0)
+        assert env.observation_size['state'] == size
+        assert env.observation_size['privileged_state'] == go2_env.Go2Joystick().observation_size['privileged_state']
+        s0 = jax.jit(env.reset)(jax.random.PRNGKey(0))
+        assert s0.obs['state'].shape == (size,)
+        if H > 1:
+            F = size // H
+            assert np.all(np.asarray(s0.obs['state'][F:]) == 0)                      # older frames zero at reset
+            s1 = jax.jit(env.step)(s0, jp.zeros(12))
+            np.testing.assert_array_equal(np.asarray(s1.obs['state'][F:2 * F]), np.asarray(s0.obs['state'][:F]))

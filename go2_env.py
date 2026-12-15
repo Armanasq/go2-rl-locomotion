@@ -45,6 +45,10 @@ DEFAULTS = dict(
     # run C (DECISIONS D14): a second, narrow tracking kernel, used only if scales has 'tracking_lin_vel_fine' and
     # 'tracking_ang_vel_fine'; without them the step is unchanged (smoke/smoke_step4_dr_d0hlo.py)
     tracking_sigma_fine=None,
+    # observation options (DECISIONS D17). obs_linvel=False removes the base linear velocity (3 numbers) from the policy
+    # observation, as on hardware without a velocity estimate; obs_history=H stacks the last H frames, newest first (zeros
+    # before the episode's first step). The critic is unchanged. Defaults leave the step unchanged (HLO test).
+    obs_linvel=True, obs_history=1,
     scales=dict(tracking_lin_vel=1.0, tracking_ang_vel=0.5, lin_vel_z=-0.5, ang_vel_xy=-0.05, orientation=-5.0,
                 dof_pos_limits=-1.0, pose=0.5, termination=-1.0, stand_still=-1.0, torques=-0.0002, action_rate=-0.01,
                 energy=-0.001, feet_clearance=-2.0, feet_height=-0.2, feet_slip=-0.1, feet_air_time=0.1),      # P
@@ -183,7 +187,7 @@ class Go2Joystick(Env):
     # brax Env interface
     @property
     def observation_size(self):
-        return {'state': 48, 'privileged_state': 48 + 3 + 3 + 12 + 4 + 4 + 4 + 2 + self.n_dr_priv}
+        return {'state': (48 if self.cfg['obs_linvel'] else 45) * self.cfg['obs_history'], 'privileged_state': 48 + 3 + 3 + 12 + 4 + 4 + 4 + 2 + self.n_dr_priv}
 
     @property
     def action_size(self):
@@ -230,6 +234,8 @@ class Go2Joystick(Env):
             info['dm'] = dm
         if c['dr_kick']:
             info['steps_until_kick'] = t_kick
+        if c['obs_history'] > 1:
+            info['obs_hist'] = jp.zeros((c['obs_history'], 48 if c['obs_linvel'] else 45))
         metrics = {f'reward/{k}': jp.zeros(()) for k in self.scales} | dict(vel_err_xy=jp.zeros(()), yaw_err=jp.zeros(()))
         obs = self._obs(d, info, jp.zeros(4, bool), jp.zeros((4, 2)))
         return State(d, obs, jp.zeros(()), jp.zeros(()), metrics, info)
@@ -334,8 +340,11 @@ class Go2Joystick(Env):
         q = d.qpos[7:] - self.q_home; dq = d.qvel[6:]
         rng, *ks = jax.random.split(info['rng'], 6); info['rng'] = rng
         u = lambda k, x, s: x + (2 * jax.random.uniform(k, x.shape) - 1) * lvl * s  # noqa: E731
-        state = jp.hstack([u(ks[0], lin, n['linvel']), u(ks[1], gyro, n['gyro']), u(ks[2], grav, n['gravity']),
+        state = jp.hstack(([u(ks[0], lin, n['linvel'])] if c['obs_linvel'] else []) +
+                          [u(ks[1], gyro, n['gyro']), u(ks[2], grav, n['gravity']),
                            u(ks[3], q, n['joint_pos']), u(ks[4], dq, n['joint_vel']), info['last_act'], info['command']])
+        if c['obs_history'] > 1:
+            info['obs_hist'] = jp.vstack([state[None], info['obs_hist'][:-1]]); state = info['obs_hist'].ravel()
         priv = jp.hstack([lin, gyro, grav, q, dq, info['last_act'], info['command'], d.qvel[:3], d.qpos[:3] * jp.array([0, 0, 1.]),
                           d.ctrl, contact.astype(jp.float32), info['feet_air_time'], d.geom_xpos[self.feet][:, 2],
                           info['kick'][:2]])

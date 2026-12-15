@@ -1,0 +1,14 @@
+{
+ "file": "media/stills/fail_rough.jpg",
+ "run": "C",
+ "k": 9,
+ "step": 206438400,
+ "test": "B4",
+ "kw": {
+  "kind": "rough",
+  "level": 0.04,
+  "seed": 2
+ },
+ "t": 3.4079999999998463,
+ "fell_t": 3.6599999999998185
+}

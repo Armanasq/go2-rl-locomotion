@@ -1,0 +1,4 @@
+key	reference	URL or identifier	how it was opened or where the repository cites it
+go2-nav-sim	A. Asgharpoor Golroudbari, Go2 Nav Sim, pinned commit 83fcb8558122515fef814be97dc38eadeb45e69c	https://github.com/Armanasq/go2-nav-sim	cited in README.md and CITATION.cff; checked out locally in third_party/
+go2-rl-locomotion	A. Asgharpoor Golroudbari, Go2 RL Locomotion (this repository)	https://github.com/Armanasq/go2-rl-locomotion	CITATION.cff
+mujoco_menagerie unitree_go2	Google DeepMind, MuJoCo Menagerie, unitree_go2 at commit 79a68d43c43bf2a2b281495be4c0fe7759506db2	https://github.com/google-deepmind/mujoco_menagerie	fetched by go2-nav-sim modules/fetch_go2.sh; files and LICENSE read locally

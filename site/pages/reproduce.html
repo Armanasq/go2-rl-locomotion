@@ -1,0 +1,206 @@
+<!-- title: Reproduce -->
+<!-- description: Commands, costs, outputs and known answers for every step from a clean clone of go2-rl-locomotion to the published results. -->
+<article>
+<h1>Reproduce</h1>
+<p class="lede">The evaluation of the four trained policies re-runs on a CPU in under two minutes from the checkpoints in the repository. Each training run takes about 40 minutes (0.62 to 0.67 GPU-hours) on one 12 GB GPU. Every step below names what it writes and the number that tells you it worked.</p>
+
+<h2 id="cost"><span class="n">1</span>Cost and check of each step</h2>
+<p>GPU-hours are from <a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/GPU_LEDGER.md">GPU_LEDGER.md</a>, wall times from the run logs, and the test times from runs made for this page on 15 Dec 2026. Where the table says "not recorded", no file holds the time. CPU work (evaluation, figures, rendering) is not counted as GPU time in the ledger.</p>
+<figure class="table"><figcaption>Steps in the order they depend on each other. The venv, device and outputs of each step are in its section.</figcaption>
+<table>
+<thead><tr><th>Step</th><th class="r">Wall time</th><th class="r">GPU-h</th><th>Known answer</th></tr></thead>
+<tbody>
+<tr><td><a href="#tests">Tests</a></td><td class="r">1 s; 28 s</td><td class="r">0</td><td>6 passed, 1 skipped; 21 passed</td></tr>
+<tr><td><a href="#smoke-train">Training smoke</a></td><td class="r">3.1 to 3.5 min</td><td class="r">0.06 to 0.10</td><td>runs to the end; no NaN, no overflow warning</td></tr>
+<tr><td><a href="#train">One full run</a></td><td class="r">36.9 to 39.9 min</td><td class="r">0.616 to 0.669</td><td>log ends <code>EXIT 0</code> at 206 438 400 steps</td></tr>
+<tr><td><a href="#export">Export and traces</a></td><td class="r">not recorded</td><td class="r">0.025 to 0.03</td><td>numpy against brax ≤ 1e-5; trace ≤ 2 mm at 0.5 s</td></tr>
+<tr><td><a href="#validate">Registered validation</a></td><td class="r">83 s</td><td class="r">0</td><td>module 09 equals module 16's value to 1e-9</td></tr>
+<tr><td><a href="#further">Extra evaluations</a></td><td class="r">not recorded</td><td class="r">0</td><td>module 09 at 0.5 m/s equals module 16's value to 1e-6</td></tr>
+<tr><td><a href="#battery">Battery</a></td><td class="r">see section</td><td class="r">0</td><td>smoke S1 to S5</td></tr>
+<tr><td><a href="#figures">Figures</a>, <a href="#videos">videos</a></td><td class="r">not recorded</td><td class="r">0</td><td>EGL guard passes; ≤ 1280 × 720, ≤ 25 s per video</td></tr>
+<tr><td><a href="#site">Website</a></td><td class="r">under 1 s to build</td><td class="r">0</td><td>build errors 0; <code>BROWSER CHECK PASS</code></td></tr>
+</tbody>
+</table>
+</figure>
+<p>Retraining all of the work is the expensive part. The ledger charges 5.08 GPU-h up to run D, of which 0.47 GPU-h went to the crashed run A attempts and their diagnosis (<a href="failures.html">failures</a>). A reproduction of runs A3, B, C and D alone, with their exports, needs about 2.7 GPU-h.</p>
+
+<h2 id="requirements"><span class="n">2</span>What the results were produced on</h2>
+<figure class="table"><figcaption>Machine and software of the recorded runs. GPU, Warp and CUDA lines are from Warp's start-up banner in <code>runs_C.log</code>; JAX and the visible device from <code>runs/C/config.json</code>; OS and Python read on the same machine and venvs on 15 Dec 2026.</figcaption>
+<table>
+<thead><tr><th>Item</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>GPU</td><td>NVIDIA GeForce RTX 5070, 12 GiB, sm_120 (one GPU, <code>CUDA_VISIBLE_DEVICES=1</code> on a two-GPU machine)</td></tr>
+<tr><td>CUDA, as Warp reports it</td><td>CUDA Toolkit 13.4, Driver 13.5 (the NVIDIA driver package version was not recorded)</td></tr>
+<tr><td>CPU</td><td>24 cores, shared with other users; load average 12.8 to 14.3 during the recorded validation</td></tr>
+<tr><td>OS</td><td>Ubuntu 24.04.5 LTS</td></tr>
+<tr><td>Python</td><td>3.12.3 in both venvs</td></tr>
+<tr><td>Training stack</td><td>jax 0.12.1 with the CUDA 12 plugin, mujoco and mujoco-mjx 4.1.0, mujoco-warp 4.1.0, warp-lang 1.20.1, brax 0.14.2</td></tr>
+<tr><td>Evaluation stack</td><td>mujoco 4.1.0, numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, pillow 13.0.0, pytest 9.2.0</td></tr>
+</tbody>
+</table>
+</figure>
+<p>The README asks for an NVIDIA GPU with about 8 GB free for training. Evaluation needs no GPU. Rendering videos needs an EGL-capable GPU (<a href="#egl">below</a>).</p>
+
+<h2 id="setup"><span class="n">3</span>Setup from a clean clone</h2>
+<pre class="code"><code>git clone https://github.com/Armanasq/go2-rl-locomotion.git &amp;&amp; cd go2-rl-locomotion
+scripts/setup.sh
+python3 -m venv .venv-eval &amp;&amp; .venv-eval/bin/pip install -r requirements-eval.txt
+python3 -m venv .venv-rl &amp;&amp; .venv-rl/bin/pip install -r requirements-rl.txt</code></pre>
+<p><code>scripts/setup.sh</code> fetches go2-nav-sim, which this project builds on and does not copy, into <code>third_party/go2-nav-sim</code>. It reads the commit to check out from <code>paths.py</code>:</p>
+<pre class="code"><code>NAV_SIM_COMMIT = '83fcb8558122515fef814be97dc38eadeb45e69c'</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/paths.py">paths.py</a>, <code>NAV_SIM_COMMIT</code></p>
+<p>The script stops if the checkout is at any other commit. It then runs go2-nav-sim's <code>modules/fetch_go2.sh</code> unless <code>modules/assets/unitree_go2/scene.xml</code> already exists. That script downloads the Unitree Go2 MJCF model, its 16 mesh files and its LICENSE from MuJoCo Menagerie at commit <code>79a68d43c43bf2a2b281495be4c0fe7759506db2</code>. From go2-nav-sim the code uses the model loader, module 09's model-based trot and module 16's evaluation code, imported from <code>third_party/</code> at run time. Check: <code>third_party/go2-nav-sim/.git/HEAD</code> holds the commit above.</p>
+
+<h3 id="two-venvs">Why two environments</h3>
+<p><code>requirements-rl.txt</code> pins all 124 packages of the environment that trained every run, including JAX's CUDA 12 plugin and NVIDIA's CUDA wheels. <code>requirements-eval.txt</code> has six packages. Evaluation runs module 16's own <code>rollout</code> on a numpy forward pass of the exported policy, so the evaluation environment has no JAX and is the kind of environment go2-nav-sim's modules run in (DECISIONS D1). Both pin MuJoCo 4.1.0. The pins came after a mistake: the evaluation venv was first built unpinned, picked up the newest MuJoCo (4.1.0), and broke a go2-nav-sim check written for MuJoCo 3.x. The check was fixed in go2-nav-sim, and both requirement files were pinned (REPORT, self-reported error 20).</p>
+
+<h3 id="env">Environment variables</h3>
+<ul>
+<li><code>GO2_NAV_SIM</code>: path to another go2-nav-sim checkout; default <code>third_party/go2-nav-sim</code>. <code>paths.py</code> exits with a message if <code>modules/m16_learning/learning.py</code> is not there</li>
+<li><code>GO2_RL_PYTHON</code>: the training-venv interpreter that <code>ablate.py</code> calls, on CPU, to export a brax checkpoint that has no <code>.npz</code> yet; default <code>.venv-rl/bin/python</code></li>
+<li><code>XLA_PYTHON_CLIENT_PREALLOCATE=false</code>: JAX otherwise reserves 75 % of GPU memory at start-up, and Warp's 4096- and 8192-env batches then ran out of memory (REPORT, error 12; DECISIONS D3). <code>train.py</code> and <code>export_check.py</code> set it by default; the commands below set it too</li>
+<li><code>MUJOCO_GL=egl</code>: offscreen rendering without a display; <code>analyse.py</code>, <code>render.py</code>, <code>render_saved.py</code>, <code>video_checkpoints.py</code> and <code>dynamics/videos.py</code> set it by default</li>
+<li><code>CUDA_VISIBLE_DEVICES</code>: the recorded runs used <code>1</code>. Set it to your GPU's index, or to the empty string to keep a command on the CPU</li>
+</ul>
+
+<h3 id="egl">The EGL device guard</h3>
+<p>MuJoCo's EGL backend picks its own GPU and ignores <code>CUDA_VISIBLE_DEVICES</code> (DECISIONS D13). Every render therefore calls <code>egl_guard.check()</code> after the first frame. The check reads <code>nvidia-smi</code>'s process table and stops the program unless the process holds a context on GPU index 1 and no other:</p>
+<pre class="code"><code>def check():
+    g = gpus_of(os.getpid())
+    if g != {1}:
+        sys.exit(f'egl_guard: this process renders on GPU(s) {sorted(g)}, not GPU1 only; stopping')
+    return g</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/egl_guard.py">egl_guard.py</a>, <code>check</code></p>
+<div class="remark"><p><span class="label">One-GPU machines</span>The index is fixed at 1, the GPU this work was allowed to use. On a machine with one GPU (index 0) every render stops at this check. Change the set in <code>check()</code> to your device before rendering. Nothing else in the pipeline depends on it.</p></div>
+
+<h2 id="tests"><span class="n">4</span>Tests</h2>
+<pre class="code"><code>.venv-eval/bin/python -m pytest -q
+JAX_PLATFORMS=cpu .venv-rl/bin/python -m pytest -q test_go2_env.py</code></pre>
+<p>The first runs <code>test_m16b.py</code>: the module 09 known answer and P1 to P4 in <code>results.json</code>, with run B's P2 as the one named known miss, and the numpy policy against brax's saved inference outputs for each run that has <code>export_check_vectors.npz</code> (A3, B, C, D). <code>test_go2_env.py</code> needs JAX, so in this venv it is skipped. Run on 15 Dec 2026 with <code>CUDA_VISIBLE_DEVICES=</code>: <code>6 passed, 1 skipped in 0.91s</code>, exit 0.</p>
+<p>The second runs the 21 unit tests of the MDP's reward and cost functions against hand-computed values, the frame rotation against SciPy, and the command sampler, on JAX's CPU backend. Result: <code>21 passed, 1 warning in 28.24s</code>, exit 0. The warning is the known one, brax importing the deprecated JAXopt (REPORT step 2).</p>
+
+<h2 id="smoke-train"><span class="n">5</span>Training smoke run</h2>
+<p>Before runs C, D and Cd we trained the same configuration briefly, with fewer environments. This is the smoke run for C:</p>
+<pre class="code"><code>XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python train.py --name C_smoke --num_timesteps 3000000 \
+    --num_envs 2048 --num_evals 2 --graph_cache_max 2 --env "$(cat smoke/C_env.json)"</code></pre>
+<p>It took 3.1 min (<code>runs_C_smoke.log</code>); D's took 3.2 min and Cd's 3.5 min. Pass criteria, from REPORT step 8: it finishes, every reward term is logged, no NaN, and no Warp overflow warning in the log. Search the log for the word <code>overflow</code>: in step 2 a Warp overflow warning was filtered out of a log, and the blow-up behind it showed only as reward means near 1e15 (REPORT, error 5).</p>
+
+<h2 id="train"><span class="n">6</span>A full training run</h2>
+<pre class="code"><code>XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python train.py --name C --num_timesteps 200000000 \
+    --num_envs 8192 --num_evals 10 --graph_cache_max 2 --env "$(cat smoke/C_env.json)"</code></pre>
+<p>The flags are those stored in <code>runs/C/config.json</code>. Runs A3, B and D differ only in <code>--name</code> and the environment file (<code>smoke/a3_env.json</code>, <code>B_env.json</code>, <code>D_env.json</code>); each file equals the <code>env</code> argument stored in that run's <code>config.json</code>. Seed 0 is the default for every run. The other PPO settings are Playground's Go1 values, stored in <code>config.json</code> under <code>ppo</code>.</p>
+<ul>
+<li><code>--num_evals 10</code> is not only logging cadence. In brax it also sets how often every environment is reset; the registered run A used 21, which halved the reset period (DECISIONS D8)</li>
+<li><code>--graph_cache_max 2</code> caps the CUDA graphs Warp keeps per FFI call. In MJX's default graph mode Warp captures a new graph whenever XLA passes new buffer addresses, which happens after every brax reset, and keeps up to 32, each with its own scratch arrays for 8192 environments. Without the cap, run A ran out of GPU memory at exactly 6 881 280 steps, twice. With it, graphs per call never exceeded 2, and the diagnostic run reached 70 720 steps/s, against 44 895 for Warp's staged mode (DECISIONS D7)</li>
+</ul>
+<p>Wall time was 38.1 min for A3, 36.9 for B, 39.9 for C and 38.0 for D, and each log ends <code>EXIT 0</code>. The last evaluation is at 206 438 400 steps, past the 200 M requested, because brax completes its last epoch. The run writes <code>runs/&lt;name&gt;/config.json</code>, <code>progress.jsonl</code> (every metric, plus XLA memory and Warp graph counts), a <code>ckpt_&lt;steps&gt;.pkl</code> at each evaluation, and <code>final.pkl</code>.</p>
+<p>The DR ablation runs B1, B2 and B3 are started by <code>run_ablation.sh</code>. It trains each with the same flags and stops it after its evaluation at 114 688 000 steps; the three took 1.099 GPU-h in all. Run Cd is C with one checkpoint per epoch:</p>
+<pre class="code"><code>XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python train.py --name Cd --num_timesteps 200000000 \
+    --num_envs 8192 --num_evals 91 --ppo '{"num_resets_per_eval": 1}' --graph_cache_max 2 \
+    --env "$(cat smoke/C_env.json)"</code></pre>
+<p>DECISIONS D16 estimates Cd at about 1.0 GPU-h, C's 0.67 plus 90 evaluations. Its checkpoints must fall at multiples of 2 293 760 steps (PREREG addendum 5). At the time of writing Cd was still training, and the ledger has an entry only for its smoke run.</p>
+
+<h2 id="export"><span class="n">7</span>Export and the GPU-side checks</h2>
+<pre class="code"><code>XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python export_check.py runs/C/final.pkl
+XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python smoke/smoke_sim2sim_trace.py runs/C/final.npz 0.5 0 0
+XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python smoke/smoke_sim2sim_trace.py runs/C/final.npz 0 0.25 0
+XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python smoke/smoke_sim2sim_trace.py runs/C/final.npz 0 0 0.8</code></pre>
+<p><code>export_check.py</code> writes <code>final.npz</code>, the policy as plain arrays, and compares the numpy forward pass with brax's own deterministic inference on 1000 observations. Pass: max |difference| ≤ 1e-5. It pins JAX's matrix-multiply precision to <code>highest</code>, because the GPU default (TF32) gave a 1.0e-3 difference in the first check. The measured values are below.</p>
+<p>Each trace runs the same policy, start and command in the MJX training environment and in the CPU loop the evaluation uses. Pass: base position within 2 mm and joint angles within 0.02 rad over the first 0.5 s. This export-and-trace step cost 0.025 to 0.03 GPU-h per run.</p>
+<figure class="table"><figcaption>Export and trace results, from <code>runs/&lt;name&gt;/export_check.json</code> (<code>max_abs_diff</code>) and <code>results.json</code> (<code>sim2sim_traces</code>, largest of the three commands).</figcaption>
+<table>
+<thead><tr><th>Run</th><th class="r">numpy against brax</th><th class="r">Trace, base <span class="unit">mm</span></th><th class="r">Trace, joints <span class="unit">rad</span></th></tr></thead>
+<tbody>
+<tr><td>A3</td><td class="r">1.14e-6</td><td class="r">0.00070</td><td class="r">1.3e-5</td></tr>
+<tr><td>B</td><td class="r">1.29e-6</td><td class="r">0.0025</td><td class="r">6.8e-5</td></tr>
+<tr><td>C</td><td class="r">1.31e-6</td><td class="r">0.00075</td><td class="r">2.3e-5</td></tr>
+<tr><td>D</td><td class="r">1.24e-6</td><td class="r">0.00078</td><td class="r">2.6e-5</td></tr>
+</tbody>
+</table>
+</figure>
+
+<h2 id="validate"><span class="n">8</span>Registered validation</h2>
+<pre class="code"><code>cp results.json results.stored.json            # keep the published values to compare against
+.venv-eval/bin/python validate.py A3 B C D</code></pre>
+<p><code>validate.py</code> measures P1 to P4 for each named run on CPU MuJoCo with the repository's <code>scene.xml</code>, through module 16's evaluation code, and rewrites <code>results.json</code> with those runs only. Name the four runs. With no arguments it takes every run that has a <code>final.npz</code>, which will include Cd once it is exported.</p>
+<p>The known answer comes first, in the same process. Module 09's controller on module 16's 10 fixed commands must reproduce module 16's stored mean speed error to 1e-9. The recorded value is 0.016446061797238447, against 0.016446061797238665 in go2-nav-sim's <code>modules/m16_learning/results.json</code>. The recorded validation of the four runs took 83 s (<code>t_s</code> in <code>results.json</code>). Expected outcome: A3, C and D pass P1 to P4; B misses P2 with 0.0442 m/s against 0.033, the one known miss (DECISIONS D12). Then run the tests again.</p>
+
+<h2 id="further"><span class="n">9</span>Extra evaluations</h2>
+<pre class="code"><code>.venv-eval/bin/python evaluate.py runs/C/final.npz sweep pushes pushes_wide
+.venv-eval/bin/python extend.py runs/C/final.npz
+.venv-eval/bin/python analyse.py runs/C/final.npz
+.venv-eval/bin/python ablate.py --smoke A3
+.venv-eval/bin/python ablate.py A3 B B1 B2 B3</code></pre>
+<ul>
+<li><code>evaluate.py</code> modes are <code>fixed</code>, <code>sweep</code>, <code>profiles</code>, <code>pushes</code>, <code>pushes_wide</code> and <code>m09</code>; the result goes to <code>runs/&lt;name&gt;/eval_&lt;modes joined by _&gt;.json</code>. Known answer, mode <code>m09</code>: module 09 at 0.016446 m/s</li>
+<li><code>extend.py</code> sweeps vx, vy and turning in place, then turning while walking (PREREG addendum 1), and writes <code>runs/&lt;name&gt;/extend.json</code>. Known answer first: module 09 at (0.5, 0, 0) must give module 16's error for that command to 1e-6. Stored: 0.0024911527010912267 against 0.0024911527010929658</li>
+<li><code>analyse.py</code> makes the step 5 figures (tracking, gait, torque and power, sweep, pushes) and <code>runs/&lt;name&gt;/analyse.json</code>. It also saves <code>profile_traj.npz</code> for <code>render_saved.py</code>, because the evaluation venv has no ffmpeg</li>
+<li><code>ablate.py</code> evaluates each run's checkpoint at 114 688 000 steps (PREREG addendum 2) and writes <code>ablation.json</code>. Its known answers: the module 09 value above, and the model's mass after adding 2 kg to the base, 17.206408 kg against 15.206408 + 2. <code>--smoke</code> runs one policy with fewer cases, end to end in about a minute according to its docstring</li>
+</ul>
+
+<h2 id="battery"><span class="n">10</span>The battery</h2>
+<p>The battery (PREREG addendum 5) evaluates one checkpoint on five tests: B1 a 26 s course, B2 pushes, B3 a command grid, B4 unseen terrain and B5 friction. Results are on <a href="dynamics.html">learning dynamics</a>. Run its smoke test first; it uses the real code and run C's final checkpoint:</p>
+<pre class="code"><code>.venv-eval/bin/python dynamics/smoke_battery.py
+JAX_PLATFORMS=cpu .venv-rl/bin/python dynamics/export_all.py A A3 B C D Cd
+CUDA_VISIBLE_DEVICES= .venv-eval/bin/python dynamics/run_all.py 6 C D A3 A A2 B B1 B2 B3</code></pre>
+<figure class="table"><figcaption>Battery smoke criteria, written before its first run (<code>dynamics/smoke_battery.py</code> docstring), and the stored results (<code>dynamics/smoke_battery.json</code>).</figcaption>
+<table>
+<thead><tr><th>Check</th><th>Independent reference</th><th>Measured</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>S1 standing load, Σ normal force / g</td><td>sum of <code>&lt;inertial mass&gt;</code> read from the MJCF with ElementTree, 15.206408 kg; within 2 %</td><td>15.206475 kg</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>S2a position update</td><td>semi-implicit Euler identity, 1e-12 m</td><td>2.8e-17 m</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>S2b mean x velocity, vx 0.5 segment</td><td>displacement / time, within 0.01 m/s</td><td>0.50190 against 0.50225 m/s</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>S3 terrain contact</td><td>generated height field, zero-size-probe error within 0.1 mm</td><td>largest intercept 7.3e-8 m; 0 ray misses</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>S4</td><td>no NaN, no Python warning (warnings raised as errors)</td><td>no NaN arrays</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>S5 end to end</td><td>course has 8 segments</td><td>8</td><td><span class="pass">PASS</span></td></tr>
+</tbody>
+</table>
+</figure>
+<p>Two criteria differ from the registered ones, and the docstring keeps the history. S2 was refined before the first run: a 50 Hz sample of a periodic gait speed cannot meet the registered 1e-3 m/s, so the tight bound moved to S2a. S3 as registered, which required <code>mj_ray</code> heights within 1 mm, was a <span class="fail">FAIL</span>: 1 of 1200 rays at grid nodes returned 0.0 on the 9 cm step. The cause, found by test, is numerical gaps in <code>mj_ray</code> at cell boundaries. Physics uses collision, not rays, so the check moved to collision geometry. Its first version failed on 4 cm rough terrain at 3.2 mm, and a radius scan showed the error proportional to probe size, a curvature effect that a wrong height field cannot produce; hence the zero-size criterion.</p>
+<p><code>export_all.py</code> converts every <code>ckpt_*.pkl</code> into float32 <code>runs/&lt;run&gt;/np/ckpt_*.npz</code>. <code>run_all.py</code> runs <code>battery.py &lt;ckpt.npz&gt; &lt;out_dir&gt; [tests]</code> on each of them in worker processes, one BLAS thread each, skips checkpoints that already have a <code>summary.json</code>, and writes <code>runs/&lt;run&gt;/battery/&lt;ckpt&gt;/summary.json</code> and <code>B1.npz</code>. The third command is the one running on 15 Dec 2026. With 6 workers it had finished 54 of 73 checkpoints after about 17 min (its log and the process's elapsed time). No total time has been recorded yet.</p>
+
+<h2 id="figures"><span class="n">11</span>Figures</h2>
+<pre class="code"><code>.venv-eval/bin/python smoke/fig_step0.py
+.venv-eval/bin/python smoke/fig_step2.py
+.venv-eval/bin/python smoke/fig_step4.py step4_A_A2_A3_curves A A2 A3
+.venv-eval/bin/python smoke/fig_step5_compare.py
+.venv-eval/bin/python dynamics/figs.py Cd</code></pre>
+<p>The step scripts write <code>figures/step*.png</code> and <code>.svg</code>. <code>fig_step4.py</code> takes the output name and the runs to overlay. <code>fig_step5_compare.py</code> also writes <code>smoke/step5_compare.md</code>. <code>fig_step2.py</code> reruns <code>test_go2_env.py</code> in <code>.venv-rl</code> to collect the hand-checked cases it draws, so that venv must exist. <code>dynamics/figs.py</code> writes <code>figures/dynamics/&lt;run&gt;_&lt;name&gt;</code>, reading only <code>progress.jsonl</code> and the battery output; a second argument selects figures by a comma-separated list of <code>training</code>, <code>reward_terms</code>, <code>capabilities</code>, <code>gait</code>, <code>footfall</code>, <code>grid</code>, <code>terrain</code>, <code>joints</code>, <code>actions</code>, <code>forces</code> and <code>tracking</code>; the default is all of them.</p>
+
+<h2 id="videos"><span class="n">12</span>Videos</h2>
+<pre class="code"><code>.venv-rl/bin/python render_saved.py runs/C/profile_traj.npz
+.venv-rl/bin/python video_checkpoints.py C 5
+.venv-rl/bin/python dynamics/videos.py grid Cd</code></pre>
+<p>All three render on CPU MuJoCo states through EGL and pass the <a href="#egl">guard</a>. They run in <code>.venv-rl</code> because that venv has imageio's bundled ffmpeg; <code>render_saved.py</code> imports no JAX. Frames are chosen by simulated time, not by stride, after the first random-policy video played 1.2 times too fast (REPORT, error 8). <code>render_saved.py</code> always writes to <code>media/</code> (error 22).</p>
+<ul>
+<li><code>video_checkpoints.py</code> reads <code>runs/&lt;run&gt;/ckpt_*.pkl</code>, which are not in the repository, so it needs a retrained run</li>
+<li><code>dynamics/videos.py</code> modes are <code>grid</code>, <code>timelapse</code>, <code>clips</code>, <code>methods</code>, <code>failures</code> and <code>terrain</code>; it writes to <code>media/dynamics/</code> and reads the battery output</li>
+</ul>
+
+<h2 id="site"><span class="n">13</span>The website</h2>
+<pre class="code"><code>python3 site/build.py
+python site/check_browser.py _site /tmp/shots</code></pre>
+<p><code>build.py</code> uses only the standard library. It writes <code>_site/</code>, copies every repository file a page references, and exits non-zero on a missing file or anchor, an image without alt text, unbalanced math, or the site's writing rules. <code>check_browser.py</code> needs Playwright with Chromium. It loads each page at 1440 and 390 px and prints <code>BROWSER CHECK PASS</code> only when there are no console errors, failed requests, KaTeX errors, broken images or horizontal overflow.</p>
+
+<h2 id="contents"><span class="n">14</span>What is in the repository and what is regenerated</h2>
+<figure class="table"><figcaption>From <code>.gitignore</code> and the files in <code>runs/</code>.</figcaption>
+<table>
+<thead><tr><th>Kept in the repository</th><th>Not kept; regenerated</th></tr></thead>
+<tbody>
+<tr><td><code>runs/&lt;name&gt;/final.pkl</code> and <code>final.npz</code> for A3, B, C and D; numpy exports <code>ckpt_*.npz</code> of selected checkpoints; float32 exports of every checkpoint in <code>runs/&lt;name&gt;/np/</code></td><td>intermediate brax checkpoints <code>runs/*/ckpt_*.pkl</code>, by retraining</td></tr>
+<tr><td><code>progress.jsonl</code>, <code>config.json</code>, evaluation JSON and battery output per run; the <code>runs_*.log</code> training logs; <code>results.json</code>, <code>ablation.json</code></td><td><code>third_party/</code> (go2-nav-sim and the Go2 model), by <code>scripts/setup.sh</code></td></tr>
+<tr><td><code>figures/</code>, <code>media/</code>, every smoke script with its output in <code>smoke/</code></td><td><code>.venv-eval/</code>, <code>.venv-rl/</code>, <code>_site/</code>, caches</td></tr>
+</tbody>
+</table>
+</figure>
+<p>From a clean clone, therefore, everything from validation onward runs without a GPU: tests, validation, the extra evaluations (the ablation reads the kept <code>ckpt_00114688000.npz</code> files), the battery on <code>np/</code>, figures and the website. Videos also run, given an EGL device. Retraining, <code>export_all.py</code> and <code>video_checkpoints.py</code> need the intermediate pickles. The export check needs the training venv to load <code>final.pkl</code>, and the traces run the MJX environment on the GPU.</p>
+
+<h2 id="determinism"><span class="n">15</span>What is bitwise reproducible</h2>
+<p><b>CPU evaluation repeats bitwise on this machine.</b> For this page, module 09's rollout at (0.5, 0, 0) was run twice in one process with <code>extend.py</code>'s own function. Both runs gave 0.0024911527010912267, the same value stored in <code>runs/C/extend.json</code> and <code>ablation.json</code> by earlier processes. Values stored by go2-nav-sim's own run differ in the last digits: 1.7e-15 here, and 2.2e-16 for the module 09 known answer. The known-answer tolerances (1e-9 and 1e-6) are set well above that. The cause of the difference was not tested.</p>
+<p><b>GPU simulation is not bitwise reproducible.</b> The same environment run twice on the GPU differed by 4.4e-4 m after 100 steps, which REPORT attributes to Warp's atomic operations (error 4; DECISIONS D6). Changes to the environment are therefore checked by comparing the compiled program (identical StableHLO for reset and step) rather than by comparing rollouts. A retrained run should match the published one in its criteria, not in its parameters.</p>
+<p>Whether a whole training run repeats is being tested by run Cd, which repeats C's algorithm step for step with more checkpoints (DECISIONS D16). PREREG addendum 5 registers the comparison: max |Δparam| between Cd's and C's checkpoints at 22 937 600 steps and at the end, reported without a threshold. That comparison is pending; its result will be on <a href="dynamics.html">learning dynamics</a>.</p>
+
+<h2 id="cite"><span class="n">16</span>Citation and licence</h2>
+<p><code>CITATION.cff</code> describes the software "Go2 RL Locomotion: Learning to Walk from Scratch with PPO on MuJoCo MJX" by Arman Asgharpoor Golroudbari (ORCID 0000-0001-6271-4533). It lists go2-nav-sim as a referenced work and asks users to cite the work and identify the exact revision used. Cite the commit you ran.</p>
+<p>The repository has no LICENSE file, and neither does go2-nav-sim at the pinned commit, so neither states terms of reuse. The Go2 model fetched from MuJoCo Menagerie carries its own LICENSE: a BSD-style licence with Unitree Robotics' copyright notice.</p>
+</article>

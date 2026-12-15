@@ -1,0 +1,7 @@
+{
+ "pkl": "runs/NH_smoke/final.pkl",
+ "npz": "runs/NH_smoke/final.npz",
+ "max_abs_diff": 4.389641421742585e-07,
+ "pass_": true,
+ "action_abs_mean": 0.2172811990592682
+}

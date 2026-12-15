@@ -1,0 +1,632 @@
+<!-- title: Implementation -->
+<!-- description: How the code is organised, how a trained policy travels from the GPU environment to CPU MuJoCo evaluation, and how each part was tested. -->
+<article>
+<h1>Implementation</h1>
+<p class="lede">The code splits at the checkpoint. A JAX environment trains on the GPU, the policy leaves training as plain
+numpy arrays, and every evaluation number is then measured in CPU MuJoCo on the unmodified Menagerie scene, most of them
+through go2-nav-sim's module 16 evaluation code. Each handover between the two sides is tested against an independent
+implementation.</p>
+
+<div class="facts">
+<div><div class="v"><span style="white-space:nowrap">188 304</span> /s</div><div class="k">policy steps, MJX Warp on the repository model, 8192 environments (step 0 benchmark)</div></div>
+<div><div class="v">≤ 1.34e-6</div><div class="k">largest action difference, numpy forward pass against brax inference, runs A3, B, C, Cd, D</div></div>
+<div><div class="v">≤ 0.0025 mm</div><div class="k">base position, GPU environment against CPU MuJoCo over the first 0.5 s, 15 traces</div></div>
+<div><div class="v">38 to 40 min</div><div class="k">wall time of one 206 M-step training run (A3, C, D)</div></div>
+</div>
+
+<h2 id="flow"><span class="n">1</span>Data flow</h2>
+
+<figure class="wide">
+<div style="overflow-x:auto">
+<svg viewBox="0 0 820 590" role="img" aria-labelledby="flow-title" style="width:100%;min-width:700px;height:auto;font-family:var(--sans)">
+<title id="flow-title">Files of the repository and the data passed between them, from training on the GPU to evaluation on the CPU</title>
+<defs>
+<marker id="ah-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1757ac"/></marker>
+</defs>
+<!-- lanes -->
+<rect x="8" y="36" width="224" height="482" rx="8" fill="none" stroke="#dcdcd6"/>
+<rect x="278" y="36" width="224" height="482" rx="8" fill="none" stroke="#dcdcd6"/>
+<rect x="548" y="36" width="264" height="482" rx="8" fill="none" stroke="#dcdcd6"/>
+<text x="120" y="26" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">JAX side (.venv-rl, GPU)</text>
+<text x="390" y="26" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">files in runs/&lt;run&gt;/</text>
+<text x="680" y="26" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">numpy side (CPU MuJoCo, no JAX)</text>
+<!-- JAX side -->
+<g font-size="11.5" fill="#1a1a1a">
+<rect x="20" y="50" width="200" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="120" y="70" text-anchor="middle" font-weight="600">go2_model.py</text>
+<text x="120" y="88" text-anchor="middle" font-size="10.5" fill="#555">Menagerie scene.xml via MjSpec</text>
+<rect x="20" y="130" width="200" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="120" y="150" text-anchor="middle" font-weight="600">go2_env.py</text>
+<text x="120" y="168" text-anchor="middle" font-size="10.5" fill="#555">Go2Joystick: step, reward, DR</text>
+<rect x="20" y="210" width="200" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="120" y="230" text-anchor="middle" font-weight="600">train.py</text>
+<text x="120" y="248" text-anchor="middle" font-size="10.5" fill="#555">brax PPO, 8192 environments</text>
+<rect x="20" y="290" width="200" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="120" y="310" text-anchor="middle" font-weight="600">export_check.py</text>
+<text x="120" y="328" text-anchor="middle" font-size="10.5" fill="#555">policy_np.export, brax check</text>
+<rect x="20" y="370" width="200" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="120" y="390" text-anchor="middle" font-weight="600">dynamics/export_all.py</text>
+<text x="120" y="408" text-anchor="middle" font-size="10.5" fill="#555">every checkpoint, float32</text>
+<rect x="20" y="450" width="200" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="120" y="470" text-anchor="middle" font-weight="600">smoke_sim2sim_trace.py</text>
+<text x="120" y="488" text-anchor="middle" font-size="10.5" fill="#555">smoke/: GPU env against CPU loop</text>
+</g>
+<!-- files -->
+<g font-size="11.5" fill="#1a1a1a">
+<rect x="290" y="210" width="200" height="50" rx="4" fill="#fff" stroke="#555" stroke-dasharray="4 3"/>
+<text x="390" y="230" text-anchor="middle" font-weight="600">ckpt_*.pkl, final.pkl</text>
+<text x="390" y="248" text-anchor="middle" font-size="10.5" fill="#555">normaliser, policy, value</text>
+<rect x="290" y="290" width="200" height="50" rx="4" fill="#fff" stroke="#555" stroke-dasharray="4 3"/>
+<text x="390" y="310" text-anchor="middle" font-weight="600">final.npz</text>
+<text x="390" y="328" text-anchor="middle" font-size="10.5" fill="#555">export_check.json, test vectors</text>
+<rect x="290" y="370" width="200" height="50" rx="4" fill="#fff" stroke="#555" stroke-dasharray="4 3"/>
+<text x="390" y="390" text-anchor="middle" font-weight="600">np/ckpt_*.npz</text>
+<text x="390" y="408" text-anchor="middle" font-size="10.5" fill="#555">one per saved checkpoint</text>
+<rect x="290" y="450" width="200" height="50" rx="4" fill="#fff" stroke="#555" stroke-dasharray="4 3"/>
+<text x="390" y="470" text-anchor="middle" font-weight="600">sim2sim_trace_*.json</text>
+<text x="390" y="488" text-anchor="middle" font-size="10.5" fill="#555">first 0.5 s and 2 s</text>
+</g>
+<!-- numpy side -->
+<g font-size="11.5" fill="#1a1a1a">
+<rect x="560" y="50" width="240" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="680" y="70" text-anchor="middle" font-weight="600">go2-nav-sim at 83fcb85</text>
+<text x="680" y="88" text-anchor="middle" font-size="10.5" fill="#555">third_party/, found by paths.py</text>
+<rect x="560" y="130" width="240" height="64" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="680" y="149" text-anchor="middle" font-weight="600">validate.py, evaluate.py, extend.py,</text>
+<text x="680" y="165" text-anchor="middle" font-weight="600">analyse.py, ablate.py</text>
+<text x="680" y="183" text-anchor="middle" font-size="10.5" fill="#555">module 16 rollout: results.json, eval_*.json</text>
+<rect x="560" y="290" width="240" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="680" y="310" text-anchor="middle" font-weight="600">policy_np.py</text>
+<text x="680" y="328" text-anchor="middle" font-size="10.5" fill="#555">NumpyPolicy, HarnessController</text>
+<rect x="560" y="370" width="240" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="680" y="390" text-anchor="middle" font-weight="600">dynamics/battery.py, terrain.py</text>
+<text x="680" y="408" text-anchor="middle" font-size="10.5" fill="#555">own loop: runs/&lt;run&gt;/battery/</text>
+<rect x="560" y="450" width="240" height="50" rx="4" fill="#fff" stroke="#1a1a1a"/>
+<text x="680" y="470" text-anchor="middle" font-weight="600">render.py, egl_guard.py</text>
+<text x="680" y="488" text-anchor="middle" font-size="10.5" fill="#555">MuJoCo EGL on GPU1: media/</text>
+</g>
+<!-- arrows inside the JAX side -->
+<g stroke="#555" stroke-width="1.4" fill="none" marker-end="url(#ah-grey)">
+<path d="M120,100 V129"/>
+<path d="M120,180 V209"/>
+<path d="M220,235 H289"/>
+<path d="M290,252 L221,300"/>
+<path d="M294,260 L221,380"/>
+<path d="M220,315 H289"/>
+<path d="M220,395 H289"/>
+<path d="M290,330 L221,462"/>
+<path d="M220,475 H289"/>
+<path d="M560,75 H221"/>
+<path d="M680,100 V129"/>
+<path d="M680,290 V195"/>
+<path d="M680,340 V369"/>
+<path d="M680,420 V449"/>
+</g>
+<!-- arrows that cross from training to evaluation -->
+<g stroke="#1757ac" stroke-width="2" fill="none" marker-end="url(#ah-blue)">
+<path d="M490,315 H559"/>
+<path d="M490,395 H559"/>
+<path d="M490,468 H526 V165 H559" stroke-dasharray="5 3"/>
+</g>
+<text x="390" y="68" text-anchor="middle" font-size="10.5" fill="#555">scene.xml and model loader</text>
+<text x="543" y="250" text-anchor="middle" font-size="10.5" fill="#1757ac" transform="rotate(-90 543 250)">P4 traces</text>
+<!-- legend -->
+<g font-size="10.5" fill="#555">
+<rect x="20" y="540" width="26" height="16" rx="3" fill="#fff" stroke="#1a1a1a"/>
+<text x="54" y="552">script or module</text>
+<rect x="170" y="540" width="26" height="16" rx="3" fill="#fff" stroke="#555" stroke-dasharray="4 3"/>
+<text x="204" y="552">file written by a script</text>
+<path d="M360,548 H392" stroke="#1757ac" stroke-width="2" marker-end="url(#ah-blue)"/>
+<text x="400" y="552">file read by the numpy side</text>
+<path d="M590,548 H622" stroke="#555" stroke-width="1.4" marker-end="url(#ah-grey)"/>
+<text x="630" y="552">writes, imports or reads</text>
+</g>
+</svg>
+</div>
+<figcaption>Every box is a file in the repository or in the pinned go2-nav-sim checkout; every arrow is an import or a file
+that one script writes and another reads. The three blue arrows are the only paths from training to evaluation.</figcaption>
+</figure>
+
+<p>Two Python environments keep the halves apart (DECISIONS D1). <code>.venv-rl</code> holds jax 0.12.1, brax 0.14.2 and
+mujoco-mjx and mujoco-warp 4.1.0 (<code>requirements-rl.txt</code>). <code>.venv-eval</code> holds mujoco 4.1.0, numpy 2.5.5
+and no JAX (<code>requirements-eval.txt</code>). We split them because go2-nav-sim's <code>modules/MODULE_SPEC.md</code> tells
+its modules to "Install nothing new", and the evaluation runs on module 16's code. Both environments pin MuJoCo 4.1.0; D1
+would be reversed if the two versions differed.</p>
+
+<p>Only three kinds of file cross from training to evaluation: the final policy as <code>final.npz</code>, every saved
+checkpoint as <code>np/ckpt_*.npz</code> for the learning-dynamics battery, and the GPU-side traces that <code>validate.py</code>
+reads for criterion P4. The numpy side does not import <code>go2_env.py</code>. It rebuilds the 48-number observation and the PD
+law itself (<code>policy_np.observation</code>, <code>HarnessController</code>), so a mismatch between the two
+implementations cannot be shared silently; it shows up in the trace test (<a href="#smoke">smoke tests</a>).</p>
+
+<h2 id="env"><span class="n">2</span>The environment, <code>go2_env.py</code></h2>
+
+<p><code>Go2Joystick</code> is a brax <code>Env</code> on MJX with the Warp backend, built from <code>go2_model.model('repo')</code>:
+the repository's <code>scene.xml</code> with nothing changed (2 ms Euler step, elliptic friction cone, impratio 100, 100
+Newton iterations, every collision geom; DECISIONS D3). All settings live in one dict, <code>DEFAULTS</code>; a run overrides
+them with a JSON string (<code>train.py --env</code>, files <code>smoke/*_env.json</code>), and <code>train.py</code> writes the
+merged dict to <code>runs/&lt;run&gt;/config.json</code>.</p>
+
+<h3 id="step">One policy step</h3>
+
+<p><code>step</code> receives 12 actions in [−1, 1] and sets the joint targets to <code>q_home + 0.5 a</code>. The 20 ms
+control period is divided into five 4 ms PD ticks. Each tick computes the torque once, clips it to the actuator range, and
+holds it for two 2 ms MuJoCo steps. <code>jax.lax.scan</code> runs the ticks and <code>jax.lax.fori_loop</code> the physics
+steps inside a tick, so the ten physics steps of one policy step are one traced program. The constructor derives the counts
+from the model's timestep and asserts that they divide exactly.</p>
+
+<aside class="note">Playground runs the PD law inside every physics step. The 4 ms hold is marked CHANGED in the
+<code>go2_env.py</code> docstring, with the reason: module 16's rollout calls a controller every 4 ms.</aside>
+<p>The 4 ms hold copies module 16's rollout, which calls its controller every 4 ms and holds the torque in between, so the
+policy sees the same actuator in training and in evaluation.</p>
+
+<pre class="code"><code>    def _pd(self, d, target):
+        tau = self.cfg['kp'] * (target - d.qpos[7:]) - self.cfg['kd'] * d.qvel[6:]
+        return jp.clip(tau, self.ctrl_lo, self.ctrl_hi)
+...
+        def tick(d, _):
+            tau = self._pd(d, target)
+            d = d.replace(ctrl=tau)
+            d = jax.lax.fori_loop(0, self.n_hold, lambda i, d_: mjx.step(mx, d_), d)
+            return d, tau
+        d, taus = jax.lax.scan(tick, d0, None, length=self.n_pd)
+        tau = taus[-1]</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/go2_env.py">go2_env.py</a>, <code>Go2Joystick._pd</code> and <code>Go2Joystick.step</code></p>
+
+<p>After the physics, <code>step</code> reads the foot positions and sets a contact flag when a foot centre is below 23 mm
+(foot radius 22 mm plus the geom margin). That threshold reproduces MuJoCo's own contact list exactly (D4). It then computes
+the body-frame velocity, applies module 16's fall test (base below 0.15 m or tilt above 60°, or a non-finite state),
+evaluates the reward, and resamples the command when its exponential timer (mean 5 s) runs out.</p>
+
+<p>The policy observation has 48 numbers: body linear velocity, gyro and gravity direction (3 each), joint angles minus home
+and joint rates (12 each), the last action (12) and the command (3), with Playground's uniform noise. The critic reads 80
+noise-free numbers, one more for each of friction and base mass when those are randomised.</p>
+
+<p>Two observation options in <code>DEFAULTS</code> serve the observation study of DECISIONS D17.
+<code>obs_linvel=False</code> drops the base linear velocity, which hardware without a velocity estimate does not have,
+and leaves 45 numbers. <code>obs_history=H</code> stacks the last H frames, newest first, from a buffer that
+<code>reset</code> fills with zeros. The critic's input is unchanged in both cases. Runs N (no velocity) and NH (no velocity,
+15 frames, 0.3 s) use them; their results are not on this page. The defaults, <code>True</code> and 1, are
+Python-level branches, so the compiled step of every earlier run is unchanged (<a href="#compiled">the HLO test</a>). On the
+numpy side, <code>NumpyPolicy.obs</code> applies the same two options, which <code>policy_np.export</code> stores in the
+<code>.npz</code>, and <code>reset_obs</code> clears the history at the start of each episode. Exports that predate the
+options load with the defaults. <code>export_check.py</code> reads the observation size from the normaliser, so it handles
+45 and 45 × H as it handles 48.</p>
+
+<h3 id="reward">Rewards</h3>
+
+<p>Every reward and cost term is a module-level pure function of arrays: 16 in the registered reward, and two more
+(<code>tracking_lin_vel_fine</code>, <code>tracking_ang_vel_fine</code>) when the scales name them, as in runs C and D. Pure
+functions can be called on hand-built states without an environment, which is how <code>test_go2_env.py</code> checks each
+one. <code>step</code> collects the terms in a dict, multiplies each by its scale, sums them, multiplies by the 20 ms control
+period and clips at 0, Playground's convention. Each scaled term is also stored in <code>metrics</code> under
+<code>reward/&lt;name&gt;</code>; the dict is updated, not replaced, because brax's episode wrapper adds keys of its own
+(REPORT error 6).</p>
+
+<pre class="code"><code>def r_tracking_lin_vel(cmd, v_body, sigma):       # P _reward_tracking_lin_vel; R _reward_tracking_lin_vel
+    return jp.exp(-jp.sum(jp.square(cmd[:2] - v_body[:2])) / sigma)
+...
+        terms = {k: v * self.scales[k] for k, v in terms.items()}
+        reward = jp.clip(sum(terms.values()) * self.dt, 0.0, 1e4)                  # P: clip at 0, times dt</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/go2_env.py">go2_env.py</a>, <code>r_tracking_lin_vel</code> and <code>Go2Joystick.step</code></p>
+
+<p>The weights, kernels and their sources are on the <a href="formulation.html">Formulation</a> page.</p>
+
+<h3 id="dr">Domain randomisation hooks</h3>
+
+<p>Three options, all off by default: <code>dr_friction</code> (foot sliding friction per episode), <code>dr_mass</code>
+(kilograms added to the base per episode) and <code>dr_kick</code> (a horizontal velocity kick of up to
+<code>v_max</code> in a random direction, every <code>t_min</code> to <code>t_max</code> seconds). <code>reset</code> draws the
+episode's values and stores them in <code>state.info</code>. <code>step</code> writes friction and mass into a local copy of the
+MJX model before the physics, so under <code>vmap</code> every environment steps its own model; a kick is added to the base
+velocity when the environment's counter reaches zero.</p>
+
+<pre class="code"><code>        mx = self.mx
+        if c['dr_friction']:
+            mx = mx.replace(geom_friction=mx.geom_friction.at[self.feet, 0].set(info['mu']))
+        if c['dr_mass']:
+            mx = mx.replace(body_mass=mx.body_mass.at[self.base_body].add(info['dm']))</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/go2_env.py">go2_env.py</a>, <code>Go2Joystick.step</code></p>
+
+<p>Each hook was checked against CPU MuJoCo with the same setting before any randomised run (<code>smoke/smoke_step4_dr.py</code>,
+<a href="#smoke">smoke tests</a>).</p>
+
+<h3 id="compiled">What is compiled, and the HLO test</h3>
+
+<p><code>reset</code> and <code>step</code> are JAX functions of the state; the smoke scripts compile them with
+<code>jax.jit</code> (and <code>jax.vmap</code> for batches), and brax's PPO trains on the same two methods. The configuration
+is a Python dict, read while JAX traces the functions. Every <code>if c[...]</code> is therefore decided once, at trace time:
+an option that is off adds no operation and no state field to the compiled program. <code>reset</code> follows the same rule
+for state, creating <code>info['mu']</code>, <code>info['dm']</code> and <code>info['steps_until_kick']</code> only when that
+randomisation is on, and drawing no extra random keys when all of it is off.</p>
+
+<p>That makes an exact test possible. With every new option off, the edited environment must lower to the same StableHLO text
+as the environment frozen at pre-registration (<code>smoke/go2_env_at_prereg.py</code>), after removing source-location
+metadata. A negative control checks that the comparison can fail: <code>dr_mass=(0.0, 0.0)</code> turns the mass branch on
+while adding zero kilograms, and must lower to different text.</p>
+
+<pre class="code"><code>def text(mod, **kw):
+    env = mod.Go2Joystick(**kw); k = jax.random.PRNGKey(0)
+    r = jax.jit(env.reset).lower(k); s = jax.jit(env.reset)(k)
+    st = jax.jit(env.step).lower(s, jp.zeros(12))
+    clean = lambda t: re.sub(r'loc\([^)]*\)|#loc\d*|module @\S+', '', t)
+    return clean(r.as_text()), clean(st.as_text())
+a, b, c = text(E0), text(go2_env), text(go2_env, dr_mass=(0.0, 0.0))</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/smoke/smoke_step4_dr_d0hlo.py">smoke/smoke_step4_dr_d0hlo.py</a></p>
+
+<p>The current record (<a href="smoke/step4_dr_d0hlo.json">smoke/step4_dr_d0hlo.json</a>) has reset and step equal, the step
+text <span style="white-space:nowrap">520 136</span> characters long, and the control different. The test replaced a first version that could not pass on this GPU:
+bitwise-equal rollouts. The registered environment run twice gives base positions 4.4e-4 m apart after 100 steps, because
+Warp's contact and constraint kernels accumulate with atomics (D6). The first HLO run failed for a real reason: the
+randomisation edit had added three unused fields to the state, which changes the compiled program's arguments. They were
+made conditional, and the test has passed since, including the re-runs before runs C and D (REPORT steps 8 and 9). It ran
+again after the <a href="#step">observation options</a> were added, before the D17 queue: the JSON on disk was written at 14:50
+machine time, after the last change to <code>go2_env.py</code> at 14:17, and has <code>D0_pass</code> true.</p>
+
+<p>One buffer size has batch semantics. Warp's contact budget <code>naconmax</code> covers the whole batch, so
+<code>_make_data</code> sets it to 32 × <code>num_envs</code>. Reading it as per-environment was REPORT error 5: 63 of 64
+robots fell through the floor and reward metrics reached 1e15, and the Warp overflow warning that would have shown it had
+been filtered out of the log with grep. Since then a Warp overflow warning in a training log is a kill condition (K2).</p>
+
+<h3 id="memory">GPU memory: Warp's CUDA-graph cache</h3>
+
+<p>Run A died twice of out-of-memory at exactly <span style="white-space:nowrap">6 881 280</span> environment steps, which is 6 brax epochs of 7 training steps of
+8192 × 20 = <span style="white-space:nowrap">163 840</span> steps. XLA's own use stayed between 1.5 and 2.2 GB while Warp failed to allocate 9.4 MB inside the
+physics call (D7). Counting Warp's cached CUDA graphs per FFI callable found the cause. In MJX's default
+<code>GraphMode.WARP</code>, Warp captures a new graph whenever XLA passes new buffer addresses, which here happens after
+every brax reset, and keeps up to 32 of them; each graph keeps its own scratch arrays for 8192 environments.</p>
+
+<figure>
+<img src="figures/site/implementation_warp_graphs.svg" alt="Step plot of CUDA graphs held by the busiest Warp callable against environment steps: without a cap the count rises from 2 to 6 and the run dies at 6.88 million steps; with the cap it stays at 2 past 14 million steps">
+<figcaption>CUDA graphs held by Warp's busiest FFI callable, from the memory accounting <code>train.py</code> writes to
+<code>progress.jsonl</code> (field <code>mem/warp_graphs_max_per_callable</code>), for the two diagnosis runs
+<code>A_memdiag2</code> and <code>A_cap2_diag</code>. Without a cap the count rises by one every <span style="white-space:nowrap">1 146 880</span> steps (one epoch)
+and the run dies capturing the seventh graph. Script: <code>site/figscripts/implementation.py</code>, which first checks
+the step spacing and the crash step against hand arithmetic.</figcaption>
+</figure>
+
+<p>Two fixes were tested past the old crash point: Warp's fixed staging buffers (<code>graph_mode=WARP_STAGED</code>, <span style="white-space:nowrap">44 895</span>
+environment steps/s) and a cap of 2 graphs per callable through Warp's own setter (<span style="white-space:nowrap">70 720</span> steps/s). We chose the cap: it
+keeps the same kernels and physics as every earlier check (D7), and it was <span style="white-space:nowrap">58 %</span> faster. <code>train.py</code> applies it at
+every progress callback.</p>
+
+<pre class="code"><code>    def cap_graphs():   # Warp keeps one CUDA graph per buffer-address set (default up to 32); cap it (DECISIONS D7)
+        if a.graph_cache_max is None:
+            return
+        from warp._src.jax import ffi as wffi
+        for c in list(wffi._FFI_CALLABLE_REGISTRY.values()):
+            if c.graph_cache_max is None or c.graph_cache_max &gt; a.graph_cache_max:
+                c.graph_cache_max = a.graph_cache_max     # Warp's own setter; trims the oldest graphs</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/train.py">train.py</a>, <code>main.cap_graphs</code></p>
+
+<p>With <code>--graph_cache_max 2</code>, the logs of runs A3, C and D never show more than 2 graphs per callable, and XLA's
+peak use is 2215 to 2223 MB. Two more settings are needed for Warp to share the GPU with JAX:
+<code>XLA_PYTHON_CLIENT_PREALLOCATE=false</code> (JAX preallocates <span style="white-space:nowrap">75 %</span> of the GPU otherwise, and the first 4096- and
+8192-environment benchmarks died of it; REPORT error 12), which <code>train.py</code> sets by default, and the
+<code>naconmax</code> sizing above. The crashes, diagnosis runs and smoke work between them took 0.47 GPU-hours of the 3.0
+registered (<code>GPU_LEDGER.md</code>).</p>
+
+<h2 id="export"><span class="n">3</span>From checkpoint to numpy</h2>
+
+<p><code>train.py</code> pickles the normaliser, policy and value parameters at every evaluation
+(<code>ckpt_&lt;steps&gt;.pkl</code>) and at the end (<code>final.pkl</code>), with the network sizes and the environment
+config. <code>policy_np.export</code> unpickles one in <code>.venv-rl</code> and writes plain arrays: the observation mean and
+standard deviation, the four layers' weights and biases, and the PD constants the policy was trained with.</p>
+
+<pre class="code"><code>    norm, pol = ck['params'][0], ck['params'][1]['params']
+    arrs = dict(mean=np.asarray(norm.mean['state'], dtype), std=np.asarray(norm.std['state'], dtype))
+    for i in range(4):
+        arrs[f'W{i}'] = np.asarray(pol[f'hidden_{i}']['kernel'], dtype); arrs[f'b{i}'] = np.asarray(pol[f'hidden_{i}']['bias'], dtype)</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/policy_np.py">policy_np.py</a>, <code>export</code></p>
+
+<p>The forward pass in numpy is brax 0.14.2's policy network read off its source: normalise, three swish layers (512, 256,
+128), a linear layer with 24 outputs, and the tanh of the first 12, which is the deterministic action. The other 12 outputs parameterise the standard deviation; on the numpy side only the
+battery reads them, to log the policy's standard deviation.</p>
+
+<pre class="code"><code>    def __call__(self, obs):
+        h = (np.asarray(obs, np.float64) - self.mean) / self.std
+        for i in range(3):
+            z = h @ self.W[i] + self.b[i]
+            h = z / (1.0 + np.exp(-z))
+        y = h @ self.W[3] + self.b[3]
+        return np.tanh(y[..., :12])</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/policy_np.py">policy_np.py</a>, <code>NumpyPolicy.__call__</code></p>
+
+<p><code>export_check.py</code> compares this against brax's own <code>make_inference_fn(deterministic=True)</code> on 1000
+observations drawn around the normaliser's statistics. The criterion is a largest absolute difference of 1e-5. The first run
+failed at 1.0e-3. The cause, found by test, was brax's inference on the GPU using TF32 matrix multiplies: the same check gave
+7.8e-7 on CPU JAX and 5.7e-7 on the GPU at <code>highest</code> precision, so <code>export_check.py</code> now pins
+<code>JAX_DEFAULT_MATMUL_PRECISION=highest</code>. The script also saves 64 observations and brax's actions to
+<code>export_check_vectors.npz</code>, so <code>test_m16b.py</code> can repeat the comparison in <code>.venv-eval</code>
+without JAX.</p>
+
+<p><code>HarnessController</code> is the adapter that module 16's <code>rollout</code> calls every 4 ms with module 16's own
+42-number observation. It takes only the command from that observation (<code>o[34:37]</code>), rebuilds the policy's
+observation from the MuJoCo state with <code>NumpyPolicy.obs</code> on every fifth call (20 ms), returns the PD torque on
+every call, and starts a new episode, history included, when the rollout resets the simulation time to zero.</p>
+
+<p><code>dynamics/export_all.py</code> exports every checkpoint of a run for the learning-dynamics battery, as float32 and
+compressed (<code>runs/&lt;run&gt;/np/ckpt_*.npz</code>). The parameters are float32 in training.</p>
+
+<h2 id="eval"><span class="n">4</span>Evaluation code</h2>
+
+<p>Every script in this section runs on CPU MuJoCo with the repository's scene and a deterministic policy. The first five
+call module 16's own functions, imported from go2-nav-sim's <code>modules/m16_learning/validate.py</code> by file path (module
+09 also has a <code>validate.py</code>, and the first version imported that one by mistake). The battery replaces module 16's
+rollout with its own loop because it logs at 250 Hz and adds terrain; it keeps the same timing (policy every 20 ms, PD every
+4 ms, 2 ms steps) and the same fall thresholds.</p>
+
+<figure class="table"><figcaption>Evaluation scripts, what they measure, and where their results go.</figcaption>
+<table>
+<thead><tr><th>Script</th><th>Measures</th><th>From module 16</th><th>Writes</th></tr></thead>
+<tbody>
+<tr><td><code>validate.py</code></td><td>P1 to P4 for every run with a <code>final.npz</code>; module 09 known answer first; reads the P4 traces</td><td><code>evaluate</code>, <code>summarise</code>, <code>profile_falls</code>, <code>EVAL_CMDS</code>, <code>SW_CMDS</code>, <code>MUS</code>, <code>results.json</code></td><td><code>results.json</code>; given run names, it keeps the other runs' earlier rows</td></tr>
+<tr><td><code>evaluate.py</code></td><td>one policy: fixed commands, friction sweep, random profiles, lateral pushes, module 09</td><td>the same</td><td><code>runs/&lt;run&gt;/eval_&lt;modes&gt;.json</code></td></tr>
+<tr><td><code>extend.py</code></td><td>forward, lateral and yaw command sweeps and walk-and-turn paths (PREREG addendum 1)</td><td><code>rollout</code>, <code>rate_limited</code>, module 09 expert</td><td><code>runs/&lt;run&gt;/extend.json</code>, <code>figures/step7_*</code></td></tr>
+<tr><td><code>analyse.py</code></td><td>40 s chained profile: tracking, gait, torque and power, standing height</td><td><code>rollout</code>, <code>evaluate</code></td><td><code>runs/&lt;run&gt;/analyse.json</code>, <code>profile_traj.npz</code>, <code>figures/step5_*</code></td></tr>
+<tr><td><code>ablate.py</code></td><td>the <span style="white-space:nowrap">114 688 000</span>-step checkpoints of A3, B and B1 to B3 (PREREG addendum 2)</td><td>through <code>evaluate.py</code></td><td><code>ablation.json</code></td></tr>
+<tr class="sep"><td><code>dynamics/battery.py</code></td><td>B1 course, B2 pushes, B3 command grid, B4 unseen terrain, B5 friction (PREREG addendum 5)</td><td>nothing; own loop on <code>go2_model.model('repo')</code></td><td><code>runs/&lt;run&gt;/battery/&lt;ckpt&gt;/summary.json</code>, <code>B1.npz</code></td></tr>
+<tr><td><code>dynamics/terrain.py</code></td><td>height fields that replace the floor: rough, slope, step; 2 cm grid</td><td>nothing</td><td>models in memory</td></tr>
+<tr><td><code>dynamics/run_all.py</code></td><td>the battery on every exported checkpoint, in worker processes with one BLAS thread each</td><td>nothing</td><td>skips checkpoints already done</td></tr>
+</tbody></table></figure>
+
+<p>The battery counts a foot in stance when its normal force exceeds 1 N, read with <code>mj_contactForce</code>. Training's
+contact flag is contact existence (<a href="#step">one policy step</a>). The two differ by design: <span style="white-space:nowrap">11.5 %</span> of the contacts MuJoCo lists on module 09's
+trot carry 0 N (D4), and gait statistics need the loaded ones. Results of these scripts are on the
+<a href="results.html">Results</a> and <a href="dynamics.html">Learning dynamics</a> pages.</p>
+
+<h2 id="render"><span class="n">5</span>Rendering</h2>
+
+<p><code>render.render_qpos</code> replays a recorded <code>qpos</code> sequence with MuJoCo's offscreen renderer
+(<code>MUJOCO_GL=egl</code>), writes H.264 MP4 through imageio-ffmpeg's bundled ffmpeg and an optional small GIF, and
+asserts the limits of go2-nav-sim's module spec (at most 1280 × 720 and 25 s). Frames are chosen by simulated time, not by
+stride; the first random-policy video played 1.2 times too fast because of a stride (REPORT error 8). Its callers:</p>
+<ul>
+<li><code>render_saved.py</code>: renders the <code>profile_traj.npz</code> that <code>analyse.py</code> saves, in a separate
+process, and always writes to <code>media/</code> (REPORT error 22)</li>
+<li><code>video_checkpoints.py</code>: several checkpoints of one run, 5 s each (stand, 0.5 m/s forward, 0.8 rad/s turn), with
+the same observation and 4 ms torque hold as <code>HarnessController</code></li>
+</ul>
+<p><code>dynamics/videos.py</code> has its own renderer class for the battery videos, and <code>dynamics/stills.py</code>
+renders the site's still images; both call the same guard.</p>
+
+<p><code>egl_guard.check</code> runs after the first frame. It reads <code>nvidia-smi</code>'s process table and stops the
+program if this process holds a context on any GPU other than GPU1. <code>CUDA_VISIBLE_DEVICES</code> does not govern EGL,
+and renders before the guard existed were not checked at the time (REPORT error 16, D13). GPU1 is this machine's choice: on
+another machine, <code>EGL_GUARD_GPU</code> names a different index, or <code>off</code> turns the guard off.</p>
+
+<h2 id="nav-sim"><span class="n">6</span>go2-nav-sim as a pinned dependency</h2>
+
+<p>This repository builds on <a href="https://github.com/Armanasq/go2-nav-sim/tree/83fcb8558122515fef814be97dc38eadeb45e69c">go2-nav-sim</a>
+and copies none of its code. From it come the Go2 model loader, the pinned MuJoCo Menagerie Go2 model, module 09's
+model-based trot and module 16's evaluation code. <code>paths.py</code> names the commit, and every script that needs
+go2-nav-sim imports <code>MODULES</code> from there; it stops with a message if module 16's <code>learning.py</code> is not
+found.</p>
+
+<pre class="code"><code>NAV_SIM_COMMIT = '83fcb8558122515fef814be97dc38eadeb45e69c'
+NAV_SIM = pathlib.Path(os.environ.get('GO2_NAV_SIM', REPO / 'third_party' / 'go2-nav-sim')).resolve()
+MODULES = NAV_SIM / 'modules'</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/paths.py">paths.py</a></p>
+
+<p><code>scripts/setup.sh</code> reads the SHA from <code>paths.py</code>, fetches that single commit into
+<code>third_party/go2-nav-sim</code>, exits with an error if the checkout's <code>HEAD</code> is not that SHA, and fetches the
+Menagerie model with go2-nav-sim's own <code>modules/fetch_go2.sh</code>. A change in go2-nav-sim therefore reaches this
+repository only when <code>NAV_SIM_COMMIT</code> changes, or when <code>GO2_NAV_SIM</code> points to another checkout.</p>
+
+<p>The repository records two reasons for keeping the projects apart. <code>evaluate.py</code> imports module 16's
+<code>evaluate</code>, <code>summarise</code> and command lists instead of copying them, so the numbers are comparable with
+module 09, DAgger and CEM in module 16's <code>results.json</code>. And go2-nav-sim's module venv may not install anything new,
+while training needs JAX (D1). Pinning has a recorded reason of its own: the evaluation venv was first built unpinned, pulled
+the newest MuJoCo (4.1.0) and broke go2-nav-sim module 03's RK4-order check (REPORT error 20), so both of this repository's
+environments are now pinned as well. Inside go2-nav-sim's curriculum this work is called module 16b.</p>
+
+<p>Before any RL number was trusted, module 16's own <code>validate.py --quick</code> was re-run on the rebuilt module venv
+and reproduced all 22 of its re-measured keys, including module 09's mean speed error of 0.016446 m/s
+(<code>smoke/m16_quick_rerun_2026-12-15.json</code>, REPORT step 0). <code>validate.py</code> repeats the module 09 check in
+the same process as every evaluation.</p>
+
+<h2 id="tests"><span class="n">7</span>Testing</h2>
+
+<h3 id="unit">Unit tests</h3>
+
+<p>Two test files, one per environment. We ran both again while writing this page, with no GPU visible:</p>
+
+<pre class="code"><code>CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu .venv-rl/bin/python -m pytest -q -p no:cacheprovider test_go2_env.py
+CUDA_VISIBLE_DEVICES= .venv-eval/bin/python -m pytest -q -p no:cacheprovider test_m16b.py</code></pre>
+
+<p><code>test_go2_env.py</code>: 22 passed in 52 s, with one warning, a <code>DeprecationWarning</code> raised when the
+<code>jaxopt</code> package is imported (it is no longer maintained); it comes from the import, not from code under test. The
+file checks every reward term on a hand-built state against a value worked out by hand in the comment beside it (18 cases
+for the registered terms, 2 for the fine kernel of run C), <code>quat_rotate_inv</code> against SciPy's
+<code>Rotation</code> on 20 random quaternions, the fall thresholds on either side of 0.15 m and 60°, the command sampler's
+keep and zero frequencies over 4000 keys, and run D's turn-in-place fraction against the hand value 0.16594 over <span style="white-space:nowrap">200 000</span>
+keys. The 22nd test covers the <a href="#step">observation options</a>: sizes 48, 45, 135 and 96 against hand values,
+the critic size unchanged, older frames zero at reset, and the newest frame first after one step.</p>
+
+<p><code>test_m16b.py</code>: 25 passed in 1.6 s. It checks that <code>results.json</code> passes the module 09 known
+answer, and that the set of failed PREREG checks equals <code>KNOWN_MISSES</code> exactly (only run B's P2). One test per
+<code>export_check_vectors.npz</code> checks that the numpy policy reproduces the brax actions stored by
+<code>export_check.py</code> to 1e-5 (7 files: A3, B, C, Cd, D and the smoke runs of N and NH). One test per sim-to-sim trace
+record, <code>test_observation_matches_gpu_env</code>, reads the adapter-against-GPU observation difference
+<code>A1_obs0_maxdiff</code> and requires 1e-5 (16 records). The test reads records; it does not run the GPU. The
+parametrisation grows with the run directories: the same file collected fewer tests before Cd and the N and NH smoke runs
+existed. Its filter skips directories whose names contain <code>_smoke</code>, which leaves <code>smoke_train</code>'s one
+trace in.</p>
+
+<h3 id="smoke">Smoke tests and their known answers</h3>
+
+<p>Each check below compares against something other than this repository's own code, with a pass criterion that the
+script's docstring or REPORT records as written before the run. Every failure in the table has a cause found by a further
+test, named in the result column or in REPORT; failures are listed as failures, next to the fix.</p>
+
+<figure class="table wide"><figcaption>Smoke tests of the physics, the environment and the policy path. Sources: the JSON
+named in each row; REPORT steps 1, 2, 4 and the export section for the history.</figcaption>
+<table>
+<thead><tr><th>Check</th><th>Script, output</th><th>Independent known answer</th><th>Criterion</th><th>Measured</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Total mass</td><td><code>smoke_step1_cpu.py</code>, <code>step1_cpu.json</code></td><td>hand sum of the 13 body masses</td><td>equal</td><td class="r">15.206408 kg</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>Warp against CPU MuJoCo, repo model, 1 s (C3)</td><td><code>smoke_step1_mjx.py</code>, <code>step1_mjx.json</code></td><td>CPU MuJoCo, float64</td><td>2 mm, 0.02 rad</td><td class="r">0.00055 mm, 6.5e-6 rad</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>The same on the cheap 'train' model, 4 solver iterations (C1)</td><td>the same</td><td>the same</td><td>the same</td><td class="r">2.65 mm</td><td><span class="fail">FAIL</span>; at 50 iterations 8.8e-5 mm: unconverged solver</td></tr>
+<tr><td>Environment, action 0, 5 s (E1)</td><td><code>smoke_step2_env.py</code>, <code>step2_env.json</code></td><td>CPU MuJoCo trace with the 4 ms PD hold</td><td>base height 1 mm</td><td class="r">0.0016 mm</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>Termination wiring (E2e)</td><td><code>smoke_step2_termination.py</code></td><td>states built to be fallen: rolled 90°, base at 0.12 m</td><td>done after 1 step; upright not done</td><td class="r">as required</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>Contact flag</td><td><code>smoke_step2_contact.py</code>, <code>step2_contact.json</code></td><td>normal force above 1 N on module 09's trot</td><td><span style="white-space:nowrap">95 %</span> agreement</td><td class="r"><span style="white-space:nowrap">92.4 %</span></td><td><span class="fail">FAIL</span> as written; the flag equals MuJoCo's contact list (D4)</td></tr>
+<tr><td>Friction randomisation (D1)</td><td><code>smoke_step4_dr.py</code>, <code>step4_dr.json</code></td><td>CPU MuJoCo, same friction, 1 m/s sideways slide</td><td>2 mm after 0.5 s</td><td class="r">0.0006 mm (μ 0.1), 0.0026 mm (μ 1.0)</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>Mass randomisation (D2)</td><td>the same</td><td>CPU MuJoCo with 2 kg added to the base</td><td>1 mm after 2 s</td><td class="r">0.0006 mm</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>Kicks (D3)</td><td>the same</td><td>the configured law</td><td>intervals 1 to 3 s, at most 1.5 m/s</td><td class="r">gaps 1.04 to 3.00 s, largest 1.498 m/s</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>Randomisation off equals the registered MDP</td><td><code>smoke_step4_dr_d0hlo.py</code></td><td>the environment frozen at pre-registration, plus a negative control</td><td>identical StableHLO</td><td class="r">equal; control differs</td><td><span class="pass">PASS</span> (bitwise form: <span class="fail">FAIL</span>, see <a href="#compiled">the HLO test</a>)</td></tr>
+<tr class="sep"><td>Numpy policy against brax</td><td><code>export_check.py</code>, <code>runs/&lt;run&gt;/export_check.json</code></td><td>brax <code>make_inference_fn</code>, 1000 observations</td><td>1e-5</td><td class="r">1.14e-6 to 1.34e-6</td><td><span class="pass">PASS</span> (first run: <span class="fail">FAIL</span>, TF32)</td></tr>
+<tr><td>GPU environment against the CPU loop (A1, A2)</td><td><code>smoke_sim2sim_trace.py</code>, <code>sim2sim_trace_*.json</code></td><td>CPU MuJoCo, float64, the adapter's observation and torque hold</td><td>observation 1e-5; 0.5 s: 2 mm, 0.02 rad</td><td class="r">1.2e-8; 0.0025 mm, 6.8e-5 rad</td><td><span class="pass">PASS</span>, 15 of 15</td></tr>
+<tr><td>Module 09 in <code>validate.py</code></td><td><code>results.json</code>, <code>known_answer_m09</code></td><td>module 16's <code>results.json</code>, <code>m09_eval</code></td><td>1e-9</td><td class="r">difference 2.2e-16</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>Module 09 at (0.5, 0, 0) in <code>extend.py</code> and <code>ablate.py</code></td><td><code>runs/&lt;run&gt;/extend.json</code>, <code>ablation.json</code></td><td>module 16's <code>results.json</code>, row 3 of <code>m09_eval</code></td><td>1e-6</td><td class="r">difference 1.7e-15</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>Base mass after +2 kg in <code>ablate.py</code></td><td><code>ablation.json</code></td><td>15.206408 + 2 kg</td><td>equal</td><td class="r">17.206408 kg</td><td><span class="pass">PASS</span></td></tr>
+</tbody></table></figure>
+
+<p>The 15 traces are three commands, (0.5, 0, 0), (0, 0.25, 0) and (0, 0, 0.8), for each of runs A3, B, C, Cd and D (Cd
+repeats C with a different reset schedule, D17): the same
+deterministic policy from the same start, once in the MJX environment (float32, GPU) and once in a CPU MuJoCo loop that uses
+<code>policy_np.observation</code> and the 4 ms hold exactly as <code>HarnessController</code> does. The largest value per run:</p>
+
+<figure class="table"><figcaption>GPU against CPU over the first 0.5 s (criterion P4) and over 2 s (no threshold), largest of
+the three commands. Source: <code>runs/&lt;run&gt;/sim2sim_trace_*.json</code>.</figcaption>
+<table>
+<thead><tr><th>Run</th><th class="r">0.5 s base <span class="unit">mm</span></th><th class="r">0.5 s joint <span class="unit">rad</span></th><th class="r">2 s base <span class="unit">mm</span></th><th class="r">2 s joint <span class="unit">rad</span></th></tr></thead>
+<tbody>
+<tr><td>A3</td><td class="r">0.00070</td><td class="r">1.3e-5</td><td class="r">0.012</td><td class="r">3.9e-4</td></tr>
+<tr><td>B</td><td class="r">0.0025</td><td class="r">6.8e-5</td><td class="r">0.125</td><td class="r">1.5e-3</td></tr>
+<tr><td>C</td><td class="r">0.00075</td><td class="r">2.3e-5</td><td class="r">0.0048</td><td class="r">1.4e-4</td></tr>
+<tr><td>Cd</td><td class="r">0.00048</td><td class="r">9.3e-6</td><td class="r">0.0017</td><td class="r">2.8e-5</td></tr>
+<tr><td>D</td><td class="r">0.00078</td><td class="r">2.6e-5</td><td class="r">0.0052</td><td class="r">1.1e-4</td></tr>
+</tbody></table></figure>
+
+<p>The window is short on purpose: a closed loop amplifies differences, so only the first 0.5 s is a fair known answer
+(<code>smoke/smoke_sim2sim_trace.py</code> docstring). Over 2 s the base positions still agree to 0.125 mm or better.</p>
+
+<h3 id="battery-smoke">The battery smoke test</h3>
+
+<p><code>dynamics/smoke_battery.py</code> runs the battery's real code on run C's final checkpoint, a small amount of each
+test, with Python warnings turned into errors. Its criteria and its history are in its docstring; the numbers below are from
+<a href="dynamics/smoke_battery.json">dynamics/smoke_battery.json</a>, where every check passes.</p>
+
+<figure class="table wide"><figcaption>Battery smoke checks S1 to S6. Source: <code>dynamics/smoke_battery.json</code>.</figcaption>
+<table>
+<thead><tr><th>Check</th><th>Independent known answer</th><th>Criterion</th><th>Measured</th></tr></thead>
+<tbody>
+<tr><td>S1 standing load, 1 to 2 s of the course</td><td>total mass read from the MJCF with ElementTree, 15.206408 kg</td><td><span style="white-space:nowrap">2 %</span></td><td class="r">foot forces / g = 15.20647 kg</td></tr>
+<tr><td>S2a velocity frame</td><td>MuJoCo's semi-implicit Euler identity, position step = h × new velocity</td><td>1e-12 m over 500 steps</td><td class="r">2.8e-17 m</td></tr>
+<tr><td>S2b logged velocity, 3 to 6 s at 0.5 m/s</td><td>displacement / time</td><td>0.01 m/s</td><td class="r">0.50190 against 0.50225 m/s</td></tr>
+<tr><td>S3 terrain contact</td><td>penetration 0.2 r / √(1 + |∇H|²) of a sphere set into the height field</td><td>zero-size intercept 0.1 mm</td><td class="r">largest 7.3e-8 m (slope 15°)</td></tr>
+<tr><td>S4 logged arrays</td><td>none needed</td><td>no NaN, no warning</td><td class="r">no NaN; warnings raised as errors, none raised</td></tr>
+<tr><td>S5 end to end</td><td>the course has 8 segments</td><td>8 segments, each with tracking or a fall time</td><td class="r">8, no fall</td></tr>
+<tr><td>S6 friction test B5 reaches the contact</td><td>MuJoCo's contact-parameter mixing: with unequal priority the higher-priority geom's friction is used, and the feet have priority 1</td><td>every foot contact in a 0.4 s stand reports the μ that B5 set</td><td class="r">0.25, 0.5, 1.0 read back exactly</td></tr>
+</tbody></table></figure>
+
+<p>S3 is the third version of its check, and both earlier versions failed:</p>
+<ul>
+<li>The registered check cast <code>mj_ray</code> at grid nodes and required 1 mm. One of 1200 exact-node rays returned 0.0
+on the 9 cm step, and rays 1e-9 m off the nodes missed along whole columns. A test found numerical gaps in
+<code>mj_ray</code> at cell boundaries. Physics uses collision, not rays, so the check moved to the collision geometry; ray
+misses are still counted (0 in the current record)</li>
+<li>The second check placed a 1 cm sphere and required 0.5 mm. Slopes and the step passed; the 4 cm rough terrain failed at
+3.2 mm. A radius scan at 10, 3 and 1 mm gave an error of 1.974 times the penetration at every radius, proportional to the
+probe size. A wrong height field would give an offset that does not depend on the probe, so the criterion became the
+intercept of a linear fit in the radius, the zero-size probe</li>
+</ul>
+<p>S2b was refined before its first run from the registered 1e-3 m/s, because 50 Hz samples of a gait-periodic speed cannot
+meet it; S2a carries the precise part of the check. The S5 record also gives the gait label per segment: no stepping while
+standing, trot on five segments, and "irregular" on the 0.4 m/s lateral segment.</p>
+
+<p>S6 and a terrain-seed smoke test were added after two defects in the battery were found while the site's pages were
+checked (DECISIONS D18). The first version of test B5 set the floor's friction. The feet have the higher priority, so every
+contact used the feet's μ 0.8 and B5 tested nothing; B5 now sets the foot friction, as module 16 does. The slope terrain
+had no seed term, so its five seeds were one run; <code>terrain.py</code>'s <code>TERRAIN_VERSION</code> 2 moves the foot of
+the slope with the seed, as the step edge already moved. <code>dynamics/smoke_terrain_seeds.py</code> checks this against
+hand values (<a href="dynamics/smoke_terrain_seeds.json">smoke_terrain_seeds.json</a>, all PASS): no two of the five seeds
+give the same field for any terrain (T1), the 10° slope at seed 4 is 0.21159 m high at x = 2 m, which is 1.2 tan 10° (T2),
+and the 6 cm step at seed 2 is 0 at x = 1.14 m and 0.06 m at x = 1.16 m (T3). D18 records that B5 and B4 were rerun for every
+checkpoint.</p>
+
+<h3 id="test-gaps">Gaps found while writing this page</h3>
+
+<div class="remark error"><p><span class="label">Not covered as documented</span>Two places where a document and the
+files disagree, and one limit of what the tests can show, found while checking this page. A third, a test that
+<code>test_m16b.py</code>'s docstring promised but the file lacked, has since been added (<a href="#unit">unit tests</a>).</p></div>
+<ul>
+<li>The docstring of <code>policy_np.export</code> says float32 storage was checked as lossless "REPORT step 10". REPORT.md has
+no step 10, so the check behind the float32 checkpoints of the battery is not recorded where it is cited</li>
+<li>DECISIONS D7 gives the graph count rising at 0, 2.6, 3.6, 4.9 and 5.9 M steps. The <code>A_memdiag2</code> log records the
+rises at 2.46, 3.60, 4.75 and 5.90 M steps (<a href="#memory">the figure above</a>); the cause and the fix do not depend on the difference</li>
+<li>GPU rollouts are not bitwise reproducible on this stack (4.4e-4 m between two runs of the same environment), so no test
+can show that two GPU training runs are identical; the HLO test shows that two programs are</li>
+</ul>
+
+<h2 id="throughput"><span class="n">8</span>Throughput and cost</h2>
+
+<p>The stack was chosen by measurement before any training (<code>bench_throughput.py</code>, REPORT step 0, D3). Each
+configuration ran 50 policy steps of a PD hold with random offsets and reports the lowest base height and
+whether the state stayed finite, so that a rollout that blew up cannot count as fast. GPU numbers are from fresh processes on GPU1, an RTX 5070 with 12 GB.</p>
+
+<figure class="table"><figcaption>Policy steps per second (20 ms of simulated time each) at 8192 environments, or 16 CPU
+processes. Sources: <code>smoke/step0_throughput_fresh.jsonl</code>, <code>smoke/step0_throughput.log</code>.</figcaption>
+<table>
+<thead><tr><th>Stack</th><th>Model</th><th class="r">Policy steps <span class="unit">/s</span></th></tr></thead>
+<tbody>
+<tr><td>MJX, JAX backend</td><td>'train'</td><td class="r"><span style="white-space:nowrap">154 706</span></td></tr>
+<tr><td>MJX, JAX backend</td><td>repo</td><td>cannot load: cylinder-box collisions not implemented</td></tr>
+<tr><td>MJX, Warp backend</td><td>'train'</td><td class="r"><span style="white-space:nowrap">196 847</span></td></tr>
+<tr class="hl"><td>MJX, Warp backend</td><td>repo</td><td class="r"><span style="white-space:nowrap">188 304</span></td></tr>
+<tr><td>CPU MuJoCo, 16 processes</td><td>repo</td><td class="r"><span style="white-space:nowrap">16 819</span></td></tr>
+<tr><td>CPU MuJoCo, 16 processes</td><td>'train'</td><td class="r"><span style="white-space:nowrap">46 175</span></td></tr>
+</tbody></table></figure>
+
+<p>Warp on the unmodified model runs at 11.2 times the CPU rate on the same model and <span style="white-space:nowrap">4.3 %</span> below Warp on the cheap model, and
+it removes the 23.1 mm difference between the two models on a 1 s rollout (<code>smoke/step1_mjx.json</code>). The CPU rows
+ran on a machine shared with other users, at 1-minute load averages of 27.8 and 32.4. The full benchmark log carries <span style="white-space:nowrap">98 508</span>
+Warp warnings "solver iterations limit reached - please increase iterations beyond 4". All of them come from the runs on the
+'train' model, which has 4 solver iterations; the repo-model runs print none. This is the same non-convergence that check C1
+found.</p>
+
+<figure class="wide">
+<img src="figures/step0_throughput.svg" alt="Left: policy steps per second against parallel environments on GPU1 for MJX JAX and Warp on the train and repo models, log scale, with failed configurations marked. Right: CPU MuJoCo policy steps per second against processes">
+<figcaption>Step 0 throughput. Left, MJX on GPU1 against batch size. Crosses are configurations that failed in the first
+combined run: MJX-JAX cannot load the repo model, and Warp on the repo model at 4096 and 8192 environments ran out of memory
+because JAX had preallocated the GPU. Open markers are fresh-process reruns, including the <span style="white-space:nowrap">188 304</span> steps/s point. Right, CPU
+MuJoCo against process count. From <code>smoke/fig_step0.py</code>.</figcaption>
+</figure>
+
+<p>Training is slower than the benchmark, which times physics and a PD law only. Runs A3, C and D each requested 200 M
+steps and ended at <span style="white-space:nowrap">206 438 400</span>, which is 1260 PPO batches of <span style="white-space:nowrap">163 840</span>:</p>
+
+<figure class="table"><figcaption>Training wall time and cost. Steps and wall time: last record of
+<code>runs/&lt;run&gt;/progress.jsonl</code>, including compilation and 10 evaluations. GPU-hours: <code>GPU_LEDGER.md</code>.</figcaption>
+<table>
+<thead><tr><th>Run</th><th class="r">Wall time <span class="unit">min</span></th><th class="r">Environment steps <span class="unit">/s</span></th><th class="r">GPU-hours</th></tr></thead>
+<tbody>
+<tr><td>A3</td><td class="r">38.0</td><td class="r"><span style="white-space:nowrap">90 428</span></td><td class="r">0.638</td></tr>
+<tr><td>C</td><td class="r">39.9</td><td class="r"><span style="white-space:nowrap">86 259</span></td><td class="r">0.669</td></tr>
+<tr><td>D</td><td class="r">38.0</td><td class="r"><span style="white-space:nowrap">90 627</span></td><td class="r">0.634</td></tr>
+</tbody></table></figure>
+
+<p>brax's own <code>training/sps</code> metric overstates throughput by a factor of <code>num_resets_per_eval</code>: it
+reported 967 k steps/s for the smoke run against 30 k actual, so the repository computes throughput from steps and wall time
+in <code>progress.jsonl</code>. All three averages clear the kill condition K3 (<span style="white-space:nowrap">30 000</span> steps/s) and D3's reversal condition
+(about <span style="white-space:nowrap">50 000</span>). In A3's log the rate between consecutive training records falls below <span style="white-space:nowrap">30 000</span> steps/s only in the 8 intervals
+that follow an evaluation and once at 2.3 M steps. The ledger records at most 0.57 GPU-hours of smoke work before
+pre-registration and 5.14 GPU-hours in total up to the training smoke of run Cd. Evaluation and analysis run on the CPU and are not
+counted. Rendering uses EGL contexts of about 0.2 GB on GPU1. The ledger first left it out too, but PREREG counts it, so the
+untimed rendering sessions before 15:05 are now an estimated row of at most 0.42 GPU-hours, taken from file timestamps
+(DECISIONS D18). The <a href="experiments.html">Experiments</a> page lists every run.</p>
+
+<h2 id="humanoid"><span class="n">9</span>Humanoid code, no results yet</h2>
+
+<p>A humanoid study on MuJoCo Playground's Unitree G1 joystick task is set up (DECISIONS D20), with no trained policy yet. Its
+code is in <code>humanoid/</code>: <code>smoke_g1_env.py</code> checks the environment before training,
+<code>train_g1.py</code> trains with PPO, and <code>evaluate_g1.py</code> evaluates a policy in MJX and in CPU MuJoCo.
+The environment, reward, domain randomisation and PPO settings are Playground's, unchanged. The study's own option is
+<code>--no_linvel</code>, which removes the pelvis linear velocity from the policy observation, the same question as run N
+asks of the Go2. It runs in a third venv, <code>.venv-hum</code> (Playground 0.1.0, MuJoCo and MJX 3.4.0, brax 0.13.0, JAX
+0.8.3; <code>humanoid_requirements.lock</code>), because Playground 0.1.0 calls the MJX 3.x API and fails on MuJoCo 4.1;
+<code>.venv-rl</code> is untouched. The environment smoke test passes
+(<a href="humanoid/smoke_g1_env.json">humanoid/smoke_g1_env.json</a>): the compiled mass, 33.341142 kg, equals the sum read
+from the XML; the 29 actuators equal the action size; and random-action rollouts stay finite.</p>
+</article>

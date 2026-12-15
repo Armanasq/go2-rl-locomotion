@@ -1,0 +1,219 @@
+<!-- title: Experimental design and training progression -->
+<!-- description: How the study was pre-registered, what each training run changed and why, how training progressed, and what it cost in GPU-hours. -->
+<article>
+<h1>Experimental design and training progression</h1>
+<p class="lede">The acceptance criteria P1 to P4 were written and hashed before the first training run, and their thresholds never changed. The registered reward did not produce walking, so every policy that passes was trained with settings chosen after registration. Each of those changes was written into <a href="DECISIONS.md">DECISIONS.md</a>, with its evidence and a rule for the next result, before the GPU time was spent.</p>
+
+<div class="facts">
+<div><div class="v">9 + 1</div><div class="k">training runs (A to D, plus the checkpoint rerun Cd)</div></div>
+<div><div class="v">7</div><div class="k">hashed versions of PREREG.md (registration and addenda 1 to 6)</div></div>
+<div><div class="v">17</div><div class="k">recorded decisions, D1 to D17</div></div>
+<div><div class="v">5.14 GPU-h</div><div class="k">used at the last ledger entry; the budget was raised from 3.0 to 12.5 GPU-h in four steps</div></div>
+</div>
+
+<h2 id="prereg"><span class="n">1</span>Pre-registration</h2>
+<p><a href="PREREG.md">PREREG.md</a> was written after a 3 M-step pipeline smoke run (<code>runs/smoke_train</code>, 2.4 min) whose policy stands and does not walk: 0 falls and a mean speed error of 0.284 m/s on the fixed commands. That run tested the training, export and evaluation path end to end, so the registered evaluation is code that had already run once.</p>
+
+<h3 id="registered-runs"><span class="n">1.1</span>Runs and evaluation as registered</h3>
+<p>The registration fixes the MDP (<code>go2_env.py</code> at that moment: 48 observations, 12 position offsets, PD Kp 35 and Kd 0.5 held for 4 ms, MuJoCo Playground's Go1 joystick rewards and command sampler, module 16's fall test as termination), brax 0.14.2 PPO with Playground's Go1JoystickFlatTerrain settings, 8192 environments, 200 M environment steps per run and seed 0. There is no expert, no imitation data, no reference gait and no phase clock. The runs were to be trained in this order, one change at a time:</p>
+<ul>
+<li>A: no domain randomisation</li>
+<li>B1: A with foot friction drawn per episode from U(0.2, 1.2)</li>
+<li>B2: A with mass added to the base, U(−1, +2) kg</li>
+<li>B3: A with horizontal velocity kicks of U(0, 1.5) m/s every U(1, 3) s</li>
+<li>B: A with all three randomisations (the deployment candidate)</li>
+</ul>
+<p>Every check runs in CPU MuJoCo on the repository's <code>scene.xml</code>, through module 16's evaluation code (<code>evaluate.py</code>), with a deterministic action and no observation noise. The policy evaluated is the run's last parameters (<code>final.pkl</code>), never the best checkpoint, so checkpoint selection cannot bias the result.</p>
+
+<figure class="table"><figcaption>The registered acceptance criteria (PREREG.md, evaluation table). One policy passing all four is success for the study; a run that passes some is reported row by row.</figcaption>
+<table><thead><tr><th>Id</th><th>Check</th><th>Acceptance</th><th>Source of the threshold</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td>falls on module 16's 10 fixed commands (4 s each, from a settled stand, rate-limited command)</td><td>0 of 10</td><td>brief</td></tr>
+<tr><td>P2</td><td>mean speed error over the 10 fixed commands</td><td>≤ 0.033 <span class="unit">m/s</span></td><td>2 × module 09's 0.016446 m/s, rounded up at the 4th decimal</td></tr>
+<tr><td>P3</td><td>falls in module 16's friction sweep, μ ∈ {0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0} × 3 commands × 3 s</td><td>0 of 21</td><td>brief</td></tr>
+<tr><td>P4</td><td>P1 to P3 measured in float64 CPU MuJoCo on a policy trained only in float32 MJX/Warp; in addition, the same policy from the same start in both simulators stays within 2 mm base position and 0.02 rad joint angle for the first 0.5 s, at commands (0.5, 0, 0), (0, 0.25, 0) and (0, 0, 0.8)</td><td>all three commands</td><td>step 1c tolerances</td></tr>
+</tbody></table></figure>
+
+<p>The registration also lists secondary measurements with no threshold: maximum speed and yaw-rate errors, falls on module 16's 10 random command profiles, push recovery from 3 to 15 N s while walking at 0.5 m/s, standing base height (the reversal condition of D2), torques and mechanical power, the foot contact pattern, the same numbers for module 09, DAgger and CEM, and the sim-to-sim trace over 2 s. Before the first run, three known answers were reproduced: module 09 through <code>evaluate.py</code> gave a mean speed error of 0.016446061797238447 m/s against module 16's 0.016446061797238665; the numpy policy matched brax inference to 5.7e-7; and the GPU environment followed the CPU loop to 0.0023 mm over 2 s.</p>
+
+<h3 id="budget-kill"><span class="n">1.2</span>Budget and kill conditions</h3>
+<p>The registered budget is 3.0 GPU-hours on GPU1 for runs A, B1, B2, B3 and B together, counted as the wall time of every process that holds GPU1, training, evaluation exports and rendering on the GPU included. Extending the budget, adding a run, or changing any MDP or PPO setting for a rerun requires a DECISIONS.md entry with the reason before the GPU time is spent; reruns are labelled A2, A3 and so on, and every run is reported. A run is killed when:</p>
+<ul>
+<li>K1: the evaluation episode is shorter than 200 steps (4 s) at half of its steps</li>
+<li>K2: any metric is NaN, or the training log contains a Warp "overflow" warning</li>
+<li>K3: measured throughput after the first evaluation is below 30 000 environment steps per second</li>
+</ul>
+<p>The phase stops when the budget is spent without a passing policy, and the best run is then reported against the table. No DECISIONS.md entry records a stop by K1, K2 or K3; the runs that stopped early were stopped by the rules of D8 and D9 (<a href="#a-a2">section 2.1</a>) or by plan (B1 to B3, <a href="#ablation">section 2.4</a>).</p>
+
+<h3 id="hashes"><span class="n">1.3</span>Hashes and the machine clock</h3>
+<p><a href="PREREG.sha256">PREREG.sha256</a> holds the SHA-256 of PREREG.md at registration and after each addendum, together with the hashes of the five code files at registration. Times in it, in DECISIONS.md and in the GPU ledger are the machine's <code>date -u</code>, which runs 48 min 21 s behind real UTC. The offset was measured once on 15 December against the <code>Date</code> header of an HTTPS response (machine 05:10:56Z, header 05:59:17 GMT), so the real times in the table are that measurement added to the machine times.</p>
+
+<figure class="table"><figcaption>The seven recorded versions of PREREG.md (PREREG.sha256). Real UTC is machine time + 0:48:21. The last hash equals <code>sha256sum PREREG.md</code> on the file today.</figcaption>
+<table><thead><tr><th>Version</th><th>Machine UTC</th><th>Real UTC (estimated)</th><th>SHA-256, first 16 hex</th><th>Registered</th><th>Written before</th></tr></thead>
+<tbody>
+<tr><td>registration</td><td class="r">05:55:15</td><td class="r">06:43:36</td><td><code>4a14ef37fd9399a3</code></td><td>runs A, B1 to B3, B; P1 to P4; budget; K1 to K3</td><td>run A</td></tr>
+<tr><td>addendum 1</td><td class="r">07:55:41</td><td class="r">08:44:02</td><td><code>9ac45f7c8541b73c</code></td><td>turning, backward and lateral grids E1 to E4; "usable range"</td><td>any extension run (after A3's results)</td></tr>
+<tr><td>addendum 2</td><td class="r">08:34:11</td><td class="r">09:22:32</td><td><code>55bff96a106a8d5a</code></td><td>the domain-randomisation ablation at 114 688 000 steps, with its expected outcome</td><td>B1's 114.7 M checkpoint</td></tr>
+<tr><td>addendum 3</td><td class="r">11:44:25</td><td class="r">12:32:46</td><td><code>0e320db612539372</code></td><td>run C; C-P1 to C-P4 and C-D (no deadband)</td><td>run C</td></tr>
+<tr><td>addendum 4</td><td class="r">12:31:47</td><td class="r">13:20:08</td><td><code>35cc61d67c5060ae</code></td><td>run D; D-P1 to D-P4 and D-D</td><td>run D</td></tr>
+<tr><td>addendum 5</td><td class="r">13:43:05</td><td class="r">14:31:26</td><td><code>bd5588c7d9cb34d5</code></td><td>run Cd and the per-checkpoint evaluation battery</td><td>run Cd and any learning-dynamics result</td></tr>
+<tr><td>addendum 6</td><td class="r">14:21:23</td><td class="r">15:09:44</td><td><code>717ba01ac5675551</code></td><td>two more seeds of C; policies without base velocity (N) and with a 15-frame history (NH), three seeds each; hypotheses H1 and H2</td><td>any of those runs</td></tr>
+</tbody></table></figure>
+
+<p>The hashes are kept in a file of the same repository, not lodged with a third party. They show that PREREG.md has not changed since its last recorded hash; the times beside them are the author's record, and nothing external fixes when each version was written.</p>
+<p>None of the five code files has its registered hash today (checked with <code>sha256sum</code> against PREREG.sha256). D7 lists the changes to <code>train.py</code> and <code>go2_env.py</code> up to run A: memory accounting, the CUDA-graph cache option, a <code>graph_mode</code> option with an unchanged default, and the randomisation code, which is off for A. Later runs added further options to <code>go2_env.py</code> (the fine tracking kernel for C, the turn-in-place sampler for D). The check that these additions leave the registered environment unchanged is the D0 test: with every option off, <code>reset</code> and <code>step</code> must lower to identical StableHLO as the registered file, which was re-run before B, C and D. DECISIONS.md does not list what changed in <code>go2_model.py</code>, <code>evaluate.py</code> and <code>policy_np.py</code>.</p>
+
+<h3 id="thresholds"><span class="n">1.4</span>What did not move, and what did</h3>
+<p>The thresholds are the same in PREREG.md, in the evaluation code and in its output. <code>validate.py</code> writes them into <a href="results.json">results.json</a> as the <code>accept</code> block:</p>
+<pre class="code"><code>ACCEPT = dict(P1_falls_max=0, P2_exy_mean_max_mps=0.033, P3_sweep_falls_max=0, P4_pos_mm_max=2.0, P4_joint_rad_max=0.02)</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/validate.py">validate.py</a>, <code>ACCEPT</code></p>
+<p>Run B misses P2 (0.0442 m/s). It is recorded as a known miss in <code>test_m16b.py</code> (<code>KNOWN_MISSES = {('B', 'P2')}</code>, D12), and the threshold stayed at 0.033 m/s. Later criteria (C-D, D-D) failed in the same way and were reported as failures.</p>
+<p>The design changed after results in the following places. Each change has a DECISIONS.md entry or a PREREG addendum dated before the run it affected, but none of them was in the registration:</p>
+<ul>
+<li>A2 changes <code>num_evals</code> from 21 to 10. PREREG says "Playground's settings", and our 21 had halved Playground's reset period, a configuration error found after A stalled (D8)</li>
+<li>A3 scales the energy cost by 0.2 and the foot-clearance cost by 0.25, after A and A2 had stalled under the registered reward (D9). A3 is the third run of the first-policy phase and is not the registered run</li>
+<li>B and B1 to B3 use A3's reward scales, not the registered ones (D10)</li>
+<li>B1 to B3 stop after their 114.7 M-step evaluation instead of running 200 M steps (D11), and are compared with A3 and B at that matched step (addendum 2)</li>
+<li>Addendum 1 was written after A3's results existed. Its "usable range" statistic requires contiguity from zero, so a 0.1 m/s deadband makes it zero on every axis; the "tracks within the band" description beside it was added after seeing the data (REPORT, step 7)</li>
+<li>Run C adds a second tracking kernel and drops mass randomisation, both chosen after the ablation (D14, addendum 3); run D changes the command sampler (D15, addendum 4)</li>
+<li>The budget was raised four times: 3.0 to 4.5 (D11), 4.5 to 5.3 (D14), 5.3 to 6.5 (D16) and 6.5 to 12.5 GPU-h (D17)</li>
+</ul>
+<p>One gap was in the registration itself: module 16's fixed commands contain nothing below 0.25 m/s, so P1 to P4 could not see the deadband at small commands that the addendum 1 grids later found.</p>
+
+<h2 id="runs"><span class="n">2</span>The run sequence</h2>
+<p>Each run after A was started by a decision about the previous result. The table gives the outcome against the registered criteria; the subsections give the evidence behind each step. P1 to P4 are measured on the final parameters in CPU MuJoCo (<a href="results.json">results.json</a>). A and A2 have no final parameters; their last checkpoints were run through the same fixed commands (<code>runs/A/eval_fixed.json</code>, <code>runs/A2/eval_fixed.json</code>).</p>
+
+<figure class="table wide"><figcaption>Training runs in order. Steps are environment steps at the last evaluation. P4 is the largest base-position difference over the first 0.5 s, of the three trace commands.</figcaption>
+<table><thead><tr><th>Run</th><th>Change from the run before</th><th>Recorded in</th><th class="r">Steps <span class="unit">M</span></th><th>P1 falls</th><th class="r">P2 <span class="unit">m/s</span></th><th>P3 falls</th><th class="r">P4 <span class="unit">mm</span></th></tr></thead>
+<tbody>
+<tr><td>A</td><td>registered setup</td><td>PREREG, D5</td><td class="r">103.2</td><td>0/10 (last checkpoint)</td><td class="r">0.259 <span class="fail">FAIL</span></td><td>not run</td><td class="r">not run</td></tr>
+<tr><td>A2</td><td><code>num_evals</code> 21 → 10</td><td>D8</td><td class="r">91.8</td><td>0/10 (last checkpoint)</td><td class="r">0.266 <span class="fail">FAIL</span></td><td>not run</td><td class="r">not run</td></tr>
+<tr class="sep"><td>A3</td><td>energy × 0.2, foot clearance × 0.25</td><td>D9, D10</td><td class="r">206.4</td><td>0/10 <span class="pass">PASS</span></td><td class="r">0.0297 <span class="pass">PASS</span></td><td>0/21 <span class="pass">PASS</span></td><td class="r">0.00070 <span class="pass">PASS</span></td></tr>
+<tr><td>B</td><td>A3 + friction, mass and kicks</td><td>PREREG, D11</td><td class="r">206.4</td><td>0/10 <span class="pass">PASS</span></td><td class="r">0.0442 <span class="miss">KNOWN MISS</span></td><td>0/21 <span class="pass">PASS</span></td><td class="r">0.0025 <span class="pass">PASS</span></td></tr>
+<tr><td>B1, B2, B3</td><td>A3 + one randomisation each</td><td>D11, addendum 2</td><td class="r">114.7</td><td colspan="4">compared at 114.7 M, not against P1 to P4 (<a href="#ablation">section 2.4</a>)</td></tr>
+<tr class="sep"><td>C</td><td>A3 + fine tracking kernel, friction and kicks</td><td>D14, addendum 3</td><td class="r">206.4</td><td>0/10 <span class="pass">PASS</span></td><td class="r">0.0120 <span class="pass">PASS</span></td><td>0/21 <span class="pass">PASS</span></td><td class="r">0.00075 <span class="pass">PASS</span></td></tr>
+<tr><td>D</td><td>C + turn-in-place sampling 0.15</td><td>D15, addendum 4</td><td class="r">206.4</td><td>0/10 <span class="pass">PASS</span></td><td class="r">0.0118 <span class="pass">PASS</span></td><td>0/21 <span class="pass">PASS</span></td><td class="r">0.00078 <span class="pass">PASS</span></td></tr>
+<tr class="sep"><td>Cd</td><td>C with a checkpoint every epoch</td><td>D16, addendum 5</td><td colspan="5">results on the <a href="dynamics.html">learning-dynamics page</a></td></tr>
+</tbody></table></figure>
+
+<h3 id="a-a2"><span class="n">2.1</span>A and A2: the registered reward stands and turns</h3>
+<p>Run A first had to finish at all. It died twice at exactly 6 881 280 steps with a Warp out-of-memory error. We first blamed a smoke job running beside it (D6); run alone, it died at the same step, which is six brax epochs. Counting Warp's cached CUDA graphs showed one new graph per epoch, because every brax reset hands the physics call new buffer addresses; capping the cache at two graphs per callable fixed it at 70 720 environment steps per second, against 44 895 for the alternative staged mode (D7). The two crashes and four diagnosis runs cost 0.47 GPU-h of the 3.0.</p>
+<p>Run A then learned to stand and turn and did not translate. Its evaluation speed error per step stayed near 0.81 m/s from 0 to 103 M steps, which is the score of a policy that does not move, while its yaw-rate error fell from 0.63 to 0.18 rad/s. Two explanations were written down before either was tested:</p>
+<ul>
+<li>D8, the horizon. brax resets every environment after each training epoch, and the epoch length depends on <code>num_evals</code>. Our 21 gave 7 training steps per epoch, so a training episode lasted at most 140 policy steps (2.8 s), half of Playground's 280. The rule, fixed at machine 06:38: stop A if its speed error at half the run is above 0.5 m/s and rerun with <code>num_evals</code> 10 and nothing else changed. A measured 0.810 m/s at 103.2 M steps, and A2 started</li>
+<li>D9, the reward. Scoring known trajectories with the environment's own reward code at command (0.5, 0, 0) gave, per 20 ms step: module 09's trot at 0.498 m/s 1.162; run A's last checkpoint (0.001 m/s) 1.237; a PD hold of the home pose 1.309. Standing out-scores a gait that tracks the command. The energy cost and the foot-clearance cost each cancel more than half of what walking gains in tracking</li>
+</ul>
+<p>D9's rule, fixed before A2's result: if A2 is also above 0.5 m/s at half its steps, run A3 with only those two scales changed, chosen so that the walking trajectory out-scores the stand by at least 20 % in the same test, re-measured before launch. A2 measured 0.744 m/s at 91.75 M steps. The pre-check with the new scales gave 1.659 for walking and 1.326 for the stand, a ratio of 1.25, and A3 was launched.</p>
+
+<figure class="wide"><div class="row" style="--cols:2">
+<div><video src="media/step4_A_checkpoints.mp4" controls muted loop playsinline preload="metadata"></video><p class="sub">(a) run A, checkpoints at 0, 22.9, 45.9, 80.3 and 103.2 M steps</p></div>
+<div><video src="media/step4_A3_checkpoints.mp4" controls muted loop playsinline preload="metadata"></video><p class="sub">(b) run A3, checkpoints at 0, 45.9, 91.8, 160.6 and 206.4 M steps</p></div>
+</div><figcaption>Learning-progress videos, CPU MuJoCo with the repository scene. Each checkpoint runs for 5 s: 1 s standing, 2.5 s at 0.5 m/s forward, 1.5 s turning at 0.8 rad/s; 25 s per video. The measured speeds are in Table 4.</figcaption></figure>
+
+<figure class="table"><figcaption>What the checkpoint videos measure (<code>runs/&lt;run&gt;/checkpoint_video.json</code>): forward speed over the last 1.5 s of the 0.5 m/s command and yaw rate over the last second of the 0.8 rad/s turn, per checkpoint in the order of Figure 1. No checkpoint fell.</figcaption>
+<table><thead><tr><th>Run</th><th>Checkpoints <span class="unit">M steps</span></th><th>Forward speed <span class="unit">m/s</span></th><th>Yaw rate <span class="unit">rad/s</span></th></tr></thead>
+<tbody>
+<tr><td>A</td><td>0, 22.9, 45.9, 80.3, 103.2</td><td>−0.001, 0.003, 0.010, 0.000, −0.001</td><td>0.003, 0.563, 0.529, 0.520, 0.577</td></tr>
+<tr><td>A3</td><td>0, 45.9, 91.8, 160.6, 206.4</td><td>−0.001, 0.461, 0.485, 0.486, 0.480</td><td>0.003, 0.770, 0.779, 0.780, 0.783</td></tr>
+<tr><td>B</td><td>0, 45.9, 91.8, 160.6, 206.4</td><td>−0.001, 0.488, 0.479, 0.468, 0.484</td><td>0.003, 0.777, 0.791, 0.753, 0.784</td></tr>
+<tr><td>C</td><td>0, 45.9, 91.8, 160.6, 206.4</td><td>−0.001, 0.504, 0.510, 0.502, 0.502</td><td>0.003, 0.794, 0.792, 0.763, 0.814</td></tr>
+<tr><td>D</td><td>0, 45.9, 91.8, 160.6, 206.4</td><td>−0.001, 0.553, 0.516, 0.512, 0.508</td><td>0.003, 0.815, 0.803, 0.822, 0.835</td></tr>
+</tbody></table></figure>
+<p>The untrained checkpoint gives identical numbers in all five runs. Its output is close to zero, which holds the PD stand, so no run passes through a falling stage. Videos for the other runs: <a href="media/step4_B_checkpoints.mp4">B</a>, <a href="media/step4_C_checkpoints.mp4">C</a>, <a href="media/step4_D_checkpoints.mp4">D</a>.</p>
+
+<h3 id="a3"><span class="n">2.2</span>A3: the first policy that walks</h3>
+<p>D10 set A3's stopping rule before its first evaluation, with 1.08 of the 3.0 GPU-h used: continue only if the speed error per step is at or below 0.5 m/s at the 91.75 M evaluation. It measured 0.087 m/s there (0.807, 0.193, 0.103, 0.096 and 0.087 m/s at 0 to 91.75 M steps), ran to 206.4 M steps in 38.0 min, and passes P1 to P4: 0 of 10 falls, a mean speed error of 0.0297 m/s, 0 of 21 sweep falls, and a GPU-to-CPU trace within 0.00070 mm and 1.3e-5 rad over the first 0.5 s. REPORT.md states how to read it: the registered setup did not walk, the measured fix did, and the fixed policy passes every criterion. D10 also fixed that B and B1 to B3 would use A3's reward scales.</p>
+
+<h3 id="b"><span class="n">2.3</span>B: all three randomisations</h3>
+<p>D11 ran B first among the randomised runs, inside the registered 3.0 GPU-h, because it is the candidate for the friction sweep P3. B passes P1, P3 and P4 and misses P2 with 0.0442 m/s. The error is concentrated at two commands near the edge of B's deadband: +0.25 m/s lateral gives 0.156 m/s of error (B walks at about 0.09 m/s there) and −0.3 m/s gives 0.090. B tracks forward commands better than A3 (0.022 against 0.034 m/s at 0.3 m/s) and recovers from lateral pushes up to 40 N s against A3's 15 N s (D12). The miss was recorded, and tuning B was ruled out as outside the registered plan and budget.</p>
+
+<h3 id="ablation"><span class="n">2.4</span>B1 to B3: one randomisation at a time</h3>
+<p>D11 raised the budget to 4.5 GPU-h for this ablation, before it was spent. To save cost, each single-randomisation run is launched with the same 200 M-step schedule and <code>num_evals</code> 10 (so its reset period equals A3's, 280 steps) and stops after the 114.7 M evaluation; A3's speed error falls most in the first 50 M steps. Addendum 2, written before B1's 114.7 M checkpoint existed, fixed the comparison at 114 688 000 steps for all five runs and wrote down the expectation: each randomisation helps the test that matches it, and B has the highest push threshold. One seed per run, so differences smaller than the A3-to-B spread are not claimed.</p>
+
+<figure class="table"><figcaption>Ablation at 114 688 000 steps, CPU MuJoCo (<a href="ablation.json">ablation.json</a>). Push threshold: the largest lateral impulse, tested from 10 to 60 N s in steps of 5 in both directions while walking at 0.5 m/s, below which no push causes a fall. No run fell on the fixed commands, in the sweep or in the mass tests.</figcaption>
+<table><thead><tr><th>Run</th><th>Randomised</th><th class="r">Fixed commands <span class="unit">m/s</span></th><th class="r">Sweep μ 0.25 / 1.0 <span class="unit">m/s</span></th><th class="r">Push threshold <span class="unit">N s</span></th><th class="r">Base +2 / −1 / +4 kg <span class="unit">m/s</span></th></tr></thead>
+<tbody>
+<tr><td>A3</td><td>none</td><td class="r">0.0274</td><td class="r">0.030 / 0.035</td><td class="r">15</td><td class="r">0.037 / 0.027 / 0.046</td></tr>
+<tr><td>B1</td><td>friction</td><td class="r">0.0269</td><td class="r">0.019 / 0.027</td><td class="r">15</td><td class="r">0.032 / 0.028 / 0.047</td></tr>
+<tr><td>B2</td><td>mass</td><td class="r">0.0375</td><td class="r">0.038 / 0.054</td><td class="r">15</td><td class="r">0.052 / 0.045 / 0.057</td></tr>
+<tr><td>B3</td><td>kicks</td><td class="r">0.0313</td><td class="r">0.028 / 0.034</td><td class="r">50</td><td class="r">0.027 / 0.040 / 0.035</td></tr>
+<tr><td>B</td><td>all three</td><td class="r">0.0479</td><td class="r">0.044 / 0.053</td><td class="r">45</td><td class="r">0.043 / 0.055 / 0.039</td></tr>
+</tbody></table></figure>
+<p>Against the written expectation: friction randomisation lowered the sweep error at every μ, as expected, and kicks raised the push threshold from 15 to 50 N s, as expected. Mass randomisation did not help the mass test; it raised the error everywhere, and no run fell under a 4 kg load, A3 included, so the test was not hard enough to show a benefit. B's push threshold (45 N s) is below B3's (50 N s), not the highest. Two of four expectations held. This result chose run C's randomisation: friction and kicks, without mass (D14).</p>
+
+<h3 id="c"><span class="n">2.5</span>C: a narrow second tracking kernel</h3>
+<p>The addendum 1 grids, run on A3 and B, found a deadband: no motion for |v<sub>x</sub>| ≤ 0.1 m/s, and an undershoot of about 4 %. Our first explanation compared module 09's gait with A3's and so mixed gait cost into the comparison. Holding A3's gait fixed, by commanding it slightly higher so that it walks exactly at the target, showed that with the tracking width σ = 0.25 exact tracking and A3's undershoot score within ±0.013 per step from 0.1 to 0.5 m/s: the reward gives no gradient toward the command (D14). A narrow kernel alone would starve early learning, so C keeps the broad kernel and adds a second one, with weights 1.0 (linear) and 0.5 (yaw) and width σ<sub>f</sub>.</p>
+<p>The rule for σ<sub>f</sub> was fixed before its check: with A3's gait held fixed, exact tracking must beat A3's undershoot by at least 0.02 per step at v<sub>x</sub> 0.1, 0.2, 0.3, 0.5, −0.3 and v<sub>y</sub> 0.25 m/s, and the widest passing σ<sub>f</sub> is taken. σ<sub>f</sub> = 0.02 gave +0.011 at 0.5 m/s and failed; σ<sub>f</sub> = 0.01 gave +0.026 to +0.426 and passed. D14 raised the budget to 5.3 GPU-h for one run, and addendum 3 registered C-P1 to C-P4 with the original thresholds plus C-D: no fall and a steady error of at most max(0.05, 0.2 |command|) at every grid command of at least 0.1 m/s or 0.2 rad/s.</p>
+<p>C passes C-P1 to C-P4 with a mean speed error of 0.0120 m/s, below module 09's 0.0164 m/s. C-D <span class="fail">FAIL</span>: forward −1.0 to 1.5 m/s and lateral ±0.8 m/s are within the band, but turning in place is not: +0.2 rad/s gives 0.078, −0.2 gives −0.069, +0.4 gives 0.270 and −0.4 gives −0.309 rad/s.</p>
+
+<h3 id="d"><span class="n">2.6</span>D: more turning in place in training</h3>
+<p>D15 found the cause of C's yaw failure by three tests, with the threshold unchanged. On C's own reward with C's gait held fixed, exact slow turning beats C's undershoot by +0.28 (0.2 rad/s) and +0.30 (0.4 rad/s) per step, so the reward is not the cause. The same yaw commands while walking at 0.5 m/s are tracked (0.173, 0.368, −0.196, −0.396 rad/s), so the gap is specific to turning in place. Under Playground's sampler, slow turns in place (0 &lt; |ω<sub>z</sub>| ≤ 0.4 rad/s with no translation) are 1.26 % of commands, against 15.0 % for slow yaw while walking. Run D therefore resamples a turn in place, (0, 0, U(−1.2, 1.2)), with probability 0.15, which raises slow turns in place to about 6 %; a unit test gave an in-place fraction of 0.16575 against the hand value 0.16594. D15 wrote its own reversal condition: if D also fails in place, coverage is not the whole cause.</p>
+<p>D passes D-P1 to D-P4 with 0.0118 m/s. D-D <span class="fail">FAIL</span>: ±0.4 rad/s in place is now within the band (0.331 and −0.380), ±0.2 rad/s is not (0.057 and −0.129). Coverage was part of the cause. The rest is not found; the untested hypothesis in D15 is the gyro observation noise of ±0.2 rad/s, as large as the command. D also has a larger yaw-rate error on the fixed commands (0.068 against C's 0.030 rad/s), so neither C nor D dominates the other. With 5.08 of 5.3 GPU-h used, no further run was budgeted.</p>
+
+<h3 id="cd"><span class="n">2.7</span>Cd: C again, with a checkpoint every epoch</h3>
+<p>C's checkpoints are 22.9 M steps apart, too coarse to show how the gait emerges. D16 gives as its evidence that C's 22.9 M checkpoint already walks, citing the step 4 video; that video shows C's checkpoints at 0 and 45.9 M, not 22.9 M (Table 4), and C's training evaluation at 22.9 M is 0.68 m/s (Figure 2), so the files we read do not support that sentence. The coarse spacing alone motivates the rerun. D16 reruns C with <code>--num_evals 91</code> and <code>num_resets_per_eval</code> 1. By brax's epoch arithmetic this gives the same 14 training steps per epoch as C, with all environments reset after every epoch in both, so it changes only how often parameters are saved; whether the rerun is bitwise equal to C is tested at the 22 937 600-step checkpoint, since the GPU is not bitwise reproducible (D6). Addendum 5 registered, before Cd started, the hand-computed checkpoint spacing of 14 × 163 840 = 2 293 760 steps, the evaluation battery applied to every checkpoint, the checkpoints chosen for the figures, and the exploit indicators to report. D16 raised the budget from 5.3 to 6.5 GPU-h before the run. Cd's results are on the <a href="dynamics.html">learning-dynamics page</a>.</p>
+<p>D17 and addendum 6 (machine 14:21) were written after this sequence, at the time this page was being written. They plan eight more runs with C's configuration: seeds 1 and 2 of C, and two observation variants without the base linear velocity (N, and NH with the last 15 frames stacked), three seeds each. No directory for these runs existed in <code>runs/</code> when this page was built, so they have no results here.</p>
+
+<h2 id="progression"><span class="n">3</span>Training progression</h2>
+<p>Figure 2 puts every run's training evaluation on one axis. The evaluation uses 128 environments, the deterministic policy and the run's own training environment, so B, B3, C and D are evaluated with kicks and the randomised friction; their curves are not comparable with A3's in level. The command distribution reaches 1.5 m/s with abrupt resampling, so these per-step errors are larger than the fixed-command P2 values. A policy that does not move scores about 0.807 m/s.</p>
+
+<figure class="wide"><img src="figures/site/experiments_speed_error.svg" alt="Evaluation speed error per step against environment steps for runs A, A2, A3, B, B1, B2, B3, C and D. A and A2 stay near 0.8 m/s; every later run falls below 0.2 m/s by 46 M steps."><figcaption>Training evaluation speed error per 20 ms step (episode sum divided by episode length, <code>eval/episode_vel_err_xy</code> in <code>runs/*/progress.jsonl</code>). The dotted line is the 0.5 m/s threshold of the stopping rules in D8, D9 and D10. A and A2 stay between 0.74 and 0.84 m/s until they are stopped; A3 reaches 0.193 m/s at the first evaluation after initialisation. C and D are still near 0.68 m/s at 22.9 M steps, reach about 0.13 m/s at 68.8 M and end near 0.12 m/s. Dashed lines are the ablation runs, stopped at 114.7 M. Made by <code>site/figscripts/experiments.py</code>.</figcaption></figure>
+
+<p>The dashboards that follow were written during the work, by <code>smoke/fig_step4.py</code>, with twelve panels each. Their colours are assigned per figure, so a run's colour differs between them. The eval return is not comparable across reward changes: C and D add a second tracking kernel, and their return of about 45 against A3's 32 comes from that term.</p>
+
+<figure class="wide"><img src="figures/step4_A_A2_A3_curves.png" alt="Twelve training panels for runs A, A2 and A3: eval return, episode length, training episode length, reward per term, tracking error, policy standard deviation, entropy loss, value loss, learning rate, policy loss, KL and throughput."><figcaption>Runs A, A2 and A3 (<code>figures/step4_A_A2_A3_curves.png</code>). A and A2 plateau at an eval return of about 20 while their yaw-rate error falls to about 0.18 rad/s and their speed error stays near 0.8 m/s: they learned to turn on the spot. Their value loss has spikes up to about 10<sup>3</sup> between 35 and 65 M steps, which A3's does not. A3's mean policy standard deviation settles near 0.28, against about 0.18 for A and A2. The learning rate is constant at 3e-4 in all runs. Throughput is Δsteps / Δwall, because brax's own figure overstates it by <code>num_resets_per_eval</code>.</figcaption></figure>
+
+<figure class="wide"><img src="figures/step6_ablation_curves.png" alt="Twelve training panels for A3, B, B1, B2 and B3."><figcaption>A3, B and the ablation runs B1 to B3 (<code>figures/step6_ablation_curves.png</code>). The two runs trained with kicks, B and B3, have a lower entropy loss (about 0.04 against 0.06 to 0.07) and a lower KL than the runs without kicks, and B's speed error stays between 0.15 and 0.20 m/s after 45.9 M steps, in its own randomised environment. The same panels for A3 and B over the full 200 M steps are in <a href="figures/step4_A3_B_curves.png">step4_A3_B_curves.png</a>, and with C added in <a href="figures/step8_A3_B_C_curves.png">step8_A3_B_C_curves.png</a>.</figcaption></figure>
+
+<figure class="wide"><img src="figures/step9_C_D_curves.png" alt="Twelve training panels for runs C and D."><figcaption>Runs C and D (<code>figures/step9_C_D_curves.png</code>). D's speed error falls more slowly between 23 and 69 M steps (0.33 against 0.16 m/s at 45.9 M), and both runs end at about 0.12 m/s. Their value loss sits near 10<sup>−3</sup> with a regular oscillation, an order of magnitude above A3's. The reward-per-term panel here is C's.</figcaption></figure>
+
+<h2 id="decisions"><span class="n">4</span>Decisions D1 to D16</h2>
+<p>Each DECISIONS.md entry gives the options, the measured evidence, the choice and the condition that would reverse it. Times are machine time. D17, which plans the seed and observation runs, is described at the end of <a href="#cd">section 2.7</a>.</p>
+<figure class="table wide"><figcaption>The decision record, condensed from <a href="DECISIONS.md">DECISIONS.md</a>.</figcaption>
+<table><thead><tr><th>Id</th><th>Decision</th><th>Evidence</th><th>Choice</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>Python environments</td><td>module 16's <code>validate.py --quick</code> reproduced all 22 re-measured keys on the rebuilt module venv (MuJoCo 4.1.0)</td><td>train in <code>.venv-rl</code>; evaluate the exported policy in the module venv with a numpy forward pass</td></tr>
+<tr><td>D2</td><td>PD hold check S1b failed (35.6 mm sink at Kp 35)</td><td>statics predict the sag within 3 mm at every Kp; with feed-forward the hold stays within 7.5 mm</td><td>keep Playground's gains Kp 35, Kd 0.5, action scale 0.5; reverse if the trained stand is more than 1 cm off</td></tr>
+<tr><td>D3</td><td>training physics</td><td>Warp on the unmodified model: 188 304 policy steps/s at 8192 envs, 0.00055 mm from CPU MuJoCo over 1 s; the cheap model differs by 23.1 mm</td><td>MJX with Warp on the repository's <code>scene.xml</code>, unmodified</td></tr>
+<tr><td>D4</td><td>foot contact flag</td><td>92.4 % agreement with "force &gt; 1 N", a FAIL as written; the 23 mm flag equals MuJoCo's contact list exactly; 11.5 % of listed contacts carry 0 N</td><td>contact existence (radius + margin, 23 mm), as Playground does</td></tr>
+<tr><td>D5</td><td>registration</td><td>PREREG.md sha256 4a14ef37…; code hashes in PREREG.sha256</td><td>evaluate <code>final.pkl</code>; add randomisation code with defaults off</td></tr>
+<tr><td>D6</td><td>run A attempt 1 out of memory</td><td>crash at 6.88 M steps while a smoke job ran on the same GPU</td><td>relaunch A alone (the hypothesis proved wrong in D7); compiled-program test replaces the bitwise D0 test</td></tr>
+<tr><td>D7</td><td>cause of the out-of-memory crash</td><td>A alone died at 6 881 280 steps = 6 epochs; one cached CUDA graph per epoch</td><td>cap Warp's graph cache at 2 per callable (70 720 steps/s)</td></tr>
+<tr><td>D8</td><td>reset period half of Playground's</td><td><code>num_evals</code> 21 gives 140-step training episodes; A at 103.2 M: 0.810 m/s</td><td>rule: above 0.5 m/s at half the run, stop and rerun as A2 with <code>num_evals</code> 10</td></tr>
+<tr><td>D9</td><td>reward ranks standing above walking</td><td>per step: trot 1.162, A's checkpoint 1.237, PD stand 1.309; A2 at 91.75 M: 0.744 m/s</td><td>A3 with energy × 0.2 and foot clearance × 0.25; pre-check 1.659 against 1.326</td></tr>
+<tr><td>D10</td><td>stopping rule for A3</td><td>A3 at 91.75 M: 0.087 m/s</td><td>A3 runs to 200 M; B and B1 to B3 use A3's scales</td></tr>
+<tr><td>D11</td><td>budget 3.0 → 4.5 GPU-h for the ablation</td><td>1.08 GPU-h used before A3; A3's 45.9 M checkpoint: 0/10 falls, 0.036 m/s on CPU</td><td>B in full; B1 to B3 stopped after the 114.7 M evaluation</td></tr>
+<tr><td>D12</td><td>B misses P2</td><td>0.0442 m/s; 0.156 m/s at +0.25 lateral, 0.090 at −0.3</td><td>known miss, threshold unchanged</td></tr>
+<tr><td>D13</td><td>which GPU renders</td><td><code>CUDA_VISIBLE_DEVICES</code> does not govern EGL; a test render used GPU1</td><td>run-time guard that stops any render not on GPU1; every image and video re-rendered with it</td></tr>
+<tr><td>D14</td><td>run C</td><td>gait-fixed reward flat within ±0.013 at σ 0.25; σ<sub>f</sub> 0.02 fails at 0.5 m/s (+0.011), 0.01 passes</td><td>second kernel σ<sub>f</sub> 0.01, friction and kicks without mass; budget 4.5 → 5.3</td></tr>
+<tr><td>D15</td><td>C fails C-D on slow turns in place</td><td>reward favours exact turning; walking yaw tracked; slow turns in place 1.26 % of commands</td><td>run D with turn-in-place probability 0.15; outcome D-D fails at ±0.2 rad/s</td></tr>
+<tr><td>D16</td><td>show how walking emerges</td><td>C's checkpoints are 22.9 M apart</td><td>rerun Cd with a checkpoint every epoch; budget 5.3 → 6.5</td></tr>
+</tbody></table></figure>
+
+<h2 id="compute"><span class="n">5</span>Compute budget and GPU ledger</h2>
+<p><a href="GPU_LEDGER.md">GPU_LEDGER.md</a> records the wall time of every process of ours that held GPU1, from shell timestamps and run logs. GPU0 was not used. The pre-registration smoke work (throughput benchmarks, physics and environment smokes, the pipeline smoke run, export checks) took at most 34 min, 0.57 GPU-h, and is listed separately from the budget.</p>
+
+<figure class="wide"><img src="figures/site/experiments_gpu_ledger.svg" alt="Cumulative GPU-hours against machine time from 05:55 to 13:47, rising in steps to 5.14, under a dashed budget line that steps from 3.0 to 4.5, 5.3, 6.5 and, off the scale, 12.5."><figcaption>Cumulative GPU-hours, each ledger row added at its end time (the solid line therefore rises when a run ends, not while it runs), and the budget in force, which changes at the time of the DECISIONS.md entry that raised it; D17's 12.5 GPU-h is drawn off the scale so that the used hours stay readable. The 21 rows sum to 5.136 GPU-h; the ledger's own running total is 5.14. Made by <code>site/figscripts/experiments.py</code> from GPU_LEDGER.md.</figcaption></figure>
+
+<figure class="table"><figcaption>GPU-hours by phase, summed from the ledger rows.</figcaption>
+<table><thead><tr><th>Phase</th><th class="r">GPU-h</th><th class="r">Cumulative</th></tr></thead>
+<tbody>
+<tr><td>A: two crashed attempts, a smoke job between them, four diagnosis runs (D6, D7)</td><td class="r">0.47</td><td class="r">0.47</td></tr>
+<tr><td>A and A2, stopped by the D8 and D9 rules</td><td class="r">0.61</td><td class="r">1.08</td></tr>
+<tr><td>A3, then export checks, sim-to-sim traces, randomisation smokes</td><td class="r">0.70</td><td class="r">1.78</td></tr>
+<tr><td>B, then its export check and traces</td><td class="r">0.65</td><td class="r">2.43</td></tr>
+<tr><td>B1, B2, B3 to 114.7 M steps</td><td class="r">1.10</td><td class="r">3.53</td></tr>
+<tr><td>C: compiled-program re-test and training smoke, run, checks</td><td class="r">0.78</td><td class="r">4.32</td></tr>
+<tr><td>D: re-test and smoke, run, checks</td><td class="r">0.76</td><td class="r">5.08</td></tr>
+<tr><td>Cd training smoke</td><td class="r">0.06</td><td class="r">5.14</td></tr>
+</tbody></table></figure>
+
+<p>Each extension was recorded in DECISIONS.md before the GPU time it covered: D11 at machine 07:19, before B1 to B3 started at 08:27:02; D14 at 11:32, before C's training smoke at 11:37; D16 at 13:43, before Cd's training smoke at 13:43:12; D17 at 14:21, raising the budget to 12.5 GPU-h for its eight runs before any of them started. Before B1 to B3 the registered 3.0 GPU-h covered A, A2, A3 and B (2.43 GPU-h used); the ablation brought the total to 3.53, above 3.0 and inside 4.5.</p>
+<p>Three points in the ledger do not match the plan as written:</p>
+<ul>
+<li>D11 estimated about 0.5 GPU-h for each ablation run; they took 0.37 each (1.099 together). The ledger's note on that row says the D11 estimate was 0.25 h each, which disagrees with D11 itself</li>
+<li>PREREG counts rendering on the GPU against the budget. The ledger does not count rendering on GPU1's EGL contexts (about 0.2 GB each) or CPU evaluation as GPU-hours, so the ledger is a lower bound on GPU1 wall time under the registered definition</li>
+<li>The ledger ends with the Cd training smoke at 5.14 GPU-h. The Cd run itself, estimated at about 1.0 GPU-h in D16, has no row yet</li>
+</ul>
+<p>K3 was never close to firing. From each run's first evaluation after initialisation to its last log record, throughput (Δsteps / Δwall in <code>progress.jsonl</code>, evaluation time included) was between 91 870 (C) and 115 733 (A) environment steps per second, against K3's 30 000.</p>
+</article>

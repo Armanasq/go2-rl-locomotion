@@ -17,19 +17,23 @@ import go2_env, go2_model, policy_np  # noqa: E402
 
 npz = sys.argv[1]; cmd = np.array([float(x) for x in sys.argv[2:5]]) if len(sys.argv) > 4 else np.array([0.5, 0, 0])
 pi = policy_np.NumpyPolicy(npz); N = 100
-env = go2_env.Go2Joystick(reset_xy=0.0, reset_vel=0.0, reset_yaw=0.0, noise_level=0.0)
+env = go2_env.Go2Joystick(reset_xy=0.0, reset_vel=0.0, reset_yaw=0.0, noise_level=0.0, obs_linvel=pi.linvel,
+                          obs_history=pi.H)                     # the export's observation options (D17)
 s = jax.jit(env.reset)(jax.random.PRNGKey(0)); step = jax.jit(env.step)
 s = s.replace(info=s.info | dict(command=jp.asarray(cmd, jp.float32), steps_until_next_cmd=jp.asarray(10 ** 6, jp.int32)))
-s = s.replace(obs=s.obs | dict(state=s.obs['state'].at[-3:].set(jp.asarray(cmd, jp.float32))))
+F = 48 if pi.linvel else 45                                     # one frame; the command is its last 3 numbers
+s = s.replace(obs=s.obs | dict(state=s.obs['state'].at[F - 3:F].set(jp.asarray(cmd, jp.float32))))
+if pi.H > 1:
+    s = s.replace(info=s.info | dict(obs_hist=s.info['obs_hist'].at[0, F - 3:F].set(jp.asarray(cmd, jp.float32))))
 G_obs, G_q = [np.asarray(s.obs['state'])], [np.asarray(s.pipeline_state.qpos)]
 for k in range(N):
     a = pi(np.asarray(s.obs['state'], np.float64))
     s = step(s, jp.asarray(a, jp.float32)); G_obs.append(np.asarray(s.obs['state'])); G_q.append(np.asarray(s.pipeline_state.qpos))
 # CPU
 m = go2_model.model('repo'); d = mujoco.MjData(m); mujoco.mj_resetDataKeyframe(m, d, 0); mujoco.mj_forward(m, d)
-lo, hi = m.actuator_ctrlrange.T; a = np.zeros(12); C_obs, C_q = [], [d.qpos.copy()]
+lo, hi = m.actuator_ctrlrange.T; a = np.zeros(12); C_obs, C_q = [], [d.qpos.copy()]; pi.reset_obs()
 for k in range(N):
-    o = policy_np.observation(d, a, cmd); C_obs.append(o)
+    o = pi.obs(d, a, cmd); C_obs.append(o)
     a = pi(o); tgt = policy_np.Q_HOME + pi.scale * a
     for tick in range(5):
         d.ctrl[:] = np.clip(pi.kp * (tgt - d.qpos[7:]) - pi.kd * d.qvel[6:], lo, hi)

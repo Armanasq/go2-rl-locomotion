@@ -1,0 +1,211 @@
+<!-- title: References -->
+<!-- description: Every external work and software package the site cites, checked against arXiv, a DOI record, the proceedings or the repository at the cited commit, with what this project takes from each. -->
+<article>
+<h1>References</h1>
+<p class="lede">Each entry gives the work, a link to its arXiv abstract, DOI or repository, and what this project takes
+from it and on which page. Software entries give the versions that produced the results.</p>
+
+<p>The bibliographic details were checked on 15 December 2026 against the arXiv metadata, Crossref, the PMLR and RSS
+proceedings, the ICLR 2016 list of accepted papers and the citation files of the software repositories;
+<code>site/claims/references.tsv</code> records each check. Where a published version differs from the arXiv version in
+title or author order, the entry says so. A page links to an entry as <code>references.html#&lt;id&gt;</code>, for example
+<a href="#schulman2017ppo">references.html#schulman2017ppo</a>.</p>
+
+<h2 id="algorithm"><span class="n">1</span>Policy optimisation</h2>
+
+<p id="schulman2017ppo">J. Schulman, F. Wolski, P. Dhariwal, A. Radford, O. Klimov. <cite>Proximal Policy Optimization
+Algorithms</cite>. arXiv preprint, 2017. <a href="https://arxiv.org/abs/1707.06347">arXiv:1707.06347</a><br>
+<span class="small muted">The clipped surrogate objective, the paper's eq. (7), that every run optimises
+(<a href="formulation.html#loss">Formulation, loss</a>); the README also cites eq. (9), the loss with a value term and an
+entropy bonus. We run it with ε = 0.3, brax's default; the paper's example value is 0.2.</span></p>
+
+<p id="schulman2016gae">J. Schulman, P. Moritz, S. Levine, M. Jordan, P. Abbeel. <cite>High-Dimensional Continuous Control
+Using Generalized Advantage Estimation</cite>. ICLR 2016. <a href="https://arxiv.org/abs/1506.02438">arXiv:1506.02438</a><br>
+<span class="small muted">The generalised advantage estimate, the paper's eq. (16). brax uses it for the value target but
+computes the advantage differently, as <a href="formulation.html#advantage">Formulation, value targets and advantages</a>
+derives and tests.</span></p>
+
+<h2 id="task"><span class="n">2</span>Sources of the task, reward and training settings</h2>
+
+<p id="zakka2025playground">K. Zakka, B. Tabanpour, Q. Liao, M. Haiderbhai, S. Holt, J. Y. Luo, A. Allshire, E. Frey,
+K. Sreenath, L. A. Kahrs, C. Sferrazza, Y. Tassa, P. Abbeel. <cite>MuJoCo Playground</cite>. arXiv preprint, 2025.
+<a href="https://arxiv.org/abs/2502.08844">arXiv:2502.08844</a>. Published as <cite>Demonstrating MuJoCo Playground</cite>,
+Robotics: Science and Systems XXI, 2025, <a href="https://doi.org/10.15607/RSS.2025.XXI.020">doi:10.15607/RSS.2025.XXI.020</a>.
+Code: <a href="https://github.com/google-deepmind/mujoco_playground/tree/f94196458d65">google-deepmind/mujoco_playground</a>,
+commit f941964<br>
+<span class="small muted">The Go2 MDP follows its Go1 joystick task (<code>rss2025/.../locomotion/go1/joystick.py</code>):
+observation, noise, action scale, reward terms and weights, command sampler and reward convention; its
+<code>config/locomotion_params.py</code> gives the PPO settings (<a href="formulation.html#sources">Formulation, sources</a>).
+Runs A and A2 used its Go1 weights unchanged and learned to stand (<a href="experiments.html#a-a2">Experiments, A and A2</a>).
+The G1 humanoid study trains its <code>G1JoystickFlatTerrain</code> task with its environment, reward, randomisation and
+PPO settings unchanged, from the <code>playground</code> 0.1.0 package; our one variant removes the pelvis linear velocity from
+the policy observation (<code>humanoid/train_g1.py</code>, DECISIONS D20).</span></p>
+
+<p id="rudin2021walk">N. Rudin, D. Hoeller, P. Reist, M. Hutter. <cite>Learning to Walk in Minutes Using Massively Parallel
+Deep Reinforcement Learning</cite>. Conference on Robot Learning (CoRL) 2021, PMLR 164:91–100.
+<a href="https://arxiv.org/abs/2109.11978">arXiv:2109.11978</a>. Code:
+<a href="https://github.com/leggedrobotics/legged_gym/tree/8fa29acc6fd1">leggedrobotics/legged_gym</a>, commit 8fa29ac<br>
+<span class="small muted">The tracking-kernel width σ = 0.25 (the paper's Table 2 defines
+\(\phi(x) = \exp(-\lVert x \rVert^2 / 0.25)\); <code>tracking_sigma = 0.25</code> in legged_gym's config) and the form of the
+soft joint limits, shrunk about the middle of the range (<a href="formulation.html#kernel">Formulation, tracking kernel</a>).
+For the learning dynamics: its Fig. 3 shows training progress as the spread of 4000 robots over the terrain curriculum
+after 500 and 1000 policy updates.</span></p>
+
+<p id="unitree_rl_gym">Unitree Robotics. <cite>unitree_rl_gym</cite>. Software,
+<a href="https://github.com/unitreerobotics/unitree_rl_gym/tree/276801e46c5d">unitreerobotics/unitree_rl_gym</a>, commit
+276801e<br>
+<span class="small muted">REPORT source U. Its Go2 configuration (<code>legged_gym/envs/go2/go2_config.py</code>: Kp 20 N m/rad,
+Kd 0.5 N m s/rad, action scale 0.25) was the alternative to Playground's Go1 gains in DECISIONS D2, where the PD stand sank
+75.5 mm with it against 35.6 mm with Playground's; Playground's gains were kept. Cited in the README; no page cites it.</span></p>
+
+<h2 id="software"><span class="n">3</span>Simulator and learning software</h2>
+
+<p>Three Python environments produced the results. The versions below are read from <code>requirements-rl.txt</code>,
+<code>requirements-eval.txt</code> and <code>humanoid_requirements.lock</code>, and agree with the packages installed in
+<code>.venv-rl</code>, <code>.venv-eval</code> and <code>.venv-hum</code>. The MJX backend is recorded per run:
+<code>"impl": "warp"</code> in <code>runs/C/config.json</code>, <code>"impl": "jax"</code> in
+<code>humanoid/smoke_g1_env.json</code>.</p>
+
+<figure class="table"><figcaption>Package versions by environment. "not installed" means the package is absent from that
+environment.</figcaption>
+<table>
+<thead><tr><th>Package</th><th>Go2 training, <code>.venv-rl</code></th><th>Go2 evaluation, <code>.venv-eval</code></th><th>G1 study, <code>.venv-hum</code></th></tr></thead>
+<tbody>
+<tr><td><a href="#todorov2012mujoco">mujoco</a></td><td>4.1.0</td><td>4.1.0</td><td>3.4.0</td></tr>
+<tr><td><a href="#mjx">mujoco-mjx</a></td><td>4.1.0</td><td>not installed</td><td>3.4.0</td></tr>
+<tr><td><a href="#mujoco_warp">mujoco-warp</a></td><td>4.1.0</td><td>not installed</td><td>not installed</td></tr>
+<tr><td><a href="#macklin2022warp">warp-lang</a></td><td>1.20.1</td><td>not installed</td><td>1.20.1</td></tr>
+<tr><td><a href="#bradbury2018jax">jax, jaxlib</a></td><td>0.12.1, CUDA 12 plugin</td><td>not installed</td><td>0.8.3, CUDA 12 plugin</td></tr>
+<tr><td><a href="#freeman2021brax">brax</a></td><td>0.14.2</td><td>not installed</td><td>0.13.0</td></tr>
+<tr><td><a href="#zakka2025playground">playground</a></td><td>not installed</td><td>not installed</td><td>0.1.0</td></tr>
+<tr class="sep"><td>MJX backend</td><td>Warp</td><td>none (CPU MuJoCo)</td><td>JAX</td></tr>
+</tbody>
+</table>
+</figure>
+
+<p id="todorov2012mujoco">E. Todorov, T. Erez, Y. Tassa. <cite>MuJoCo: A physics engine for model-based control</cite>.
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) 2012, pp. 5026–5033.
+<a href="https://doi.org/10.1109/IROS.2012.6386109">doi:10.1109/IROS.2012.6386109</a>. Software:
+<a href="https://github.com/google-deepmind/mujoco">google-deepmind/mujoco</a><br>
+<span class="small muted">The physics of every training step (through MJX) and of every evaluation number, which is
+measured in CPU MuJoCo 4.1.0 on the Menagerie Go2 scene (<a href="results.html#setup">Results, what was evaluated</a>).</span></p>
+
+<p id="mujoco_docs">Google DeepMind. <cite>MuJoCo documentation</cite>, chapter Modeling, section Contact parameters.
+<a href="https://mujoco.readthedocs.io/en/stable/modeling.html#contact-parameters">mujoco.readthedocs.io/en/stable/modeling.html</a><br>
+<span class="small muted">A contact takes its friction from the geom with the higher <code>priority</code>. The Go2's foot geoms
+have priority 1, so battery test B5's change to the floor friction never reached a foot contact
+(<a href="failures.html#b5">Failures, B5</a>).</span></p>
+
+<p id="mjx">Google DeepMind. <cite>MuJoCo XLA (MJX)</cite>, package <code>mujoco-mjx</code>. Documentation:
+<a href="https://mujoco.readthedocs.io/en/stable/mjx.html">mujoco.readthedocs.io/en/stable/mjx.html</a><br>
+<span class="small muted">The training environment <code>Go2Joystick</code> is a brax environment on MJX, built from the
+repository's Go2 model (<a href="implementation.html#env">Implementation, the environment</a>). The G1 study runs
+Playground on MJX 3.4.0, because Playground 0.1.0 calls the MJX 3.x API and fails on MuJoCo 4.1 (DECISIONS D20).</span></p>
+
+<p id="mujoco_warp">Google DeepMind and NVIDIA. <cite>MuJoCo Warp (MJWarp)</cite>, package <code>mujoco-warp</code>.
+<a href="https://github.com/google-deepmind/mujoco_warp">google-deepmind/mujoco_warp</a><br>
+<span class="small muted">The GPU backend under MJX for all Go2 training runs (<code>impl</code> "warp").</span></p>
+
+<p id="macklin2022warp">M. Macklin. <cite>Warp: A High-performance Python Framework for GPU Simulation and Graphics</cite>.
+NVIDIA GPU Technology Conference (GTC), March 2022. <a href="https://github.com/NVIDIA/warp">NVIDIA/warp</a><br>
+<span class="small muted">Warp's CUDA-graph cache kept one new graph per brax epoch and ran run A out of GPU memory at
+6 881 280 steps, twice; <code>--graph_cache_max 2</code> fixed it (DECISIONS D7;
+<a href="implementation.html#memory">Implementation, GPU memory</a>).</span></p>
+
+<p id="bradbury2018jax">J. Bradbury, R. Frostig, P. Hawkins, M. J. Johnson, Y. Katariya, C. Leary, D. Maclaurin, G. Necula,
+A. Paszke, J. VanderPlas, S. Wanderman-Milne, Q. Zhang. <cite>JAX: composable transformations of Python+NumPy
+programs</cite>. Software, 2018. <a href="https://github.com/jax-ml/jax">jax-ml/jax</a><br>
+<span class="small muted">The environment's reset and step are compiled with <code>jax.jit</code> and batched with
+<code>jax.vmap</code>, and brax's PPO trains on them (<a href="implementation.html#compiled">Implementation, what is
+compiled</a>).</span></p>
+
+<p id="freeman2021brax">C. D. Freeman, E. Frey, A. Raichuk, S. Girgin, I. Mordatch, O. Bachem. <cite>Brax - A Differentiable
+Physics Engine for Large Scale Rigid Body Simulation</cite>. NeurIPS 2021 Datasets and Benchmarks Track.
+<a href="https://arxiv.org/abs/2106.13281">arXiv:2106.13281</a>. Software:
+<a href="https://github.com/google/brax">google/brax</a><br>
+<span class="small muted">The PPO implementation, <code>training/agents/ppo/{train,losses,networks}.py</code> in brax 0.14.2:
+the loss, <code>compute_gae</code>, the networks and the defaults in the PPO settings table
+(<a href="formulation.html#ppo">Formulation, PPO objective</a>). Its <code>num_evals</code> also sets the reset period, which
+halved run A's training episodes (<a href="failures.html#horizon">Failures, horizon</a>). The numpy export is checked against
+its inference to 1e-5 (<a href="implementation.html#export">Implementation, export</a>). The G1 study uses brax 0.13.0.</span></p>
+
+<h2 id="models"><span class="n">4</span>Robot models</h2>
+
+<p id="zakka2022menagerie">K. Zakka, Y. Tassa, MuJoCo Menagerie contributors. <cite>MuJoCo Menagerie: A collection of
+high-quality simulation models for MuJoCo</cite>. Software, 2022.
+<a href="https://github.com/google-deepmind/mujoco_menagerie">google-deepmind/mujoco_menagerie</a><br>
+<span class="small muted">The Go2 model, <code>unitree_go2</code> at commit 79a68d43c43bf2a2b281495be4c0fe7759506db2, fetched by
+go2-nav-sim's <code>modules/fetch_go2.sh</code> (<a href="reproduce.html#setup">Reproduce, setup</a>), is used unmodified for
+training and evaluation. The G1 model, <code>unitree_g1</code> at commit 1b86ece576591213e2b666ebf59508454200ca97, is the commit
+Playground 0.1.0 pins (<code>MENAGERIE_COMMIT_SHA</code>; DECISIONS D20).</span></p>
+
+<h2 id="dynamics-methods"><span class="n">5</span>Locomotion learning and how its progress is shown</h2>
+
+<p>The learning-dynamics analysis takes its forms of display from these works and from Rudin et al.
+(<a href="#rudin2021walk">above</a>). Each line names the figure or passage in the paper; the figure numbers are those of
+the arXiv versions linked.</p>
+
+<p id="hwangbo2019agile">J. Hwangbo, J. Lee, A. Dosovitskiy, D. Bellicoso, V. Tsounis, V. Koltun, M. Hutter. <cite>Learning
+agile and dynamic motor skills for legged robots</cite>. Science Robotics 4(26), eaau5872, 2019.
+<a href="https://doi.org/10.1126/scirobotics.aau5872">doi:10.1126/scirobotics.aau5872</a>,
+<a href="https://arxiv.org/abs/1901.08652">arXiv:1901.08652</a><br>
+<span class="small muted">The footfall pattern of the learned gait (Fig. 2A) and commanded against measured velocity under
+random commands (Fig. S1). The paper reports that high penalties on joint torque and velocity give "a standing behavior",
+a local minimum; runs A and A2 also learned to stand, because energy and clearance costs outweighed the tracking gain of
+walking (DECISIONS D9; <a href="formulation.html#reward">Formulation, reward</a>).</span></p>
+
+<p id="fu2021energy">Z. Fu, A. Kumar, J. Malik, D. Pathak. <cite>Minimizing Energy Consumption Leads to the Emergence of Gaits
+in Legged Robots</cite>. Conference on Robot Learning (CoRL) 2021, PMLR 164:928–937.
+<a href="https://arxiv.org/abs/2111.01674">arXiv:2111.01674</a><br>
+<span class="small muted">Penalty terms plotted over training (Fig. 7), with the text's account that the robot first learns
+to stand still at minimal energy, around epoch 500, before it moves forward; failure gaits that emerge on flat ground
+(Fig. 11).</span></p>
+
+<p id="margolis2022rapid">G. B. Margolis, G. Yang, K. Paigwar, T. Chen, P. Agrawal. <cite>Rapid Locomotion via Reinforcement
+Learning</cite>. Robotics: Science and Systems XVIII, 2022.
+<a href="https://doi.org/10.15607/RSS.2022.XVIII.022">doi:10.15607/RSS.2022.XVIII.022</a>,
+<a href="https://arxiv.org/abs/2205.02824">arXiv:2205.02824</a><br>
+<span class="small muted">Heatmaps of tracking error over the forward-velocity and yaw-rate command space (Fig. 3b), in which a
+policy that jitters in place has an error equal to the command. Battery test B3 plots |error| / |command| for each command
+and checkpoint (<code>dynamics/figs.py</code>, <code>fig_grid_heatmap</code>).</span></p>
+
+<p id="margolis2022wtw">G. B. Margolis, P. Agrawal. <cite>Walk These Ways: Tuning Robot Control for Generalization with
+Multiplicity of Behavior</cite>. Conference on Robot Learning (CoRL) 2022, PMLR 205:22–31.
+<a href="https://arxiv.org/abs/2212.03238">arXiv:2212.03238</a><br>
+<span class="small muted">Curriculum progression of each gait against simulation steps (Fig. 4), in which pronking and trotting
+dominate early in training; reference timing and measured contact on one time axis (Fig. 2). The battery labels each
+checkpoint's gait from the touchdown phases relative to the front-left foot (<code>dynamics/battery.py</code>,
+<code>label</code>).</span></p>
+
+<p id="wu2022daydreamer">P. Wu, A. Escontrela, D. Hafner, K. Goldberg, P. Abbeel. <cite>DayDreamer: World Models for Physical
+Robot Learning</cite>. Conference on Robot Learning (CoRL) 2022, PMLR 205:2226–2240 (where the last two authors are listed
+as P. Abbeel, K. Goldberg). <a href="https://arxiv.org/abs/2206.14176">arXiv:2206.14176</a><br>
+<span class="small muted">Falls marked as events on the learning curve (Fig. 4, filled circles, one real-robot run), and the
+milestones the text times: rolling off its back in the first 5 minutes, standing 20 minutes later, a pronking gait at the
+target velocity after about 1 hour.</span></p>
+
+<p id="smith2022walk">L. Smith, I. Kostrikov, S. Levine. <cite>A Walk in the Park: Learning to Walk in 20 Minutes With
+Model-Free Reinforcement Learning</cite>. arXiv preprint, 2022. <a href="https://arxiv.org/abs/2208.07860">arXiv:2208.07860</a>.
+A version titled <cite>Demonstrating A Walk in the Park: Learning to Walk in 20 Minutes With Model-Free Reinforcement
+Learning</cite>, authors I. Kostrikov, L. M. Smith, S. Levine, is in Robotics: Science and Systems XIX, 2023,
+<a href="https://doi.org/10.15607/RSS.2023.XIX.056">doi:10.15607/RSS.2023.XIX.056</a><br>
+<span class="small muted">Average velocity, not reward, as the learning curve against wall-clock time (Fig. 5).</span></p>
+
+<p id="affonso2026less">F. Affonso, F. Tommaselli, J. H. Aléssio, V. S. Medeiros, M. V. Gasparino, G. Chowdhary, M. Becker.
+<cite>Learning to Walk With Less: A Dyna-Style Approach to Quadrupedal Locomotion</cite>. IEEE Access 14, pp. 124123–124135,
+2026. <a href="https://doi.org/10.1109/ACCESS.2026.3722220">doi:10.1109/ACCESS.2026.3722220</a>,
+<a href="https://arxiv.org/abs/2509.06296">arXiv:2509.06296</a><br>
+<span class="small muted">Policies from several training checkpoints run side by side with identical seeds (Fig. 9, 300, 400
+and 500 iterations). PREREG addendum 5 fixes the checkpoints for this repository's side-by-side figures and videos,
+k = 0, 1, 2, 3, 5, 8, 13, 20, 45 and 90, run with deterministic actions.</span></p>
+
+<h2 id="prior"><span class="n">6</span>Earlier work by the author</h2>
+
+<p id="go2-nav-sim">A. Asgharpoor Golroudbari. <cite>Go2 Nav Sim: ROS 2 Navigation and State Estimation for a Simulated
+Unitree Go2</cite>. Software,
+<a href="https://github.com/Armanasq/go2-nav-sim/tree/83fcb8558122515fef814be97dc38eadeb45e69c">Armanasq/go2-nav-sim</a>,
+commit 83fcb8558122515fef814be97dc38eadeb45e69c<br>
+<span class="small muted">The Go2 model loader, the pinned Menagerie model, module 09's model-based trot (the known answer
+for tracking) and module 16's evaluation code, used from a pinned checkout without copying
+(<a href="implementation.html#nav-sim">Implementation, go2-nav-sim</a>; <a href="reproduce.html#setup">Reproduce, setup</a>).</span></p>
+</article>

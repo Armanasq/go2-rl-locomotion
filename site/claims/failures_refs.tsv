@@ -1,0 +1,3 @@
+reference	identifier or URL	how obtained
+MuJoCo documentation, Modeling: Contact parameters (geom priority decides contact friction)	https://mujoco.readthedocs.io/en/stable/modeling.html	opened via documentation lookup (Context7, /websites/mujoco_readthedocs_io_en_stable) this session; linked on the page
+MuJoCo Playground (Zakka et al., 2025), source of the command sampler, noise model and Go1 settings	https://github.com/google-deepmind/mujoco_playground (commit f941964)	cited by the repository: REPORT.md source P; not linked on this page

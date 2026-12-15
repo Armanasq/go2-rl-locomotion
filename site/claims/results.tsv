@@ -1,0 +1,274 @@
+claim	value on page	source file	how checked
+P1 falls run A3	0	results.json	runs.A3.fixed.falls = 0
+P2 mean speed error run A3	0.0297	results.json	runs.A3.fixed.exy_mean = 0.029727796451886102
+max speed error run A3	0.0727	results.json	runs.A3.fixed.exy_max = 0.07268612616398569
+max yaw-rate error run A3	0.0331	results.json	runs.A3.fixed.ewz_max = 0.03313902987293149
+P3 sweep falls run A3	0 / 21	results.json	runs.A3.sweep_falls = 0
+max pos_mm_0.5s over 3 commands run A3	0.00070	results.json	max over runs.A3.sim2sim_traces.*.pos_mm_0.5s = 0.0006954199586670096
+max joint_rad_0.5s over 3 commands run A3	1.3e-5	results.json	max over runs.A3.sim2sim_traces.*.joint_rad_0.5s = 1.2673452848721567e-05
+max pos_mm_2s over 3 commands run A3	0.012	results.json	max over runs.A3.sim2sim_traces.*.pos_mm_2s = 0.011682785384973908
+max joint_rad_2s over 3 commands run A3	3.9e-4	results.json	max over runs.A3.sim2sim_traces.*.joint_rad_2s = 0.000394448743634479
+P1-P4 all_pass run A3	PASS	results.json	runs.A3.all_pass = True; P2 = True
+P1 falls run B	0	results.json	runs.B.fixed.falls = 0
+P2 mean speed error run B	0.0442	results.json	runs.B.fixed.exy_mean = 0.044218798629040504
+max speed error run B	0.1561	results.json	runs.B.fixed.exy_max = 0.1560606616366486
+max yaw-rate error run B	0.0353	results.json	runs.B.fixed.ewz_max = 0.03533552006521834
+P3 sweep falls run B	0 / 21	results.json	runs.B.sweep_falls = 0
+max pos_mm_0.5s over 3 commands run B	0.0025	results.json	max over runs.B.sim2sim_traces.*.pos_mm_0.5s = 0.002505880196540522
+max joint_rad_0.5s over 3 commands run B	6.8e-5	results.json	max over runs.B.sim2sim_traces.*.joint_rad_0.5s = 6.785179030766031e-05
+max pos_mm_2s over 3 commands run B	0.125	results.json	max over runs.B.sim2sim_traces.*.pos_mm_2s = 0.12548009865120946
+max joint_rad_2s over 3 commands run B	1.5e-3	results.json	max over runs.B.sim2sim_traces.*.joint_rad_2s = 0.0014851003165343712
+P1-P4 all_pass run B	KNOWN MISS	results.json	runs.B.all_pass = False; P2 = False
+P1 falls run C	0	results.json	runs.C.fixed.falls = 0
+P2 mean speed error run C	0.0120	results.json	runs.C.fixed.exy_mean = 0.011955225858621589
+max speed error run C	0.0240	results.json	runs.C.fixed.exy_max = 0.0240426080429094
+max yaw-rate error run C	0.0298	results.json	runs.C.fixed.ewz_max = 0.02981552256107689
+P3 sweep falls run C	0 / 21	results.json	runs.C.sweep_falls = 0
+max pos_mm_0.5s over 3 commands run C	0.00075	results.json	max over runs.C.sim2sim_traces.*.pos_mm_0.5s = 0.0007450645960749291
+max joint_rad_0.5s over 3 commands run C	2.3e-5	results.json	max over runs.C.sim2sim_traces.*.joint_rad_0.5s = 2.329622905783424e-05
+max pos_mm_2s over 3 commands run C	0.0048	results.json	max over runs.C.sim2sim_traces.*.pos_mm_2s = 0.004764161283707727
+max joint_rad_2s over 3 commands run C	1.4e-4	results.json	max over runs.C.sim2sim_traces.*.joint_rad_2s = 0.00013968138274189634
+P1-P4 all_pass run C	PASS	results.json	runs.C.all_pass = True; P2 = True
+P1 falls run D	0	results.json	runs.D.fixed.falls = 0
+P2 mean speed error run D	0.0118	results.json	runs.D.fixed.exy_mean = 0.011790723885436494
+max speed error run D	0.0364	results.json	runs.D.fixed.exy_max = 0.03635807183716411
+max yaw-rate error run D	0.0676	results.json	runs.D.fixed.ewz_max = 0.06761731544556138
+P3 sweep falls run D	0 / 21	results.json	runs.D.sweep_falls = 0
+max pos_mm_0.5s over 3 commands run D	0.00078	results.json	max over runs.D.sim2sim_traces.*.pos_mm_0.5s = 0.0007832473885582836
+max joint_rad_0.5s over 3 commands run D	2.6e-5	results.json	max over runs.D.sim2sim_traces.*.joint_rad_0.5s = 2.591394930662183e-05
+max pos_mm_2s over 3 commands run D	0.0052	results.json	max over runs.D.sim2sim_traces.*.pos_mm_2s = 0.005182237833301073
+max joint_rad_2s over 3 commands run D	1.1e-4	results.json	max over runs.D.sim2sim_traces.*.joint_rad_2s = 0.0001077331469452325
+P1-P4 all_pass run D	PASS	results.json	runs.D.all_pass = True; P2 = True
+P2 threshold	0.033	results.json	accept.P2_exy_mean_max_mps = 0.033
+P4 thresholds	≤ 2	results.json	accept.P4_pos_mm_max = 2.0, P4_joint_rad_max = 0.02
+known answer measured	0.016446061797238447	results.json	known_answer_m09.measured = 0.016446061797238447
+known answer module 16	0.016446061797238665	results.json	known_answer_m09.module16 = 0.016446061797238665
+known answer difference	2e-16	results.json	module16 - measured = 2.186e-16
+B misses P2 by	0.011	results.json	runs.B.fixed.exy_mean - 0.033 = 0.0112
+D P2 below C	0.0002	results.json	runs.C - runs.D exy_mean = 0.00016 (rounded)
+module 09 exy_mean	0.0164	third_party/go2-nav-sim/modules/m16_learning/results.json	m09_eval.exy_mean = 0.016446061797238665
+module 09 exy_max	0.0613	third_party/go2-nav-sim/modules/m16_learning/results.json	m09_eval.exy_max = 0.06133859055222104
+module 09 ewz_max	0.0015	third_party/go2-nav-sim/modules/m16_learning/results.json	m09_eval.ewz_max = 0.0015337600429146114
+module 09 falls	0 / 10	third_party/go2-nav-sim/modules/m16_learning/results.json	m09_eval.falls = 0
+DAgger exy_mean	0.0166	third_party/go2-nav-sim/modules/m16_learning/results.json	dagger_eval.exy_mean = 0.016647042471196617
+DAgger exy_max	0.0631	third_party/go2-nav-sim/modules/m16_learning/results.json	dagger_eval.exy_max = 0.0630525241460059
+DAgger ewz_max	0.0018	third_party/go2-nav-sim/modules/m16_learning/results.json	dagger_eval.ewz_max = 0.0017733035174441853
+DAgger falls	0 / 10	third_party/go2-nav-sim/modules/m16_learning/results.json	dagger_eval.falls = 0
+CEM exy_mean	0.0027	third_party/go2-nav-sim/modules/m16_learning/results.json	cem_eval.exy_mean = 0.0026971617429401564
+CEM exy_max	0.0081	third_party/go2-nav-sim/modules/m16_learning/results.json	cem_eval.exy_max = 0.008100742058333717
+CEM ewz_max	0.0013	third_party/go2-nav-sim/modules/m16_learning/results.json	cem_eval.ewz_max = 0.001343100003154185
+CEM falls	0 / 10	third_party/go2-nav-sim/modules/m16_learning/results.json	cem_eval.falls = 0
+MPC exy_mean	0.0034	third_party/go2-nav-sim/modules/m16_learning/results.json	m10_eval.exy_mean = 0.003446712289067137
+MPC exy_max	0.0119	third_party/go2-nav-sim/modules/m16_learning/results.json	m10_eval.exy_max = 0.011923001031918566
+MPC ewz_max	0.0011	third_party/go2-nav-sim/modules/m16_learning/results.json	m10_eval.ewz_max = 0.0011422828253094819
+MPC falls	0 / 10	third_party/go2-nav-sim/modules/m16_learning/results.json	m10_eval.falls = 0
+module 09 sweep falls	2 / 21	third_party/go2-nav-sim/modules/m16_learning/results.json	sweep_falls.m09 = 2; sweep.m09["0.25"].falls = 2
+DAgger / CEM sweep falls	0 / 21	third_party/go2-nav-sim/modules/m16_learning/results.json	sweep_falls.dagger = 0, m09_cem = 0; m10 has no sweep entry
+module 09 falls at friction 0.25	falls twice at foot friction 0.25	third_party/go2-nav-sim/modules/m16_learning/results.json	sweep.m09["0.25"].falls = 2, all other mu 0
+C below module 09 (%)	27 %	results.json + third_party/go2-nav-sim/modules/m16_learning/results.json	1 - 0.011955/0.016446 = 0.273
+C below DAgger (%)	28 %	results.json + third_party/go2-nav-sim/modules/m16_learning/results.json	1 - 0.011955/0.016647 = 0.282
+CEM better than C, mean	4.4	results.json + third_party/go2-nav-sim/modules/m16_learning/results.json	0.011955 / 0.002697 = 4.43
+MPC better than C, mean	3.5	results.json + third_party/go2-nav-sim/modules/m16_learning/results.json	0.011955 / 0.003447 = 3.47
+CEM better than C, max	3.0	results.json + third_party/go2-nav-sim/modules/m16_learning/results.json	0.024043 / 0.008101 = 2.97
+MPC better than C, max	2.0	results.json + third_party/go2-nav-sim/modules/m16_learning/results.json	0.024043 / 0.011923 = 2.02
+C yaw / module 09 yaw	19 times	results.json + third_party/go2-nav-sim/modules/m16_learning/results.json	0.029816 / 0.001534 = 19.44
+C yaw / MPC yaw	26 times	results.json + third_party/go2-nav-sim/modules/m16_learning/results.json	0.029816 / 0.001142 = 26.10
+baselines max yaw within	0.0018	third_party/go2-nav-sim/modules/m16_learning/results.json	max(ewz_max of m09, dagger, cem, m10) = 0.00177
+module 16 commit	83fcb85	paths.py	NAV_SIM_COMMIT = '83fcb8558122515fef814be97dc38eadeb45e69c'
+export max abs diff run A3	1.14e-6	runs/A3/export_check.json	max_abs_diff = 1.1445050720690353e-06; pass_ = True
+export max abs diff run B	1.29e-6	runs/B/export_check.json	max_abs_diff = 1.2911605770105083e-06; pass_ = True
+export max abs diff run C	1.31e-6	runs/C/export_check.json	max_abs_diff = 1.310533550180626e-06; pass_ = True
+export max abs diff run D	1.24e-6	runs/D/export_check.json	max_abs_diff = 1.2433634377986835e-06; pass_ = True
+export criterion and first fail	1.0e-3	REPORT.md	Export and harness smoke table: "first FAIL 1.0e-3; cause by test: GPU TF32 matmul"; criterion "≤ 1e-5"; 1000 observations
+observation 0 agreement	1.2e-8	results.json	max over runs and traces of A1_obs0_maxdiff = 1.192e-08
+0.5 s gap vs tolerance factor	800 times	results.json	2 mm / max pos_mm_0.5s (B, 0.002506) = 798
+train vs repo model gap	23.1 mm	REPORT.md	Step 1 table, row "(gap) CPU train vs CPU repo model 23.1 mm"; smoke/step1_mjx.json
+module 09 steady error 0.3/0.5/-0.3	0.002 m/s	smoke/step5_compare.md	per-command table: module 09 at (0.3,0,0) 0.000, (0.5,0,0) 0.002, (-0.3,0,0) 0.001
+C error 0.3/0.5/-0.3 range	0.0069 to 0.0111	results.json	runs.C.fixed.rows[1,2,4][1] = 0.0111, 0.0069, 0.0100
+module 09 error at 0.8	0.061	smoke/step5_compare.md	module 09 at (0.8,0,0) 0.061; m09 vx below command in figures/step5_C_tracking.png
+C error at 0.8	0.0132	results.json	runs.C.fixed.rows[3][1] = 0.013201068062487973
+E1 usable run A3	0 to 0	runs/A3/extend.json	E1.usable = [0.0, 0.0]
+E2 usable run A3	0 to 0	runs/A3/extend.json	E2.usable = [0.0, 0.0]
+E3 usable run A3	0 to 0	runs/A3/extend.json	E3.usable = [0.0, 0.0]
+E3 wz at 0.2 run A3	0.042	runs/A3/extend.json	E3.rows[cmd wz=0.2].wz = 0.04226169053664088
+E3 wz at -0.2 run A3	−0.034	runs/A3/extend.json	E3.rows[cmd wz=-0.2].wz = -0.03373283089181485
+E3 wz at 0.4 run A3	0.281	runs/A3/extend.json	E3.rows[cmd wz=0.4].wz = 0.28124171269097104
+E3 wz at -0.4 run A3	−0.287	runs/A3/extend.json	E3.rows[cmd wz=-0.4].wz = -0.2869588825586576
+extend falls run A3	68	runs/A3/extend.json	E1..E4 falls = [0, 0, 0, 0]; rows [26, 17, 13, 12]
+E1 usable run B	0 to 0	runs/B/extend.json	E1.usable = [0.0, 0.0]
+E2 usable run B	0 to 0	runs/B/extend.json	E2.usable = [0.0, 0.0]
+E3 usable run B	0 to 0	runs/B/extend.json	E3.usable = [0.0, 0.0]
+E3 wz at 0.2 run B	0.027	runs/B/extend.json	E3.rows[cmd wz=0.2].wz = 0.026985143195399557
+E3 wz at -0.2 run B	−0.003	runs/B/extend.json	E3.rows[cmd wz=-0.2].wz = -0.002918047848825117
+E3 wz at 0.4 run B	0.292	runs/B/extend.json	E3.rows[cmd wz=0.4].wz = 0.2917484648069053
+E3 wz at -0.4 run B	−0.227	runs/B/extend.json	E3.rows[cmd wz=-0.4].wz = -0.22734823538109888
+extend falls run B	68	runs/B/extend.json	E1..E4 falls = [0, 0, 0, 0]; rows [26, 17, 13, 12]
+E1 usable run C	−1.0 to 1.5	runs/C/extend.json	E1.usable = [-1.0, 1.5]
+E2 usable run C	−0.8 to 0.8	runs/C/extend.json	E2.usable = [-0.8, 0.8]
+E3 usable run C	0 to 0	runs/C/extend.json	E3.usable = [0.0, 0.0]
+E3 wz at 0.2 run C	0.078	runs/C/extend.json	E3.rows[cmd wz=0.2].wz = 0.07754811437994931
+E3 wz at -0.2 run C	−0.069	runs/C/extend.json	E3.rows[cmd wz=-0.2].wz = -0.06896312432536505
+E3 wz at 0.4 run C	0.270	runs/C/extend.json	E3.rows[cmd wz=0.4].wz = 0.26962712793011184
+E3 wz at -0.4 run C	−0.309	runs/C/extend.json	E3.rows[cmd wz=-0.4].wz = -0.3094001450436085
+extend falls run C	68	runs/C/extend.json	E1..E4 falls = [0, 0, 0, 0]; rows [26, 17, 13, 12]
+E1 usable run D	−1.0 to 1.5	runs/D/extend.json	E1.usable = [-1.0, 1.5]
+E2 usable run D	−0.8 to 0.8	runs/D/extend.json	E2.usable = [-0.8, 0.8]
+E3 usable run D	0 to 0	runs/D/extend.json	E3.usable = [0.0, 0.0]
+E3 wz at 0.2 run D	0.057	runs/D/extend.json	E3.rows[cmd wz=0.2].wz = 0.05718677773535681
+E3 wz at -0.2 run D	−0.129	runs/D/extend.json	E3.rows[cmd wz=-0.2].wz = -0.12876130153849982
+E3 wz at 0.4 run D	0.331	runs/D/extend.json	E3.rows[cmd wz=0.4].wz = 0.33055438746514154
+E3 wz at -0.4 run D	−0.380	runs/D/extend.json	E3.rows[cmd wz=-0.4].wz = -0.38043992678113847
+extend falls run D	68	runs/D/extend.json	E1..E4 falls = [0, 0, 0, 0]; rows [26, 17, 13, 12]
+A3 vx at +0.1 / -0.1	0.004 m/s	runs/A3/extend.json	E1 rows cmd ±0.1: vx = -0.0011, 0.0043
+A3 vy at -0.1..0.2	0.002 m/s	runs/A3/extend.json	E2 rows cmd -0.1, 0.1, 0.2: vy = [-0.0003, 0.0003, 0.0016]
+B vx at -0.2	−0.001	runs/B/extend.json	E1 row cmd -0.2: vx = -0.00143
+A3/B out-of-band points	−0.4 to +0.1 m/s forward and −0.2 to +0.3 m/s	runs/A3/extend.json, runs/B/extend.json	band |meas-cmd| <= max(0.05, 0.2|cmd|): A3 out E1/E2 = ±0.1, ±0.2; B out E1 = -0.4,-0.3,-0.2,-0.1,0.1; E2 = -0.2,-0.1,0.1,0.2,0.3 (recomputed)
+in-band limits	0.05 rad/s	PREREG.md	Addendum 1: steady error at most max(0.05, 0.2 |command|); at 0.4 rad/s 0.08
+C yaw while walking	0.173, 0.368, −0.196 and −0.396	REPORT.md	Step 8, C-D FAIL, test 2: "(0.173, 0.368, −0.196, −0.396)"
+stride FFT run A3	2.0	runs/A3/analyse.json	stride_hz = 2.0000000000002203
+stride touchdowns run A3	2.16	runs/A3/battery/ckpt_00206438400/summary.json	B1.segments[1].gait.stride_hz = 2.1588946459415155; gait = trot
+duty range run A3	0.59–0.63	runs/A3/analyse.json	duty_factor = {'FL': 0.629, 'FR': 0.599, 'RL': 0.588, 'RR': 0.618}
+mean power run A3	68.1	runs/A3/analyse.json	power.mean_abs_W = 68.1124064346044
+p95 power run A3	206	runs/A3/analyse.json	power.p95_abs_W = 206.10638134411795
+CoT 0.5 run A3	1.55	runs/A3/analyse.json	cost_of_transport_abs["0.5"] = 1.5483866114140967
+CoT 0.8 run A3	1.68	runs/A3/analyse.json	cost_of_transport_abs["0.8"] = 1.6837124401920458
+max torque run A3	22.2	runs/A3/analyse.json	max(power.tau_abs_max) = 22.221088625623374
+time at limit run A3	0	runs/A3/analyse.json	power.sat_frac_max = 0.0
+stand height run A3	0.275	runs/A3/analyse.json	stand.z_policy = 0.2749017976265712
+stand height above keyframe run A3 (mm)	4.9	runs/A3/analyse.json	(stand.z_policy - stand.z_keyframe 0.27) * 1000 = 4.90
+stride FFT run B	2.0	runs/B/analyse.json	stride_hz = 2.0000000000002203
+stride touchdowns run B	2.26	runs/B/battery/ckpt_00206438400/summary.json	B1.segments[1].gait.stride_hz = 2.2624434389142762; gait = trot
+duty range run B	0.56–0.65	runs/B/analyse.json	duty_factor = {'FL': 0.651, 'FR': 0.57, 'RL': 0.564, 'RR': 0.613}
+mean power run B	64.0	runs/B/analyse.json	power.mean_abs_W = 63.974285472497975
+p95 power run B	209	runs/B/analyse.json	power.p95_abs_W = 208.9418968222387
+CoT 0.5 run B	1.51	runs/B/analyse.json	cost_of_transport_abs["0.5"] = 1.5071818185001546
+CoT 0.8 run B	1.61	runs/B/analyse.json	cost_of_transport_abs["0.8"] = 1.6090465920246648
+max torque run B	21.3	runs/B/analyse.json	max(power.tau_abs_max) = 21.31325166171137
+time at limit run B	0	runs/B/analyse.json	power.sat_frac_max = 0.0
+stand height run B	0.279	runs/B/analyse.json	stand.z_policy = 0.2789179395623788
+stand height above keyframe run B (mm)	8.9	runs/B/analyse.json	(stand.z_policy - stand.z_keyframe 0.27) * 1000 = 8.92
+stride FFT run C	3.0	runs/C/analyse.json	stride_hz = 3.0000000000003304
+stride touchdowns run C	2.90	runs/C/battery/ckpt_00206438400/summary.json	B1.segments[1].gait.stride_hz = 2.897350993377802; gait = trot
+duty range run C	0.54–0.60	runs/C/analyse.json	duty_factor = {'FL': 0.601, 'FR': 0.585, 'RL': 0.541, 'RR': 0.554}
+mean power run C	81.6	runs/C/analyse.json	power.mean_abs_W = 81.61513553193389
+p95 power run C	214	runs/C/analyse.json	power.p95_abs_W = 213.6425902046618
+CoT 0.5 run C	1.63	runs/C/analyse.json	cost_of_transport_abs["0.5"] = 1.628200572604637
+CoT 0.8 run C	1.56	runs/C/analyse.json	cost_of_transport_abs["0.8"] = 1.5589538992766117
+max torque run C	20.3	runs/C/analyse.json	max(power.tau_abs_max) = 20.329925672099485
+time at limit run C	0	runs/C/analyse.json	power.sat_frac_max = 0.0
+stand height run C	0.280	runs/C/analyse.json	stand.z_policy = 0.28023108491807586
+stand height above keyframe run C (mm)	10.2	runs/C/analyse.json	(stand.z_policy - stand.z_keyframe 0.27) * 1000 = 10.23
+stride FFT run D	2.5	runs/D/analyse.json	stride_hz = 2.5000000000002753
+stride touchdowns run D	2.54	runs/D/battery/ckpt_00206438400/summary.json	B1.segments[1].gait.stride_hz = 2.539912917271687; gait = trot
+duty range run D	0.46–0.63	runs/D/analyse.json	duty_factor = {'FL': 0.56, 'FR': 0.628, 'RL': 0.565, 'RR': 0.458}
+mean power run D	79.4	runs/D/analyse.json	power.mean_abs_W = 79.36737509516803
+p95 power run D	230	runs/D/analyse.json	power.p95_abs_W = 230.0908789528136
+CoT 0.5 run D	1.68	runs/D/analyse.json	cost_of_transport_abs["0.5"] = 1.6831397665285235
+CoT 0.8 run D	1.63	runs/D/analyse.json	cost_of_transport_abs["0.8"] = 1.6276226701830092
+max torque run D	20.7	runs/D/analyse.json	max(power.tau_abs_max) = 20.673833473370646
+time at limit run D	0	runs/D/analyse.json	power.sat_frac_max = 0.0
+stand height run D	0.282	runs/D/analyse.json	stand.z_policy = 0.28200210238530654
+stand height above keyframe run D (mm)	12.0	runs/D/analyse.json	(stand.z_policy - stand.z_keyframe 0.27) * 1000 = 12.00
+module 09 mean power	241.4	runs/C/analyse.json	m09_power.mean_abs_W = 241.4316922082347
+module 09 p95 power	647	runs/C/analyse.json	m09_power.p95_abs_W = 647.0066877304989
+module 09 CoT 0.5	4.08	runs/C/analyse.json	m09_power.cost_of_transport_abs["0.5"] = 4.084876335279967
+module 09 CoT 0.8	4.06	runs/C/analyse.json	m09_power.cost_of_transport_abs["0.8"] = 4.062700439928105
+module 09 max torque	31.1	runs/C/analyse.json	max(m09_power.tau_abs_max) = 31.051588582767828
+module 09 reaches thigh limit	23.7 N m	runs/C/analyse.json	m09_power.tau_abs_max[7], [10] (RL, RR thigh) = 23.7, 23.7; thigh ctrlrange ±23.7 from go2_model.model("repo").actuator_ctrlrange[1]
+module 09 stand height	0.301	runs/C/analyse.json	stand.z_m09 = 0.30108872298956413
+keyframe height	0.270	runs/C/analyse.json	stand.z_keyframe = 0.27
+PPO power share of module 09	26 to 34	runs/*/analyse.json	mean_abs_W / m09 mean_abs_W: B 63.97/241.43 = 0.265, C 81.62/241.43 = 0.338
+C power over A3	20 %	runs/A3/analyse.json, runs/C/analyse.json	81.615 / 68.112 = 1.198
+duty spread D and B	0.17	runs/*/analyse.json	max-min duty: A3 0.041, B 0.087, C 0.060, D 0.170
+robot mass	15.2 kg	REPORT.md	Step 1 S1a: MJCF total 15.206408 kg; go2_model.model("repo").body_subtreemass[1] = 15.206408
+D2 reversal condition	1 cm	DECISIONS.md	D2: "Reverse if: ... standing base height error > 1 cm in the step 5 evaluation"
+sweep error range run A3	0.0245	results.json	runs.A3.sweep: min 0.0243, max 0.0396; mu 0.25 0.0245, mu 1.0 0.0396
+sweep error max run A3	0.0396	results.json	see previous row
+sweep error range run B	0.0451	results.json	runs.B.sweep: min 0.0451, max 0.0777; mu 0.25 0.0529, mu 1.0 0.0777
+sweep error max run B	0.0777	results.json	see previous row
+sweep error range run C	0.0122	results.json	runs.C.sweep: min 0.0122, max 0.0145; mu 0.25 0.0122, mu 1.0 0.0138
+sweep error max run C	0.0145	results.json	see previous row
+sweep error range run D	0.0178	results.json	runs.D.sweep: min 0.0178, max 0.0209; mu 0.25 0.0209, mu 1.0 0.0188
+sweep error max run D	0.0209	results.json	see previous row
+friction DR range	0.2 to 1.2	PREREG.md	Addendum 3: friction DR [0.2, 1.2] for C (D = C config); REPORT step 6 dr_friction (0.2, 1.2) for B
+sweep mu values and nominal	nominal 0.8	third_party/go2-nav-sim/modules/m16_learning/results.json	mus = [0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]; foot friction 0.8 measured in site/figscripts/results.py --smoke
+module 16 push results run A3	15	runs/A3/eval_pushes_wide.json	pushes_wide fallen: +15:0, -15:0, +20:1, -20:1, +25:1, -25:1, +30:1, -30:1, +35:1, -35:1, +40:1, -40:1, +50:1, -50:1, +60:1, -60:1
+battery B2 results run A3	10	runs/A3/battery/ckpt_00206438400/summary.json	B2 fell: +10:0, -10:0, +20:1, -20:1, +30:1, -30:1, +40:1, -40:1, +50:1, -50:1
+module 16 push results run B	40	runs/B/eval_sweep_pushes_pushes_wide.json	pushes_wide fallen: +15:0, -15:0, +20:0, -20:0, +25:0, -25:0, +30:0, -30:0, +35:0, -35:0, +40:0, -40:0, +50:1, -50:0, +60:1, -60:1
+battery B2 results run B	30	runs/B/battery/ckpt_00206438400/summary.json	B2 fell: +10:0, -10:0, +20:0, -20:0, +30:0, -30:0, +40:1, -40:1, +50:1, -50:1
+module 16 push results run C	40	runs/C/eval_sweep_pushes_pushes_wide.json	pushes_wide fallen: +15:0, -15:0, +20:0, -20:0, +25:0, -25:0, +30:0, -30:0, +35:0, -35:0, +40:0, -40:0, +50:1, -50:0, +60:1, -60:1
+battery B2 results run C	40	runs/C/battery/ckpt_00206438400/summary.json	B2 fell: +10:0, -10:0, +20:0, -20:0, +30:0, -30:0, +40:0, -40:0, +50:1, -50:1
+module 16 push results run D	50	runs/D/eval_sweep_pushes_pushes_wide.json	pushes_wide fallen: +15:0, -15:0, +20:0, -20:0, +25:0, -25:0, +30:0, -30:0, +35:0, -35:0, +40:0, -40:0, +50:0, -50:0, +60:1, -60:1
+battery B2 results run D	40	runs/D/battery/ckpt_00206438400/summary.json	B2 fell: +10:0, -10:0, +20:0, -20:0, +30:0, -30:0, +40:0, -40:0, +50:1, -50:1
+C push as velocity change	2.6 m/s	REPORT.md	40 N s / 15.206 kg = 2.63 m/s
+B3 max translation error run A3	0.057	runs/A3/battery/ckpt_00206438400/summary.json	max B3[*].track.exy over 14 commands with cmd_xy != 0 = 0.0572; falls = 0 of 19
+B3 max translation error run B	0.150	runs/B/battery/ckpt_00206438400/summary.json	max B3[*].track.exy over 14 commands with cmd_xy != 0 = 0.1496; falls = 0 of 19
+B3 max translation error run C	0.022	runs/C/battery/ckpt_00206438400/summary.json	max B3[*].track.exy over 14 commands with cmd_xy != 0 = 0.0219; falls = 0 of 19
+B3 yaw errors run C	0.131	runs/C/battery/ckpt_00206438400/summary.json	B3 ewz at +0.4 0.1307, -0.4 0.0917, +1.2 0.0640, -1.2 0.0293
+B3 yaw error -0.4 run C	0.092	runs/C/battery/ckpt_00206438400/summary.json	see previous row
+B3 yaw error max at 1.2 run C	0.064	runs/C/battery/ckpt_00206438400/summary.json	see previous row
+B3 max translation error run D	0.030	runs/D/battery/ckpt_00206438400/summary.json	max B3[*].track.exy over 14 commands with cmd_xy != 0 = 0.0305; falls = 0 of 19
+B3 yaw errors run D	0.074	runs/D/battery/ckpt_00206438400/summary.json	B3 ewz at +0.4 0.0739, -0.4 0.0407, +1.2 0.0317, -1.2 0.0491
+B3 yaw error -0.4 run D	0.041	runs/D/battery/ckpt_00206438400/summary.json	see previous row
+B3 yaw error max at 1.2 run D	0.049	runs/D/battery/ckpt_00206438400/summary.json	see previous row
+B3 grid	19 commands	dynamics/battery.py	GRID: 11 vx + 4 vy + 4 wz = 19; 6 s each; track_err(r, 2.0, 6.0)
+B4 total falls run A3	4	runs/A3/battery/ckpt_00206438400/summary.json	B4_terrain_version = 2; falls per setting: rough 0.03:2, rough 0.04:1, slope -15:1; 65 rows (site/figscripts/results.py)
+B4 slope +15 distance run A3	1.62	runs/A3/battery/ckpt_00206438400/summary.json	B4 slope 15 median over 5 seeds = 1.6172033642374626 (min 1.5069589242115036, max 1.8004079676853069), terrain version 2
+B4 total falls run B	3	runs/B/battery/ckpt_00206438400/summary.json	B4_terrain_version = 2; falls per setting: rough 0.04:2, step 0.06:1; 65 rows (site/figscripts/results.py)
+B4 slope +15 distance run B	1.26	runs/B/battery/ckpt_00206438400/summary.json	B4 slope 15 median over 5 seeds = 1.2610392081313657 (min 0.9529668600462665, max 1.4479101380189452), terrain version 2
+B4 total falls run C	2	runs/C/battery/ckpt_00206438400/summary.json	B4_terrain_version = 2; falls per setting: rough 0.03:1, rough 0.04:1; 65 rows (site/figscripts/results.py)
+B4 slope +15 distance run C	2.53	runs/C/battery/ckpt_00206438400/summary.json	B4 slope 15 median over 5 seeds = 2.5259409131438466 (min 2.4367039796505297, max 2.5680329152404497), terrain version 2
+B4 total falls run D	3	runs/D/battery/ckpt_00206438400/summary.json	B4_terrain_version = 2; falls per setting: rough 0.03:2, rough 0.04:1; 65 rows (site/figscripts/results.py)
+B4 slope +15 distance run D	0.98	runs/D/battery/ckpt_00206438400/summary.json	B4 slope 15 median over 5 seeds = 0.9792413169398991 (min 0.8134967526855327, max 1.1292282108656844), terrain version 2
+A3 crossed 6 cm step	3.77 m	runs/A3/battery/ckpt_00206438400/summary.json	B4 step 0.06 seed 4 x = 3.77
+steps stop range	between 0.9 and 1.4 m	runs/*/battery/ckpt_00206438400/summary.json	B4 step 0.06/0.09 x: min 0.91 (A3), max 1.36 (A3 6 cm seed 1) except A3 seed 4 3.77; B 6 cm max 1.24, C 1.25, D 1.32; 9 cm max 1.25
+C 3 cm step stop	1.34 m	runs/C/battery/ckpt_00206438400/summary.json	B4 step 0.03 seed 4 x = 1.34, other = [base]
+C rough medians	4.38 m	runs/C/battery/ckpt_00206438400/summary.json	rough 0.01 median 4.376310282702303, rough 0.04 median 1.2058876104638234
+C rough 4 cm median	1.21 m	runs/C/battery/ckpt_00206438400/summary.json	see previous row
+A3 downhill fall	1.43 m	runs/A3/battery/ckpt_00206438400/summary.json	B4 slope -15 seed 2: fell_t not null, x = 1.43, other = [base]; no other slope fall in any run (terrain version 2)
+slope foot shift	0.075 m further per seed	dynamics/terrain.py	slope: H = (x - (0.5 + 0.3 * seed / 4)) tan s; TERRAIN_VERSION = 2
+terrain version 1 defect	five copies of one rollout	DECISIONS.md	D18: "The five slope seeds were one run. terrain.py's slope had no seed term"
+D2 met by letter	met by its letter, not reversed	DECISIONS.md	D18: "not reversed ... listed for Arman as a condition met by its letter"
+commanded displacement	4.5 m	dynamics/battery.py	B4 schedule [(1.0, stand), (9.0, vx 0.5)] -> 9 s x 0.5 m/s; keyframe x = 0 (smoke)
+step shift per seed	0.075 m	dynamics/terrain.py	step edge at 1.0 + 0.3 * seed / 4
+terrain grid	2 cm grid	dynamics/terrain.py	DX = 0.02
+B5 first version bug	μ 0.8	site/figscripts/results.py --smoke	floor set to mu -> foot-floor contact friction 0.8 at mu 0.25/0.5/1.0; foot geom_priority 1, floor 0
+B5 fix	foot friction	dynamics/battery.py	B5: mf.geom_friction[foot_ids(mf), 0] = mu; smoke: feet set -> contact friction == mu
+B1 course mean error segments 1-6 run A3	0.0321	runs/A3/battery/ckpt_00206438400/summary.json	mean B1.segments[1..6].track.exy = 0.03210
+B5 mean error mu 0.25 run A3	0.0263	runs/A3/battery/ckpt_00206438400/summary.json	mean B5[mu=0.25].segments[1..6].exy = 0.02630; fell_t = None; B5_friction_set_on = feet
+B5 mean error mu 0.5 run A3	0.0286	runs/A3/battery/ckpt_00206438400/summary.json	mean B5[mu=0.5].segments[1..6].exy = 0.02858; fell_t = None; B5_friction_set_on = feet
+B5 mean error mu 1.0 run A3	0.0347	runs/A3/battery/ckpt_00206438400/summary.json	mean B5[mu=1.0].segments[1..6].exy = 0.03467; fell_t = None; B5_friction_set_on = feet
+B1+B5 falls run A3	0 / 4	runs/A3/battery/ckpt_00206438400/summary.json	B1.fell_t = None; B5 fell_t = [None, None, None]
+B1 course mean error segments 1-6 run B	0.0499	runs/B/battery/ckpt_00206438400/summary.json	mean B1.segments[1..6].track.exy = 0.04995
+B5 mean error mu 0.25 run B	0.0421	runs/B/battery/ckpt_00206438400/summary.json	mean B5[mu=0.25].segments[1..6].exy = 0.04206; fell_t = None; B5_friction_set_on = feet
+B5 mean error mu 0.5 run B	0.0469	runs/B/battery/ckpt_00206438400/summary.json	mean B5[mu=0.5].segments[1..6].exy = 0.04689; fell_t = None; B5_friction_set_on = feet
+B5 mean error mu 1.0 run B	0.0515	runs/B/battery/ckpt_00206438400/summary.json	mean B5[mu=1.0].segments[1..6].exy = 0.05152; fell_t = None; B5_friction_set_on = feet
+B1+B5 falls run B	0 / 4	runs/B/battery/ckpt_00206438400/summary.json	B1.fell_t = None; B5 fell_t = [None, None, None]
+B1 course mean error segments 1-6 run C	0.0148	runs/C/battery/ckpt_00206438400/summary.json	mean B1.segments[1..6].track.exy = 0.01482
+B5 mean error mu 0.25 run C	0.0140	runs/C/battery/ckpt_00206438400/summary.json	mean B5[mu=0.25].segments[1..6].exy = 0.01401; fell_t = None; B5_friction_set_on = feet
+B5 mean error mu 0.5 run C	0.0140	runs/C/battery/ckpt_00206438400/summary.json	mean B5[mu=0.5].segments[1..6].exy = 0.01399; fell_t = None; B5_friction_set_on = feet
+B5 mean error mu 1.0 run C	0.0149	runs/C/battery/ckpt_00206438400/summary.json	mean B5[mu=1.0].segments[1..6].exy = 0.01491; fell_t = None; B5_friction_set_on = feet
+B1+B5 falls run C	0 / 4	runs/C/battery/ckpt_00206438400/summary.json	B1.fell_t = None; B5 fell_t = [None, None, None]
+B1 course mean error segments 1-6 run D	0.0143	runs/D/battery/ckpt_00206438400/summary.json	mean B1.segments[1..6].track.exy = 0.01431
+B5 mean error mu 0.25 run D	0.0154	runs/D/battery/ckpt_00206438400/summary.json	mean B5[mu=0.25].segments[1..6].exy = 0.01540; fell_t = None; B5_friction_set_on = feet
+B5 mean error mu 0.5 run D	0.0153	runs/D/battery/ckpt_00206438400/summary.json	mean B5[mu=0.5].segments[1..6].exy = 0.01527; fell_t = None; B5_friction_set_on = feet
+B5 mean error mu 1.0 run D	0.0156	runs/D/battery/ckpt_00206438400/summary.json	mean B5[mu=1.0].segments[1..6].exy = 0.01559; fell_t = None; B5_friction_set_on = feet
+B1+B5 falls run D	0 / 4	runs/D/battery/ckpt_00206438400/summary.json	B1.fell_t = None; B5 fell_t = [None, None, None]
+C and D B5 spread	0.0013	runs/C,D/battery/ckpt_00206438400/summary.json	max-min over B1 and B5 means: C 0.0140..0.0149, D 0.0143..0.0156
+B1 course length	26 s	dynamics/battery.py	COURSE durations 2+4+4+3+3+3+4+3 = 26 s
+checkpoint steps C	0, 45.9, 91.8, 160.6 and 206.4	runs/C/checkpoint_video.json	rows[*].step = [0, 45875200, 91750400, 160563200, 206438400]
+C final checkpoint speed	0.502	runs/C/checkpoint_video.json	rows[-1].vx_2_3p5 = 0.5022240806381753
+C final checkpoint yaw	0.814	runs/C/checkpoint_video.json	rows[-1].wz_4_5 = 0.8139381473872567
+checkpoint video schedule	1.5 s	runs/C/checkpoint_video.json	schedule = [[1.0, [0.0, 0.0, 0.0]], [2.5, [0.5, 0.0, 0.0]], [1.5, [0.0, 0.0, 0.8]]]
+profile video length	first 20 s	analyse.py	n20 = searchsorted(t, 20.0); profile_traj.npz -> render_saved.py
+turn-in-place sampling	15 %	PREREG.md	Addendum 4: cmd_p_turn_in_place 0.15
+P3 sweep duration	3 s	third_party/go2-nav-sim/modules/m16_learning/results.json / validate.py	SW_DUR = 3.0 (third_party/go2-nav-sim/modules/m16_learning/validate.py)
+module 16 push protocol	over 5 s	evaluate.py	push_test(..., t_push=2.0, dur=5.0); impulses (0,3,...,15) and pushes_wide (15,20,25,30,35,40,50,60)
+battery push protocol	over 6 s	dynamics/battery.py	PUSHES = (10,20,30,40,50); rollout 6.0 s, push=(2.0, J, ±1)
+push protocol difference	up to 10 N s	runs/*/eval_sweep_pushes_pushes_wide.json, runs/*/battery/ckpt_00206438400/summary.json	thresholds module 16 vs battery: B 40 vs 30, D 50 vs 40, C 40 vs 40, A3 15 vs 10
+fixed commands slowest	0.25 m/s	third_party/go2-nav-sim/modules/m16_learning/results.json	eval_cmds: smallest nonzero |v| = 0.25 (lateral)
+export observations	1000 observations	REPORT.md	Step 5: "reproduces brax inference to 1.1e-6 (1000 observations)"; export smoke table
+stand tolerance criterion	2 mm	PREREG.md	P4: within 2 mm base position and 0.02 rad joint angle for the first 0.5 s
+terrain rough levels	1, 2, 3 or 4 cm	dynamics/battery.py	TERRAINS rough (0.01..0.04), slope (5,10,15,-5,-10,-15), step (0.03,0.06,0.09); 5 seeds
+flat start zone	x < 0.5 m	dynamics/terrain.py	docstring: flat (H = 0) over the start zone x < 0.5 m
+E grids	68 points	runs/*/extend.json	26 + 17 + 13 + 12 rows, 0 falls in every run

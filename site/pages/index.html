@@ -1,0 +1,199 @@
+<!-- title: Overview -->
+<!-- description: A Unitree Go2 learns velocity-tracking locomotion from scratch with PPO on MuJoCo MJX; pre-registered criteria, evaluation on CPU MuJoCo, learning dynamics over 91 checkpoints. -->
+<article class="home">
+<h1 class="sr-only">Go2 RL Locomotion</h1>
+<div class="home-grid">
+<div class="col">
+
+<section class="hero" aria-label="Summary">
+<img src="media/stills/hero.jpg" alt="The simulated Unitree Go2 trotting on a checkered floor, seen from the side, one front and one hind foot in swing">
+<div class="txt">
+<h2 id="summary">A Go2 learns to walk from scratch with PPO</h2>
+<p>A blind velocity-tracking policy for the Unitree Go2, trained from random weights in 40 minutes on one RTX 5070 with
+MuJoCo MJX, then scored on CPU MuJoCo, a simulator it never trained in. Success criteria and the compute budget were
+registered before training, and every miss is reported.</p>
+<div class="btns">
+<a class="btn solid" href="https://github.com/Armanasq/go2-rl-locomotion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>View code</a>
+<a class="btn" href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/REPORT.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>Read the report</a>
+<a class="btn" href="dynamics.html#timelapse"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch it learn</a>
+</div>
+</div>
+<p class="credit">Frame of run C's final policy at 1.0 m/s on the evaluation course (<code>media/stills/hero.json</code>)</p>
+</section>
+
+<div class="claims">
+<div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+<div><b>From scratch</b><span>Random initial weights, no demonstrations, no reference gait; 200 M simulation steps</span></div></div>
+<div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 18c3-8 5-8 8 0s5 8 8 0"/></svg>
+<div><b>Gait emerges</b><span>Run Cd takes no steps up to 18.4 M steps and trots from 22.9 M; run C also trots at 22.9 M</span></div></div>
+<div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/><path d="M10 12h4"/></svg>
+<div><b>Sim to sim</b><span>Trained in MJX (Warp, float32), scored in CPU MuJoCo (float64): 0 falls, 0.012 m/s speed error</span></div></div>
+<div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/></svg>
+<div><b>Pre-registered</b><span>Thresholds hashed before the first run and never moved; misses stay in the record</span></div></div>
+</div>
+
+<section class="panel">
+<h2 id="progression">Learning progression</h2>
+<p class="sub">Run Cd, a checkpoint every 2.3 M steps, all on the same course; each clip is 2 s of real time at command 0.5 m/s, labelled by the measured gait</p>
+<div class="strip" style="--n:4">
+<div class="clip"><video src="media/dynamics/Cd_clips/k00.mp4" poster="media/dynamics/Cd_clips/k00.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Checkpoint 0"></video><div class="lab">0 M steps<span>stands, no stepping</span></div></div>
+<div class="clip"><video src="media/dynamics/Cd_clips/k09.mp4" poster="media/dynamics/Cd_clips/k09.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Checkpoint 9"></video><div class="lab">20.6 M steps<span>first steps, irregular</span></div></div>
+<div class="clip"><video src="media/dynamics/Cd_clips/k10.mp4" poster="media/dynamics/Cd_clips/k10.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Checkpoint 10"></video><div class="lab">22.9 M steps<span>first trot</span></div></div>
+<div class="clip"><video src="media/dynamics/Cd_clips/k90.mp4" poster="media/dynamics/Cd_clips/k90.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Checkpoint 90"></video><div class="lab">206 M steps<span>final</span></div></div>
+</div>
+<p class="sub" style="margin:0.7rem 0 0"><a href="dynamics.html">All 91 checkpoints, the time-lapse and the measurements behind them</a></p>
+</section>
+
+<div class="two">
+<section class="panel">
+<h2 id="training">Training performance</h2>
+<p class="sub">Speed error during training: stochastic policy, random commands, every 22.9 M steps</p>
+<figure class="unnumbered"><img src="figures/site/index_speed_error.svg" alt="Speed error per step against environment steps for runs A, A3, B, C and D: A stays near 0.8 m/s, the others fall below 0.2 m/s by 70 M steps"></figure>
+</section>
+<section class="panel">
+<h2 id="footfalls">Gait and contacts</h2>
+<p class="sub">Run C, final policy, 1.5 s at 1.0 m/s: diagonal pairs land together, a trot at 3.4 Hz</p>
+<figure class="unnumbered"><img src="figures/site/index_footfall.svg" alt="Contact bars for the four feet: front-left with rear-right and front-right with rear-left alternate, five strides in 1.5 s"></figure>
+</section>
+</div>
+
+<section class="panel">
+<h2 id="method">Method overview</h2>
+<p class="sub">The policy is blind: it sees proprioception and the command, never the terrain</p>
+<svg viewBox="0 0 860 250" role="img" aria-labelledby="mtitle" style="width:100%;height:auto;font-family:var(--sans)">
+<title id="mtitle">Data flow: observation enters the policy network; its action sets joint targets for a PD loop that drives the simulator; the critic reads a privileged state; PPO updates both networks</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+<g font-size="13" fill="#1a1a1a">
+<rect x="10" y="30" width="170" height="74" rx="8" fill="#fff" stroke="#dcdcd6"/>
+<text x="24" y="54" font-weight="600">Observation, 48</text>
+<text x="24" y="74" font-size="11.5" fill="#555">velocity, gyro, gravity,</text>
+<text x="24" y="90" font-size="11.5" fill="#555">joints, last action, command</text>
+<rect x="230" y="30" width="160" height="74" rx="8" fill="#eef2fb" stroke="#1757ac"/>
+<text x="244" y="54" font-weight="600">Policy π(a | o)</text>
+<text x="244" y="74" font-size="11.5" fill="#555">MLP 512-256-128</text>
+<text x="244" y="90" font-size="11.5" fill="#555">tanh-Gaussian, 50 Hz</text>
+<rect x="440" y="30" width="170" height="74" rx="8" fill="#fff" stroke="#dcdcd6"/>
+<text x="454" y="54" font-weight="600">Joint targets</text>
+<text x="454" y="74" font-size="11.5" fill="#555">q* = q₀ + 0.5 a</text>
+<text x="454" y="90" font-size="11.5" fill="#555">PD 35 / 0.5 at 250 Hz</text>
+<rect x="660" y="30" width="190" height="74" rx="8" fill="#fff" stroke="#dcdcd6"/>
+<text x="674" y="54" font-weight="600">MuJoCo MJX (Warp)</text>
+<text x="674" y="74" font-size="11.5" fill="#555">8192 robots in parallel</text>
+<text x="674" y="90" font-size="11.5" fill="#555">physics step 2 ms</text>
+<rect x="440" y="160" width="170" height="74" rx="8" fill="#fff" stroke="#dcdcd6"/>
+<text x="454" y="184" font-weight="600">Critic V(s)</text>
+<text x="454" y="204" font-size="11.5" fill="#555">privileged state, 80</text>
+<text x="454" y="220" font-size="11.5" fill="#555">MLP 512-256-128</text>
+<rect x="230" y="160" width="160" height="74" rx="8" fill="#fff" stroke="#dcdcd6"/>
+<text x="244" y="184" font-weight="600">PPO update</text>
+<text x="244" y="204" font-size="11.5" fill="#555">clip 0.3, γ 0.97, λ 0.95</text>
+<text x="244" y="220" font-size="11.5" fill="#555">reward Δt Σ wᵢ rᵢ</text>
+</g>
+<g stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#ah)">
+<path d="M180 67H226"/><path d="M390 67H436"/><path d="M610 67H656"/>
+<path d="M755 104V197H614"/><path d="M440 197H394"/><path d="M310 160V108"/>
+<path d="M720 104V130H95V108"/>
+</g>
+<g font-size="11" fill="#555"><text x="634" y="190">state, reward</text><text x="318" y="148">gradients</text><text x="380" y="124">next observation, with noise</text></g>
+</svg>
+</section>
+
+<section class="panel">
+<h2 id="ablation">Ablation</h2>
+<p class="sub">Speed error on CPU MuJoCo over 10 fixed commands; threshold 0.033 m/s</p>
+<table>
+<thead><tr><th>Run</th><th>Change</th><th class="r">Error <span class="unit">m/s</span></th><th>P1–P4</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>registered reward</td><td class="r">stands</td><td><span class="fail">FAIL</span></td></tr>
+<tr><td>A3</td><td>energy ×0.2, clearance ×0.25</td><td class="r">0.0297</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>B</td><td>A3 + friction, mass, push DR</td><td class="r">0.0442</td><td><span class="miss">MISS P2</span></td></tr>
+<tr class="hl"><td>C</td><td>A3 + σ 0.01 kernel, friction and push DR</td><td class="r">0.0120</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>D</td><td>C + 15 % turns in place</td><td class="r">0.0118</td><td><span class="pass">PASS</span></td></tr>
+</tbody>
+</table>
+<p class="sub" style="margin:0.6rem 0 0"><a href="experiments.html">Every run, its decision record and its budget</a></p>
+</section>
+
+</div>
+<div class="col">
+
+<section class="panel">
+<h2 id="formulation">Problem formulation</h2>
+<p class="sub">A partially observed MDP; the policy maximises the discounted return</p>
+<div class="eq">\[ \max_\theta\; \E_{\pi_\theta}\Big[\sum_{t} \gamma^t r_t\Big],\quad \gamma = 0.97,\quad a_t \sim \pi_\theta(\cdot \mid o_t) \]</div>
+<p>The command \(c = (v_x, v_y, \omega_z)\) is resampled every 5 s on average. An episode lasts 20 s and ends early on a
+fall: base below 0.15 m or tilt over 60°.</p>
+<p class="sub" style="margin:0"><a href="formulation.html">Formulation, derivations and all reward terms</a></p>
+</section>
+
+<section class="panel">
+<h2 id="reward">Reward design</h2>
+<p class="sub">18 terms in run C; velocity tracking with two kernel widths</p>
+<div class="eq">\[ r_t = \Delta t \sum_i w_i\, r_i \]</div>
+<div class="eq">\[ r^{\text{lin}} = e^{-\|c_{xy} - v_{xy}\|^2/\sigma},\quad \sigma \in \{0.25,\, 0.01\} \]</div>
+<table>
+<thead><tr><th>Term</th><th class="r">Weight</th></tr></thead>
+<tbody>
+<tr><td>tracking, linear (σ 0.25 and 0.01)</td><td class="r">1.0, 1.0</td></tr>
+<tr><td>tracking, yaw rate (σ 0.25 and 0.01)</td><td class="r">0.5, 0.5</td></tr>
+<tr><td>pose (home joint angles)</td><td class="r">0.5</td></tr>
+<tr><td>orientation</td><td class="r">−5.0</td></tr>
+<tr><td>feet clearance</td><td class="r">−0.5</td></tr>
+<tr><td>stand still, termination, joint limits</td><td class="r">−1.0</td></tr>
+<tr><td>energy</td><td class="r">−0.0002</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="panel">
+<h2 id="ppo">PPO, as run</h2>
+<div class="algo">
+<div><span class="kw2">for</span> epoch = 1 … 90 <span class="kw2">do</span></div>
+<div>  <span class="kw2">repeat</span> 14 times</div>
+<div>    roll out 8192 envs × 20 steps with π_θ</div>
+<div>    v^s, Â ← compute_gae(λ 0.95, γ 0.97)</div>
+<div>    <span class="kw2">for</span> 4 passes × 32 minibatches</div>
+<div>      L = −min(ρÂ, clip(ρ, 0.7, 1.3)Â)</div>
+<div>          + 0.25 (V − v^s)² − 0.01 H[π]</div>
+<div>      Adam 3e-4, gradient norm ≤ 1</div>
+<div>  (Cd) save a checkpoint: 2 293 760 steps</div>
+</div>
+<p class="sub" style="margin:0.6rem 0 0">brax's advantage is \(\delta_t + \gamma \hat A_{t+1}\), not textbook GAE (<a href="formulation.html">details</a>)</p>
+</section>
+
+<section class="panel">
+<h2 id="implementation">Implementation details</h2>
+<ul class="kv">
+<li>MuJoCo 4.1 MJX on the Warp backend, JAX 0.12.1, brax 0.14.2</li>
+<li>The repository's own Go2 model, unmodified, 15.21 kg</li>
+<li>200 M steps in 38 to 40 min per run on one RTX 5070</li>
+<li>Policy 50 Hz, PD 250 Hz, physics 500 Hz</li>
+<li>Numpy export, equal to brax's output within 1e-5</li>
+<li>Every GPU minute in <a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/GPU_LEDGER.md">the GPU ledger</a></li>
+</ul>
+<p class="sub" style="margin:0.5rem 0 0"><a href="implementation.html">Code walkthrough</a></p>
+</section>
+
+
+<section class="panel">
+<h2 id="failure-analysis">Failure analysis</h2>
+<div class="fails">
+<a href="failures.html"><b>Reward exploit</b><img src="media/stills/fail_stand.jpg" alt="Run A's final policy standing still while commanded to walk"><span>Run A at 103 M steps, commanded 0.5 m/s, stands still: under the registered reward, standing scored more than a trot</span></a>
+<a href="dynamics.html#failures"><b>Push</b><img src="media/stills/fail_push.jpg" alt="Run C at 22.9 M steps tipping sideways after a push"><span>Run C at 22.9 M steps falls 0.66 s after a 40 N s push; the final checkpoint survives it</span></a>
+<a href="dynamics.html#failures"><b>Rough terrain</b><img src="media/stills/fail_rough.jpg" alt="Run C's final policy on rough ground, 0.25 s before it falls"><span>Run C's final policy on 4 cm RMS rough ground (seed 2), 0.25 s before its fall; terrain was not in training</span></a>
+</div>
+</section>
+
+<section class="panel learned">
+<h2 id="learnings">Key learnings</h2>
+<ul>
+<li>A reward can prefer standing: under the registered weights a still robot scored 1.237 per step and a trot 1.162, and run A learned to stand</li>
+<li>The wide tracking kernel gives little gradient near the command; with a narrow one added, C reached 0.012 m/s where B had 0.044 (C also drops B's mass randomisation)</li>
+<li>Rare commands stay unlearned: slow turns in place were 1.3 % of samples; oversampling them fixed ±0.4 rad/s but not ±0.2 rad/s</li>
+<li>Two of our own tests did not test what they claimed (friction, terrain seeds); checking caught both, and both were rerun</li>
+</ul>
+</section>
+
+</div>
+</div>
+</article>

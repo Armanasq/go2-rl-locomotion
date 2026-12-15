@@ -1,0 +1,358 @@
+<!-- title: Problem formulation -->
+<!-- description: The velocity-tracking MDP, every reward term and weight by run, the domain randomisation, and the PPO objective and schedule exactly as go2_env.py, train.py and brax 0.14.2 implement them. -->
+<article>
+<h1>Problem formulation</h1>
+<p class="lede">The Go2 learns a 50 Hz policy that maps a 48-number observation to 12 joint-position targets, under a
+reward of 16 to 18 weighted terms taken from MuJoCo Playground's Go1 joystick task, optimised by brax's PPO with a
+critic that sees 80 to 82 numbers. Apart from run A's shorter reset period (<a href="#epochs">section 9</a>), the runs differ in four places: two reward weights (from A3 on), a second
+narrow tracking kernel (C, D), domain randomisation (B runs, C, D) and the command sampler (D). Everything below is
+read from <code>go2_env.py</code>, <code>train.py</code>, the run configurations and the brax 0.14.2 source.</p>
+
+<div class="facts">
+<div><div class="v">2 ms</div><div class="k">physics step (MuJoCo, repository <code>scene.xml</code>)</div></div>
+<div><div class="v">4 ms</div><div class="k">PD torque recomputed and held</div></div>
+<div><div class="v">20 ms</div><div class="k">policy step</div></div>
+<div><div class="v">280 steps</div><div class="k">longest training episode (5.6 s), set by brax's epoch length</div></div>
+</div>
+
+<h2 id="actuation"><span class="n">1</span>Time scales and actuation</h2>
+<p>The physics runs on the repository's own <code>scene.xml</code>, unmodified, on MJX with the Warp backend
+(<a href="DECISIONS.md">DECISIONS</a> D3). The MJCF sets no timestep, so MuJoCo's default of 2 ms applies; the
+compiled model confirms it (check K5 in <a href="site/figscripts/formulation.py">site/figscripts/formulation.py</a>).
+The solver settings are those of the file: elliptic friction cone, impratio 100, Newton solver with 100 iterations,
+every collision geom active.</p>
+<p>The policy outputs \(a \in (-1, 1)^{12}\) every \(\Delta t = 0.02\) s. Each action sets a joint-position target, and
+a PD law turns the target into torque five times per policy step, at \(t_k = t + 4k\) ms, \(k = 0, \dots, 4\):</p>
+<div class="eq">\[ \begin{aligned} q^* &= q_{\text{home}} + 0.5\, a \\
+\tau_k &= \clip\!\big(K_p\,(q^* - q(t_k)) - K_d\, \dot q(t_k),\; -\tau_{\max},\, \tau_{\max}\big) \end{aligned} \tag{1} \]</div>
+<dl class="symbols">
+<dt>\(q_{\text{home}}\)</dt><dd>home keyframe, \((0, 0.9, -1.8)\) rad per leg (hip abduction, thigh, calf); base height 0.27 m</dd>
+<dt>\(0.5\)</dt><dd>action scale, so a saturated action moves a target 0.5 rad from home</dd>
+<dt>\(K_p, K_d\)</dt><dd>35 N m/rad and 0.5 N m s/rad (Playground's Go1 gains, kept after the stand-sag test failed, D2)</dd>
+<dt>\(\tau_{\max}\)</dt><dd>motor <code>ctrlrange</code> of the MJCF: 23.7 N m for hip and thigh, 45.43 N m for the knee</dd>
+</dl>
+<p>Each \(\tau_k\) is held for two 2 ms physics steps. Playground computes the PD law inside every physics step; we
+changed this so that training sees the same actuator as module 16's evaluation rollout (<code>learning.rollout</code>), which calls a controller
+every 4 ms and holds its torque. The torque that enters the reward terms below is \(\tau_4\), the last one of the
+policy step.</p>
+
+<h2 id="observation"><span class="n">2</span>Observation</h2>
+<p>The policy reads 48 numbers. The first five blocks carry additive uniform noise, drawn fresh at every step:</p>
+<div class="eq">\[ \tilde o_j = o_j + \nu_j\, \eta_j, \qquad \eta_j \sim \mathcal U(-1, 1) \tag{2} \]</div>
+<figure class="table"><figcaption>The 48-number policy observation in its order in <code>go2_env._obs</code>, with the
+noise amplitude \(\nu\) (Playground's scales, noise level 1.0 in every run). \(R\) is the base rotation matrix
+(body to world).</figcaption>
+<table><thead><tr><th>Index</th><th>Quantity</th><th>Definition</th><th class="r">\(\nu\)</th></tr></thead><tbody>
+<tr><td>0 to 2</td><td>base linear velocity, body frame</td><td>\(R^\top v^W\)</td><td class="r">0.1 <span class="unit">m/s</span></td></tr>
+<tr><td>3 to 5</td><td>gyro, body frame</td><td>free-joint angular velocity \(\omega^B\)</td><td class="r">0.2 <span class="unit">rad/s</span></td></tr>
+<tr><td>6 to 8</td><td>gravity direction, body frame</td><td>\(R^\top (0, 0, -1)^\top\)</td><td class="r">0.05</td></tr>
+<tr><td>9 to 20</td><td>joint angles</td><td>\(q - q_{\text{home}}\)</td><td class="r">0.03 <span class="unit">rad</span></td></tr>
+<tr><td>21 to 32</td><td>joint velocities</td><td>\(\dot q\)</td><td class="r">1.5 <span class="unit">rad/s</span></td></tr>
+<tr><td>33 to 44</td><td>previous action</td><td>the action applied in the step just completed</td><td class="r">none</td></tr>
+<tr><td>45 to 47</td><td>command</td><td>\(c = (v_x^*, v_y^*, \omega_z^*)\)</td><td class="r">none</td></tr>
+</tbody></table></figure>
+<aside class="note">Playground omits base linear velocity for its real-robot policy. We keep it because module 16's
+evaluation observation has it (REPORT step 2).</aside>
+<p>The gyro noise amplitude, 0.2 rad/s, equals the smallest yaw command of the evaluation grid. Run D still fails to
+turn in place at ±0.2 rad/s, and this noise is the one candidate cause written down; it has not been tested
+(DECISIONS D15).</p>
+
+<h3 id="privileged">Privileged critic input</h3>
+<p>The value network reads <code>privileged_state</code>: the 48 observation numbers without noise, then the world-frame
+base linear velocity (3), the base position with \(x\) and \(y\) set to zero (3, so only the height is informative), the
+12 actuator torques of the last PD tick, 4 foot contact flags, 4 foot air times, 4 foot-sphere centre heights and the
+horizontal part of the last velocity kick (2). That is 80 numbers. A run with friction randomisation appends the
+episode's foot friction \(\mu\), and a run with mass randomisation appends the added base mass \(\Delta m\). The
+saved normalisers confirm the sizes: 80 for A, A2, A3 and B3, 81 for B1, B2, C and D, 82 for B (check K4).</p>
+<div class="remark"><p><span class="label">Correction</span>REPORT step 2 lists "world linear and angular velocity" in
+the critic input. The code appends only the world linear velocity; the angular rate reaches the critic as the
+noise-free gyro, and the base height, which the report does not list, is included. The description above follows the code.</p></div>
+
+<h2 id="commands"><span class="n">3</span>Commands</h2>
+<p>At reset each component of the command is drawn uniformly, \(c_k \sim \mathcal U(-a_k, a_k)\) with
+\(a = (1.5\ \text{m/s},\ 0.8\ \text{m/s},\ 1.2\ \text{rad/s})\). After that, a countdown of
+\(\operatorname{round}(5\,\text{s} \cdot X / 0.02\,\text{s})\) steps, \(X \sim \operatorname{Exp}(1)\), triggers a
+resample; the mean interval is 250 steps (5 s), and the countdown is redrawn after each resample and after a fall.
+The resample is Playground's sampler, which acts on each component independently:</p>
+<pre class="code"><code>def sample_command(rng, x_k, a, b):               # P sample_command, verbatim logic
+    rng, y_rng, w_rng, z_rng = jax.random.split(rng, 4)
+    y_k = jax.random.uniform(y_rng, shape=(3,), minval=-a, maxval=a)
+    z_k = jax.random.bernoulli(z_rng, b, shape=(3,))
+    w_k = jax.random.bernoulli(w_rng, 0.5, shape=(3,))
+    return x_k - w_k * (x_k - y_k * z_k)</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/go2_env.py">go2_env.py</a>, <code>sample_command</code></p>
+<p>With \(w_k = 0\) the component is kept; with \(w_k = 1\) it becomes \(y_k z_k\), a fresh uniform value if
+\(z_k = 1\) and zero otherwise. With \(b = (0.9, 0.25, 0.5)\) the outcomes per component are:</p>
+<figure class="table"><figcaption>Outcome probabilities of one resample, per command component (hand derivation from
+<code>sample_command</code>; the kept and zeroed fractions are also tested in <code>test_go2_env.py</code>,
+<code>test_sample_command_keeps_or_resamples</code>).</figcaption>
+<table><thead><tr><th>Component</th><th class="r">Range \(\pm a_k\)</th><th class="r">kept, \(\tfrac12\)</th><th class="r">new \(\mathcal U(-a_k, a_k)\), \(\tfrac12 b_k\)</th><th class="r">set to 0, \(\tfrac12 (1 - b_k)\)</th></tr></thead><tbody>
+<tr><td>\(v_x^*\)</td><td class="r">1.5 <span class="unit">m/s</span></td><td class="r">0.5</td><td class="r">0.45</td><td class="r">0.05</td></tr>
+<tr><td>\(v_y^*\)</td><td class="r">0.8 <span class="unit">m/s</span></td><td class="r">0.5</td><td class="r">0.125</td><td class="r">0.375</td></tr>
+<tr><td>\(\omega_z^*\)</td><td class="r">1.2 <span class="unit">rad/s</span></td><td class="r">0.5</td><td class="r">0.25</td><td class="r">0.25</td></tr>
+</tbody></table></figure>
+<p>Under this sampler slow turns in place (\(0 < |\omega_z^*| \le 0.4\) rad/s with \(v_x^* = v_y^* = 0\)) are 1.26 % of
+commands (Monte Carlo, 2 M draws, D15). Run D adds one option, <code>cmd_p_turn_in_place</code> = 0.15: after
+Playground's sampler, a resampled command is replaced with probability 0.15 by a turn in place,</p>
+<div class="eq">\[ c' = \begin{cases} (0,\ 0,\ u), \quad u \sim \mathcal U(-1.2, 1.2) & \text{with probability } 0.15 \\ \text{Playground's resample} & \text{otherwise,} \end{cases} \tag{3} \]</div>
+<p>which raises slow turns in place to about 6 % (D15). It applies to resamples only; the command drawn at reset is
+uniform in every run.</p>
+
+<h2 id="episodes"><span class="n">4</span>Reset, termination and episode length</h2>
+<ul>
+<li>Reset: joints at \(q_{\text{home}}\), base at the keyframe height; base \(x, y\) shifted by \(\mathcal U(-0.5, 0.5)\) m,
+yaw \(\mathcal U(-3.14, 3.14)\) rad, and each of the six base velocity components drawn from \(\mathcal U(-0.5, 0.5)\)
+(m/s and rad/s)</li>
+<li>Termination: module 16's fall test, base height below 0.15 m or tilt above 60° (body \(z\) axis with world
+\(z\) component below \(\cos 60° = 0.5\)), or any non-finite position. Playground terminates on an upside-down body;
+we use module 16's test so that training and evaluation count the same event as a fall</li>
+<li>Episode length: 1000 steps (20 s) in brax's <code>EpisodeWrapper</code>. Training never reaches it: all
+environments are reset after every 280 steps (<a href="#epochs">section 9</a>). Only the in-training evaluation, 128
+environments, runs episodes of up to 1000 steps</li>
+</ul>
+<p>After a fall, brax's <code>AutoResetWrapper</code> restores the physics state and observation saved at the
+environment's last full reset. The environment's own <code>info</code> is not restored: the current command, its
+countdown, the kick countdown and the randomised friction and mass carry on. The randomisation draws are therefore
+renewed at every full reset, every 280 steps, and not at every fall.</p>
+
+<h2 id="reward"><span class="n">5</span>Reward</h2>
+<p>Each term \(\phi_i\) is computed after the step, multiplied by its weight, summed, multiplied by \(\Delta t\) and
+clipped below at zero (Playground's convention):</p>
+<div class="eq">\[ r_t = \Delta t \cdot \max\!\Big(0,\ \sum_i w_i\, \phi_i(s_{t+1}, a_t)\Big), \qquad \Delta t = 0.02\ \text{s} \tag{4} \]</div>
+<pre class="code"><code>        terms = {k: v * self.scales[k] for k, v in terms.items()}
+        reward = jp.clip(sum(terms.values()) * self.dt, 0.0, 1e4)                  # P: clip at 0, times dt</code></pre>
+<p class="src"><a href="https://github.com/Armanasq/go2-rl-locomotion/blob/main/go2_env.py">go2_env.py</a>, <code>Go2Joystick.step</code></p>
+<p>The upper clip at \(10^4\) is never active. The lower clip has a consequence: a step whose costs exceed its rewards
+earns 0, not a negative value, so the termination term (\(-1 \cdot \Delta t\)) can only reduce a step's reward to zero.
+A fall costs the policy mainly the rewards it would have collected after it.</p>
+
+<figure class="table"><figcaption>Reward terms as implemented (<code>r_*</code> and <code>c_*</code> functions in
+<code>go2_env.py</code>) and their weights \(w_i\) per run (<code>runs/*/config.json</code>). Superscripts \(W\) and
+\(B\) mark world and body frame. \(\mathbb 1_c = [\lVert c\rVert > 0.01]\) gates the foot terms on a non-zero command.
+Weights that differ between runs are highlighted.</figcaption>
+<table><thead><tr><th>Term</th><th>\(\phi_i\)</th><th class="r">A, A2</th><th class="r">A3, B, B1 to B3</th><th class="r">C, D</th></tr></thead><tbody>
+<tr><td><code>tracking_lin_vel</code></td><td>\(\exp\!\big(-\lVert c_{xy} - v^B_{xy}\rVert^2 / \sigma\big)\), \(\sigma = 0.25\)</td><td class="r">1.0</td><td class="r">1.0</td><td class="r">1.0</td></tr>
+<tr><td><code>tracking_ang_vel</code></td><td>\(\exp\!\big(-(\omega_z^* - \omega^B_z)^2 / \sigma\big)\)</td><td class="r">0.5</td><td class="r">0.5</td><td class="r">0.5</td></tr>
+<tr class="hl"><td><code>tracking_lin_vel_fine</code></td><td>as <code>tracking_lin_vel</code>, \(\sigma_f = 0.01\)</td><td class="r">none</td><td class="r">none</td><td class="r">1.0</td></tr>
+<tr class="hl"><td><code>tracking_ang_vel_fine</code></td><td>as <code>tracking_ang_vel</code>, \(\sigma_f = 0.01\)</td><td class="r">none</td><td class="r">none</td><td class="r">0.5</td></tr>
+<tr><td><code>pose</code></td><td>\(\exp\!\big(-\sum_j k_j (q_j - q_{\text{home},j})^2\big)\), \(k = (1, 1, 0.1)\) per leg</td><td class="r">0.5</td><td class="r">0.5</td><td class="r">0.5</td></tr>
+<tr><td><code>feet_air_time</code></td><td>\(\mathbb 1_c \sum_f (t^{\text{air}}_f - 0.1)\, \text{TD}_f\)</td><td class="r">0.1</td><td class="r">0.1</td><td class="r">0.1</td></tr>
+<tr class="sep"><td><code>lin_vel_z</code></td><td>\((v^W_z)^2\)</td><td class="r">−0.5</td><td class="r">−0.5</td><td class="r">−0.5</td></tr>
+<tr><td><code>ang_vel_xy</code></td><td>\((\omega^W_x)^2 + (\omega^W_y)^2\)</td><td class="r">−0.05</td><td class="r">−0.05</td><td class="r">−0.05</td></tr>
+<tr><td><code>orientation</code></td><td>\(e_{z,x}^2 + e_{z,y}^2\), \(e_z\) the body \(z\) axis in world</td><td class="r">−5.0</td><td class="r">−5.0</td><td class="r">−5.0</td></tr>
+<tr><td><code>dof_pos_limits</code></td><td>\(\sum_j \max(0, \ell_j - q_j) + \max(0, q_j - u_j)\), soft limits</td><td class="r">−1.0</td><td class="r">−1.0</td><td class="r">−1.0</td></tr>
+<tr><td><code>termination</code></td><td>\([\text{fallen}]\)</td><td class="r">−1.0</td><td class="r">−1.0</td><td class="r">−1.0</td></tr>
+<tr><td><code>stand_still</code></td><td>\([\lVert c\rVert < 0.01] \sum_j |q_j - q_{\text{home},j}|\)</td><td class="r">−1.0</td><td class="r">−1.0</td><td class="r">−1.0</td></tr>
+<tr><td><code>torques</code></td><td>\(\lVert \tau\rVert_2 + \lVert \tau\rVert_1\)</td><td class="r">−0.0002</td><td class="r">−0.0002</td><td class="r">−0.0002</td></tr>
+<tr><td><code>action_rate</code></td><td>\(\lVert a_t - a_{t-1}\rVert^2\)</td><td class="r">−0.01</td><td class="r">−0.01</td><td class="r">−0.01</td></tr>
+<tr class="hl"><td><code>energy</code></td><td>\(\sum_j |\dot q_j|\,|\tau_j|\)</td><td class="r">−0.001</td><td class="r">−0.0002</td><td class="r">−0.0002</td></tr>
+<tr class="hl"><td><code>feet_clearance</code></td><td>\(\sum_f |z_f - h|\, \sqrt{\lVert \dot p_{f,xy}\rVert}\), \(h = 0.1\) m</td><td class="r">−2.0</td><td class="r">−0.5</td><td class="r">−0.5</td></tr>
+<tr><td><code>feet_height</code></td><td>\(\mathbb 1_c \sum_f (\hat z_f / h - 1)^2\, \text{TD}_f\)</td><td class="r">−0.2</td><td class="r">−0.2</td><td class="r">−0.2</td></tr>
+<tr><td><code>feet_slip</code></td><td>\(\mathbb 1_c \sum_f \lVert \dot p_{f,xy}\rVert^2\, C_f\)</td><td class="r">−0.1</td><td class="r">−0.1</td><td class="r">−0.1</td></tr>
+</tbody></table></figure>
+<dl class="symbols">
+<dt>\(z_f\), \(\hat z_f\)</dt><dd>height of the bottom of foot sphere \(f\) (centre minus the 0.022 m radius), and its peak since the last contact</dd>
+<dt>\(\dot p_{f,xy}\)</dt><dd>horizontal foot velocity, the change of the foot position over one 20 ms step</dd>
+<dt>\(C_f\)</dt><dd>contact flag: sphere centre below 0.023 m, radius plus geom margin, which equals MuJoCo's contact list (D4)</dd>
+<dt>\(\text{TD}_f\)</dt><dd>touchdown: air time above zero and contact now or in the previous step</dd>
+<dt>\(t^{\text{air}}_f\)</dt><dd>time since the foot last touched, including the current step</dd>
+<dt>\(\ell_j, u_j\)</dt><dd>soft joint limits, the joint range shrunk to 95 % about its middle: legged_gym's form (centre ± half the range times a factor) with Playground's Go1 factor 0.95. Playground's own form scales the limits toward 0, which is not a shrink for the knee range of −2.72 to −0.84 rad</dd>
+<dt>\(\tau\)</dt><dd>the last PD torque of the step, \(\tau_4\) in (1)</dd>
+</dl>
+<p>Runs A and A2 used Playground's weights unchanged, and both learned to stand and turn without translating. Scoring
+known trajectories with the environment's own reward code explained why (D9): at command (0.5, 0, 0) m/s, a PD hold of
+the home pose scores 1.309 per step and module 09's trot scores 1.162, because the energy and clearance costs each cancel
+more than half of what walking gains in tracking. From A3 on, energy is scaled by 0.2 and clearance by 0.25, the two
+terms the measurement named; the trot then scores 1.659 against the stand's 1.326.</p>
+
+<h3 id="kernel">The tracking kernel and run C's second kernel</h3>
+<p>The tracking terms are Gaussian kernels of the error, \(\exp(-e^2/\sigma)\), with \(\sigma = 0.25\)
+(m/s)² from legged_gym and Playground. The kernel is flat near zero: an error of 0.1 m/s still earns 0.961 of the
+maximum. With A3's gait held fixed (A3 commanded slightly higher, so that it walks exactly at the target),
+exact tracking and A3's usual undershoot score within ±0.013 per step of each other from 0.1 to 0.5 m/s (D14). The
+reward gives no gradient toward the command, which is consistent with A3's deadband below about 0.15 m/s and its
+undershoot of about 4 %.</p>
+<p>A narrow kernel alone would remove the learning signal far from the command: \(\exp(-e^2/0.01)\) is below
+\(10^{-4}\) for errors above 0.30 m/s. Run C therefore keeps the broad kernel and adds a second one with the same form
+and \(\sigma_f\), weights 1.0 (linear) and 0.5 (yaw):</p>
+<div class="eq">\[ \phi_{\text{lin}} = \exp\!\Big(-\frac{e_{xy}^2}{0.25}\Big) + \exp\!\Big(-\frac{e_{xy}^2}{\sigma_f}\Big), \qquad
+\phi_{\text{yaw}} = 0.5\Big[\exp\!\Big(-\frac{e_{z}^2}{0.25}\Big) + \exp\!\Big(-\frac{e_{z}^2}{\sigma_f}\Big)\Big] \tag{5} \]</div>
+<p>\(\sigma_f\) was chosen by a rule written before the check (D14): hold A3's gait fixed, and require exact tracking to
+beat A3's undershoot by at least 0.02 per step at \(v_x^*\) = 0.1, 0.2, 0.3, 0.5 and −0.3 m/s and \(v_y^*\) = 0.25 m/s;
+take the widest \(\sigma_f\) that passes. \(\sigma_f = 0.02\) failed at 0.5 m/s (margin +0.011). \(\sigma_f = 0.01\)
+passed at every command (+0.026 to +0.426) and was used for C and D.</p>
+<figure><img src="figures/site/formulation_kernels.svg" alt="Weighted linear tracking term against planar speed error: the broad kernel alone stays near 1 up to about 0.1 m/s, while the sum with the fine kernel drops from 2 to about 1 over the first 0.15 m/s"><figcaption>Weighted linear tracking term \(w\,\phi\) against planar speed error, before the factor \(\Delta t\). (a) Over 0 to 1 m/s the two curves coincide above about 0.3 m/s, so the fine kernel leaves the signal far from the command unchanged. (b) Below 0.15 m/s the broad kernel alone (A to B3) falls by less than 0.09, while C's sum falls by about 1. Script: <a href="site/figscripts/formulation.py">site/figscripts/formulation.py</a>.</figcaption></figure>
+
+<h2 id="dr"><span class="n">6</span>Domain randomisation</h2>
+<p>All randomisation is off by default, and with all of it off the compiled reset and step programs are identical to
+the registered environment's (StableHLO comparison, <code>smoke/smoke_step4_dr_d0hlo.py</code>). The actor never sees
+the randomised quantities; the critic sees \(\mu\) and \(\Delta m\) (<a href="#privileged">section 2</a>).</p>
+<ul>
+<li>Foot friction: sliding friction of the four foot geoms set to \(\mu \sim \mathcal U(0.2, 1.2)\) per reset (nominal
+0.8 in <code>go2.xml</code>). Playground randomises floor friction instead; we randomise the feet because module 16's
+sweep changes foot friction</li>
+<li>Base mass: \(\Delta m \sim \mathcal U(-1, 2)\) kg added to the 6.921 kg base per reset</li>
+<li>Kicks: every \(\mathcal U(1, 3)\) s, a horizontal velocity change of magnitude \(\mathcal U(0, 1.5)\) m/s in a
+uniformly random direction is added to the base</li>
+</ul>
+<figure class="table"><figcaption>Randomisation, command sampler and evaluation cadence per run, from
+<code>runs/&lt;run&gt;/config.json</code>.</figcaption>
+<table><thead><tr><th>Run</th><th>Friction</th><th>Mass</th><th>Kicks</th><th>Turn in place</th><th class="r"><code>num_evals</code></th><th class="r">Steps</th></tr></thead><tbody>
+<tr><td>A</td><td>off</td><td>off</td><td>off</td><td>off</td><td class="r">21</td><td class="r">stopped at 103.2 M</td></tr>
+<tr><td>A2</td><td>off</td><td>off</td><td>off</td><td>off</td><td class="r">10</td><td class="r">stopped at 91.8 M</td></tr>
+<tr><td>A3</td><td>off</td><td>off</td><td>off</td><td>off</td><td class="r">10</td><td class="r">206.4 M</td></tr>
+<tr><td>B1</td><td>on</td><td>off</td><td>off</td><td>off</td><td class="r">10</td><td class="r">stopped at 114.7 M</td></tr>
+<tr><td>B2</td><td>off</td><td>on</td><td>off</td><td>off</td><td class="r">10</td><td class="r">stopped at 114.7 M</td></tr>
+<tr><td>B3</td><td>off</td><td>off</td><td>on</td><td>off</td><td class="r">10</td><td class="r">stopped at 114.7 M</td></tr>
+<tr><td>B</td><td>on</td><td>on</td><td>on</td><td>off</td><td class="r">10</td><td class="r">206.4 M</td></tr>
+<tr><td>C</td><td>on</td><td>off</td><td>on</td><td>off</td><td class="r">10</td><td class="r">206.4 M</td></tr>
+<tr><td>D</td><td>on</td><td>off</td><td>on</td><td>0.15</td><td class="r">10</td><td class="r">206.4 M</td></tr>
+</tbody></table></figure>
+<p>Mass randomisation was dropped for C after the ablation found it raised tracking error on every test and bought
+nothing measurable, while friction randomisation cost nothing and kicks raised the survived push (D14, REPORT step 6;
+one seed per run).</p>
+
+<h2 id="policy"><span class="n">7</span>Policy distribution and networks</h2>
+<p>The policy network \(f_\theta\) maps the normalised observation \(\bar o\) to 24 numbers, 12 means \(\mu\) and 12
+scale parameters \(\rho\). Both depend on the observation; brax's <code>tanh_normal</code> distribution builds no separate
+learned standard deviation. The action is a squashed Gaussian sample:</p>
+<div class="eq">\[ (\mu, \rho) = f_\theta(\bar o), \quad s = \operatorname{softplus}(\rho) + 0.001, \quad
+u \sim \mathcal N\big(\mu, \operatorname{diag}(s^2)\big), \quad a = \tanh(u) \tag{6} \]</div>
+<p>By the change of variables \(p_a(a) = p_u(u)\, |{\rm d}a/{\rm d}u|^{-1}\) with \({\rm d}a_i/{\rm d}u_i = 1 - \tanh^2 u_i\),</p>
+<div class="eq">\[ \begin{aligned} \log \pi_\theta(a \mid o) &= \sum_{i=1}^{12} \Big[ \log \mathcal N(u_i;\, \mu_i, s_i) - \log\big(1 - \tanh^2 u_i\big) \Big] \\
+\log(1 - \tanh^2 u) &= 2\big(\log 2 - u - \operatorname{softplus}(-2u)\big) \end{aligned} \tag{7} \]</div>
+<p>The second line follows from \(1 - \tanh^2 u = 4 e^{-2u} / (1 + e^{-2u})^2\). It is the form brax evaluates,
+and it stays finite for large \(|u|\), where \(\tanh u\) rounds to ±1 in float32 and the left-hand side becomes
+\(\log 0\). Brax stores the pre-squash sample \(u\) with each transition and evaluates (7)
+at it, so it never needs \(\operatorname{arctanh}\). Two consequences follow. In the PPO ratio
+\(\pi_\theta / \pi_{\theta_{\text{old}}}\), both log-likelihoods are evaluated at the same \(u\), so the Jacobian terms
+cancel and the ratio is that of the two Gaussians. In the entropy, which brax estimates as the Gaussian entropy plus
+the Jacobian term at one fresh sample,</p>
+<div class="eq">\[ \mathcal H[\pi_\theta(\cdot \mid o)] \approx \sum_i \Big[\tfrac12 + \tfrac12 \log 2\pi + \log s_i + \log\big(1 - \tanh^2 u_i\big)\Big], \tag{8} \]</div>
+<p>the Jacobian term is at most zero, so the entropy bonus favours unsaturated actions as well as wide ones. We
+checked (7) and the deterministic action \(\tanh(\mu)\) against an independent SciPy computation on 200 random cases
+(check K2: relative error \(5 \times 10^{-7}\)). The registered evaluation uses \(\tanh(\mu)\) with no observation noise
+(PREREG); brax's evaluation during training samples actions, because <code>deterministic_eval</code> keeps its default,
+false.</p>
+<ul>
+<li>Policy: multilayer perceptron 48 → 512 → 256 → 128 → 24, swish activation \(x\,\sigma(x)\) on the hidden layers,
+linear output, LeCun-uniform initial weights</li>
+<li>Value: 80 (81, 82) → 512 → 256 → 128 → 1, same activation and initialisation, separate parameters</li>
+<li>Observation normalisation: \(\bar o = (o - m)/\hat s\) per input, with Welford running mean and standard deviation over
+every observation seen so far, kept separately for the actor's and the critic's input; updated with each batch before
+its gradient steps; no clipping of \(\bar o\); \(\hat s\) bounded to \([10^{-6}, 10^{6}]\)</li>
+</ul>
+
+<h2 id="ppo"><span class="n">8</span>PPO objective</h2>
+<h3 id="advantage">Value targets and advantages</h3>
+<p>Data come in segments of \(T = 20\) steps per environment. With the temporal-difference residual
+\(\delta_t = r_t + \gamma (1 - d_{t+1}) V_\phi(s_{t+1}) - V_\phi(s_t)\), where \(d\) marks a fall and
+\(V_\phi(s_T)\) bootstraps the segment end, the value target is the \(\lambda\)-return. Unrolling its recursion
+\(v_t - V_\phi(s_t) = \delta_t + \gamma\lambda (1 - d_{t+1})\big(v_{t+1} - V_\phi(s_{t+1})\big)\) with
+\(v_T = V_\phi(s_T)\) gives an exponentially weighted sum of residuals:</p>
+<div class="eq">\[ v_t = V_\phi(s_t) + \hat A^{\text{GAE}}_t, \qquad \hat A^{\text{GAE}}_t = \sum_{l=0}^{T-1-t} (\gamma\lambda)^l\, \delta_{t+l}, \qquad \gamma = 0.97,\ \lambda = 0.95 \tag{9} \]</div>
+<p>(written without falls; a fall stops the sum). \(\hat A^{\text{GAE}}_t\) is the generalised advantage estimate of
+Schulman et al. (2016). Brax's <code>compute_gae</code> returns \(v_t\) as the value target, but its advantage is a
+one-step bootstrap on the \(\lambda\)-return:</p>
+<pre class="code"><code>  advantages = (
+      rewards + discount * (1 - termination) * vs_t_plus_1 - values
+  ) * truncation_mask</code></pre>
+<p class="src">brax 0.14.2, <code>training/agents/ppo/losses.py</code>, <code>compute_gae</code></p>
+<div class="eq">\[ A_t = r_t + \gamma v_{t+1} - V_\phi(s_t) = \delta_t + \gamma \sum_{l \ge 0} (\gamma\lambda)^l\, \delta_{t+1+l}
+= \frac{1}{\lambda}\hat A^{\text{GAE}}_t - \frac{1 - \lambda}{\lambda}\,\delta_t \tag{10} \]</div>
+<p>This weights the residuals \(\delta_{t+k}\), \(k \ge 1\), by \(\gamma^k \lambda^{k-1}\) instead of
+\((\gamma\lambda)^k\). At \(\lambda = 0.95\) it is \(1.053\,\hat A^{\text{GAE}}_t - 0.053\,\delta_t\), close to GAE but
+not equal to it. Check K1 ran brax's function on a 6-step example: \(v_t\) matches the double sum (9) to
+\(2 \times 10^{-7}\), the advantage matches (10) to \(2 \times 10^{-7}\) and differs from \(\hat A^{\text{GAE}}_t\) by up
+to 0.03. Advantages are then normalised to zero mean and unit standard deviation within each minibatch.</p>
+
+<h3 id="loss">Loss</h3>
+<p>With \(\rho_t = \pi_\theta(a_t \mid o_t) / \pi_{\theta_{\text{old}}}(a_t \mid o_t)\) and \(A_t\) from (10), normalised,
+the loss minimised on each minibatch is</p>
+<div class="eq">\[ \begin{aligned} L(\theta, \phi) = &-\E_t\big[\min\big(\rho_t A_t,\ \clip(\rho_t, 1-\epsilon, 1+\epsilon)\, A_t\big)\big] \\
+&+ 0.25\, \E_t\big[(v_t - V_\phi(s_t))^2\big] - 0.01\, \E_t\big[\mathcal H_t\big] \end{aligned} \tag{11} \]</div>
+<p>Here \(\epsilon = 0.3\). The clipped surrogate is that of Schulman et al. (2017): for \(A_t > 0\) the objective stops increasing once
+\(\rho_t\) exceeds \(1 + \epsilon\), and for \(A_t < 0\) once it falls below \(1 - \epsilon\). The value coefficient
+0.25 is brax's \(\tfrac12 \times\) <code>vf_loss_coefficient</code> 0.5; the value loss is not clipped. The policy
+observes <code>state</code>, the value <code>privileged_state</code>, so the critic is asymmetric.</p>
+
+<figure class="table"><figcaption>PPO settings. "train.py" means set in its <code>PPO</code> or <code>NET</code> dict or
+command line; "brax default" means not set, and the value is the default in brax 0.14.2
+<code>ppo/train.py</code>, <code>ppo/networks.py</code> or <code>training/distribution.py</code>, read in the source.</figcaption>
+<table><thead><tr><th>Setting</th><th class="r">Value</th><th>Source</th></tr></thead><tbody>
+<tr><td>environments</td><td class="r">8192</td><td>train.py</td></tr>
+<tr><td>unroll length \(T\)</td><td class="r">20</td><td>train.py</td></tr>
+<tr><td>minibatches per pass</td><td class="r">32</td><td>train.py</td></tr>
+<tr><td>batch size (segments per minibatch)</td><td class="r">256</td><td>train.py, 8192 / 32</td></tr>
+<tr><td>passes over each batch</td><td class="r">4</td><td>train.py</td></tr>
+<tr><td>discount \(\gamma\)</td><td class="r">0.97</td><td>train.py</td></tr>
+<tr><td>GAE \(\lambda\)</td><td class="r">0.95</td><td>brax default</td></tr>
+<tr><td>clipping \(\epsilon\)</td><td class="r">0.3</td><td>brax default</td></tr>
+<tr><td>value loss coefficient</td><td class="r">0.5</td><td>brax default</td></tr>
+<tr><td>value clipping</td><td class="r">none</td><td>brax default</td></tr>
+<tr><td>entropy cost</td><td class="r">0.01</td><td>train.py</td></tr>
+<tr><td>advantage normalisation</td><td class="r">per minibatch</td><td>brax default</td></tr>
+<tr><td>optimiser</td><td class="r">Adam, \(\beta = (0.9, 0.999)\), \(\varepsilon = 10^{-8}\)</td><td>brax (optax defaults)</td></tr>
+<tr><td>learning rate</td><td class="r">\(3 \times 10^{-4}\), fixed</td><td>train.py; no schedule (brax default)</td></tr>
+<tr><td>gradient clipping</td><td class="r">global norm 1.0</td><td>train.py</td></tr>
+<tr><td>reward scaling</td><td class="r">1.0</td><td>train.py</td></tr>
+<tr><td>action repeat</td><td class="r">1</td><td>train.py</td></tr>
+<tr><td>observation normalisation</td><td class="r">on, Welford</td><td>train.py; mode brax default</td></tr>
+<tr><td>hidden layers, policy and value</td><td class="r">512, 256, 128</td><td>train.py</td></tr>
+<tr><td>activation</td><td class="r">swish</td><td>brax default</td></tr>
+<tr><td>minimum standard deviation</td><td class="r">0.001</td><td>brax default</td></tr>
+<tr><td>resets per evaluation</td><td class="r">10 (1 for Cd)</td><td>train.py</td></tr>
+<tr><td>evaluations <code>num_evals</code></td><td class="r">10 (A: 21; Cd: 91)</td><td>command line</td></tr>
+<tr><td>evaluation environments</td><td class="r">128</td><td>train.py</td></tr>
+<tr><td>environment steps requested</td><td class="r">200 000 000</td><td>command line</td></tr>
+<tr><td>seed</td><td class="r">0</td><td>command line</td></tr>
+</tbody></table></figure>
+
+<h2 id="epochs"><span class="n">9</span>Epochs, resets and the effective horizon</h2>
+<p>One brax training step rolls every environment forward one segment, \(8192 \times 20 = 163\,840\) transitions,
+updates the normaliser, and takes \(4 \times 32 = 128\) Adam steps on minibatches of 5120 transitions. A training epoch
+is a fixed number of training steps, and after every epoch brax resets all environments. That number is not set
+directly; brax derives it from the run length and the evaluation cadence:</p>
+<div class="eq">\[ n_{\text{epoch}} = \Big\lceil \frac{N}{(\texttt{num\_evals} - 1)\cdot 163\,840 \cdot \max(\texttt{num\_resets\_per\_eval}, 1)} \Big\rceil \tag{12} \]</div>
+<p>with \(N = 2 \times 10^8\). The longest stretch any training environment runs without a reset is
+\(20\, n_{\text{epoch}}\) policy steps:</p>
+<figure class="table"><figcaption>Epoch length from (12), checked against the checkpoint spacing on disk (train.py
+saves at every evaluation, every \(\max(\text{resets}, 1)\) epochs; check K3).</figcaption>
+<table><thead><tr><th>Runs</th><th class="r"><code>num_evals</code></th><th class="r">resets per eval</th><th class="r">\(n_{\text{epoch}}\)</th><th class="r">steps between resets</th><th class="r">seconds</th><th class="r">checkpoint spacing</th></tr></thead><tbody>
+<tr><td>A</td><td class="r">21</td><td class="r">10</td><td class="r">7</td><td class="r">140</td><td class="r">2.8</td><td class="r">11 468 800</td></tr>
+<tr class="hl"><td>A2, A3, B, B1 to B3, C, D</td><td class="r">10</td><td class="r">10</td><td class="r">14</td><td class="r">280</td><td class="r">5.6</td><td class="r">22 937 600</td></tr>
+<tr><td>Cd</td><td class="r">91</td><td class="r">1</td><td class="r">14</td><td class="r">280</td><td class="r">5.6</td><td class="r">2 293 760</td></tr>
+</tbody></table></figure>
+<p>A full 200 M run at these settings (A3, B, C, D) is 9 evaluation intervals × 10 epochs × 14 training steps = 1260 training steps,
+206 438 400 environment steps (the final checkpoint of A3 and C) and 161 280 Adam steps. Playground's
+Go1JoystickFlatTerrain uses <code>num_evals</code> 10, so 280 steps is Playground's reset period; run A's 21 halved it,
+because we had read <code>num_evals</code> as a logging setting (D8, a self-reported configuration error).</p>
+<p>The reset does not cut the return estimate: every 20-step segment is bootstrapped by \(V_\phi\) at its last state,
+and the discount alone sets the time constant of the objective, \(1/(1-\gamma) \approx 33\) steps (0.67 s). What the
+reset bounds is the set of states the policy is trained on. Every training state lies within 280 steps of a reset
+pose with its random yaw and velocities, the 1000-step episode limit is never reached, and with a mean command interval
+of 250 steps an environment sees its reset command and about one resample before it is reset. Halving the period, as in
+run A, halves that window. Restoring it alone did not make A2 walk; the reward ranking of D9 was the cause that
+mattered (<a href="#reward">section 5</a>).</p>
+<p>Run Cd reruns C with <code>num_evals</code> 91 and one reset per evaluation. Equation (12) then gives the same 14
+training steps per epoch, all environments are still reset after every epoch, and the training keys are split in the
+same order, so Cd is C's algorithm step for step with a checkpoint after every epoch (D16).</p>
+
+<h2 id="sources"><span class="n">10</span>Sources</h2>
+<p>The MDP follows MuJoCo Playground's Go1 joystick environment
+(<code>locomotion/go1/joystick.py</code> in the repository's <code>rss2025</code> tree, commit f941964; Zakka et al., 2025,
+<a href="https://arxiv.org/abs/2502.08844">arXiv:2502.08844</a>) for the observation, noise, action scale, reward terms
+and weights, command sampler and the reward convention, and its <code>locomotion_params.py</code> for the PPO
+settings. The tracking kernel width and the soft-limit form follow legged_gym (commit 8fa29ac; Rudin et al., 2021,
+<a href="https://arxiv.org/abs/2109.11978">arXiv:2109.11978</a>). PPO is Schulman et al. (2017),
+<a href="https://arxiv.org/abs/1707.06347">arXiv:1707.06347</a>; GAE is Schulman et al. (2016),
+<a href="https://arxiv.org/abs/1506.02438">arXiv:1506.02438</a>. Where our environment departs from Playground:</p>
+<ul>
+<li>PD torque recomputed every 4 ms and held for two physics steps, as in module 16's evaluation rollout</li>
+<li>termination by module 16's fall test instead of an upside-down test</li>
+<li>soft joint limits shrunk about the middle of the range (legged_gym) instead of scaled toward zero</li>
+<li>the repository's full <code>scene.xml</code> (2 ms, all collision geoms) instead of Playground's feet-only training model</li>
+<li>foot friction randomised instead of floor friction, with our own mass and kick ranges (PREREG)</li>
+<li>energy and clearance weights from A3 on, the fine kernel in C and D, and the turn-in-place option in D</li>
+</ul>
+</article>

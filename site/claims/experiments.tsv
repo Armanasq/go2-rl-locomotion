@@ -1,0 +1,119 @@
+claim	value on page	source file	how checked
+smoke_train duration	2.4 min	PREREG.md	line 3: '3 M-step pipeline smoke (runs/smoke_train, 2.4 min)'
+smoke_train falls / mean speed error	0 falls, 0.284 m/s	PREREG.md	line 3-4
+MDP: observation, action, PD gains, hold	48, 12, Kp 35, Kd 0.5, 4 ms	PREREG.md	section 'What is trained', MDP item
+PPO version, envs, steps, seed	brax 0.14.2, 8192, 200 M, seed 0	PREREG.md	section 'What is trained', Algorithm item; runs/*/config.json args
+B1 friction range	U(0.2, 1.2)	PREREG.md	runs list; runs/B1/config.json dr_friction [0.2,1.2]
+B2 mass range	U(-1, +2) kg	PREREG.md	runs list; runs/B2/config.json dr_mass [-1,2]
+B3 kicks	U(0, 1.5) m/s every U(1, 3) s	PREREG.md	runs list; runs/B3/config.json dr_kick [1.5,1,3]
+P1 acceptance	0 of 10 falls	PREREG.md	evaluation table row P1; results.json accept.P1_falls_max=0
+P2 acceptance	<= 0.033 m/s (2 x 0.016446 rounded up)	PREREG.md	evaluation table row P2; results.json accept.P2_exy_mean_max_mps=0.033
+P3 acceptance and sweep	0 of 21; mu {0.25,...,1.0} x 3 commands x 3 s	PREREG.md	evaluation table row P3; results.json accept.P3_sweep_falls_max=0
+P4 tolerances and commands	2 mm, 0.02 rad, first 0.5 s, (0.5,0,0),(0,0.25,0),(0,0,0.8)	PREREG.md	row P4; results.json accept.P4_pos_mm_max=2.0, P4_joint_rad_max=0.02
+push recovery range in secondary list	3 to 15 N s at 0.5 m/s	PREREG.md	paragraph 'Reported without threshold'
+known answer module 09	0.016446061797238447 vs 0.016446061797238665	PREREG.md; results.json	PREREG 'Known answers'; results.json known_answer_m09.measured/module16
+numpy vs brax export	5.7e-7	PREREG.md	'Known answers' item 2
+GPU env vs CPU loop	0.0023 mm over 2 s	PREREG.md	'Known answers' item 3
+registered budget	3.0 GPU-h for A, B1, B2, B3, B; rendering on GPU counted	PREREG.md	'Compute budget and kill conditions' item 1
+K1	eval episode < 200 steps (4 s) at 50 % of steps	PREREG.md	kill conditions
+K2	NaN or Warp overflow warning	PREREG.md	kill conditions
+K3	< 30 000 env steps/s after first eval	PREREG.md	kill conditions
+no K1-K3 stop recorded	none	DECISIONS.md	grep -n 'K1\|K2\|K3' DECISIONS.md: only lines 74 and 234, both restating the conditions
+clock skew	48 min 21 s behind real UTC	DECISIONS.md	header: machine 05:10:56Z vs HTTPS Date 05:59:17 GMT; GPU_LEDGER.md header
+skew measurement	machine 05:10:56Z, header 05:59:17 GMT	DECISIONS.md	header paragraph
+registration time and hash	05:55:15 machine, 06:43:36 real, 4a14ef37fd9399a3	PREREG.sha256	line 1-2; site/figscripts/experiments.py S6 computes 05:55:15+0:48:21
+addendum 1 time, hash	07:55:41, 08:44:02 real, 9ac45f7c8541b73c	PREREG.sha256	hash line followed by 'addendum 1 machine 2026-12-15T07:55:41Z'; real time from experiments.py addenda_real
+addendum 2 time, hash	08:34:11, 09:22:32 real, 55bff96a106a8d5a	PREREG.sha256	as above
+addendum 3 time, hash	11:44:25, 12:32:46 real, 0e320db612539372	PREREG.sha256	as above
+addendum 4 time, hash	12:31:47, 13:20:08 real, 35cc61d67c5060ae	PREREG.sha256	as above
+addendum 5 time, hash	13:43:05, 14:31:26 real, bd5588c7d9cb34d5	PREREG.sha256	as above
+addendum 6 time, hash	14:21:23, 15:09:44 real, 717ba01ac5675551	PREREG.sha256	last two lines; real = 14:21:23+0:48:21 by hand
+last hash equals current file	717ba01a...	PREREG.sha256; PREREG.md	sha256sum PREREG.md; experiments.py check S7 PASS
+7 hashed versions	7	PREREG.sha256	count of lines ending 'PREREG.md' = 7
+addendum contents (what each registered, written before)	see Table 2	PREREG.md	headings of Addendum 1-6 and their first paragraphs
+none of five code files has registered hash	5 of 5 differ	PREREG.sha256	sha256sum go2_env.py go2_model.py train.py evaluate.py policy_np.py vs lines 3-7
+D7 list of code changes to train.py, go2_env.py	memory accounting, cap option, graph_mode option, DR code	DECISIONS.md	D7 last-but-one bullet
+D0 HLO test re-run before B, C, D	re-run	REPORT.md; GPU_LEDGER.md	REPORT step 6 'D0 HLO equality test re-run at 07:47'; ledger rows 'D0 HLO re-test, C training smoke', 'HLO re-test, D training smoke'; REPORT step 9 tests
+no DECISIONS entry lists changes to go2_model.py, evaluate.py, policy_np.py	none	DECISIONS.md	grep -n 'go2_model.py\|policy_np.py\|evaluate.py' DECISIONS.md: only D5 line 232 (hash list). Note: D17 mentions policy_np (NumpyPolicy.obs) for future runs, added after this check
+ACCEPT line	ACCEPT = dict(P1_falls_max=0, ...)	validate.py	line 22, copied verbatim
+B known miss	0.0442 m/s; KNOWN_MISSES = {('B', 'P2')}	results.json; test_m16b.py	runs.B.fixed.exy_mean=0.04422; test_m16b.py line 14
+A2 num_evals 21 -> 10	21, 10	runs/A/config.json; runs/A2/config.json	args.num_evals
+A3 scales energy x0.2 feet_clearance x0.25	-0.0002, -0.5 (from -0.001, -2.0)	runs/A3/config.json; runs/A/config.json	env.scales.energy and feet_clearance
+B1-B3 stopped at 114.7 M	114 688 000	runs/B1..B3/progress.jsonl; DECISIONS.md D11	last eval step; experiments.py S4
+budget raises	3.0->4.5 (D11), 4.5->5.3 (D14), 5.3->6.5 (D16), 6.5->12.5 (D17)	DECISIONS.md	D11 title, D14 budget item, D16 choice, D17 budget item
+fixed commands nothing below 0.25 m/s	0.25 m/s	REPORT.md	self-reported error 18
+usable range defect, band column added after data		REPORT.md	self-reported error 17; step 7 'description I added after seeing the data'
+A last eval / steps	103.2 M	runs/A/progress.jsonl	last eval step 103219200
+A2 last eval	91.8 M	runs/A2/progress.jsonl	last eval step 91750400
+A3/B/C/D steps	206.4 M	runs/*/progress.jsonl	last eval step 206438400
+A last checkpoint fixed commands	0/10 falls, 0.259 m/s	runs/A/eval_fixed.json	fixed.falls=0, fixed.exy_mean=0.25937
+A2 last checkpoint fixed commands	0/10 falls, 0.266 m/s	runs/A2/eval_fixed.json	fixed.falls=0, fixed.exy_mean=0.26613
+A3 P1 P2 P3	0/10, 0.0297, 0/21	results.json	runs.A3.fixed.falls, exy_mean=0.029728, sweep_falls
+A3 P4	0.00070 mm, 1.3e-5 rad	results.json	max over runs.A3.sim2sim_traces.*.pos_mm_0.5s = 0.000695; joint_rad_0.5s max 1.267e-5
+B P4	0.0025 mm	results.json	max pos_mm_0.5s = 0.002506
+C P1-P4	0/10, 0.0120, 0/21, 0.00075 mm	results.json	runs.C: exy_mean 0.011955; pos max 0.000745
+D P1-P4	0/10, 0.0118, 0/21, 0.00078 mm	results.json	runs.D: exy_mean 0.011791; pos max 0.000783
+A crashes at step	6 881 280, six epochs	DECISIONS.md	D7 first bullet
+graph cap throughput vs staged	70 720 vs 44 895 steps/s	DECISIONS.md	D7 options (a), (b)
+crash and diagnosis cost	0.47 GPU-h	REPORT.md; GPU_LEDGER.md	REPORT self-reported error 1; ledger cumulative after A_cap2_diag = 0.47
+A eval speed error near 0.81; yaw 0.63 -> 0.18	0.81, 0.63, 0.18	REPORT.md; runs/A/progress.jsonl	REPORT step 4 table; experiments.py evals output
+D8 epoch arithmetic	7 steps, 140 policy steps, 2.8 s, Playground 280	DECISIONS.md	D8 finding
+D8 rule time	06:38	DECISIONS.md	D8 title
+A at 103.2 M	0.810 m/s	DECISIONS.md; runs/A/progress.jsonl	D8 outcome; experiments.py S2 (0.8096)
+D9 reward landscape	1.162, 1.237, 1.309; trot 0.498 m/s; A 0.001 m/s	DECISIONS.md	D9 measurement bullets
+A2 at 91.75 M	0.744 m/s	DECISIONS.md; runs/A2/progress.jsonl	D9 outcome; S2 (0.7439)
+A3 pre-check	1.659 vs 1.326, ratio 1.25, >= 20 %	DECISIONS.md	D9 rule and outcome
+checkpoint video schedule	1 s stand, 2.5 s 0.5 m/s, 1.5 s 0.8 rad/s, 25 s	runs/A3/checkpoint_video.json	schedule and video.seconds=25.0
+checkpoint video values A	-0.001,0.003,0.010,0.000,-0.001 / 0.003,0.563,0.529,0.520,0.577	runs/A/checkpoint_video.json	rows[*].vx_2_3p5, wz_4_5
+checkpoint video values A3	-0.001,0.461,0.485,0.486,0.480 / 0.003,0.770,0.779,0.780,0.783	runs/A3/checkpoint_video.json	rows[*]
+checkpoint video values B	-0.001,0.488,0.479,0.468,0.484 / 0.003,0.777,0.791,0.753,0.784	runs/B/checkpoint_video.json	rows[*]
+checkpoint video values C	-0.001,0.504,0.510,0.502,0.502 / 0.003,0.794,0.792,0.763,0.814	runs/C/checkpoint_video.json	rows[*]
+checkpoint video values D	-0.001,0.553,0.516,0.512,0.508 / 0.003,0.815,0.803,0.822,0.835	runs/D/checkpoint_video.json	rows[*]
+no checkpoint fell in videos	fell_t null	runs/*/checkpoint_video.json	rows[*].fell_t is null for A, A3, B, C, D
+D10 rule and budget used	<= 0.5 m/s at 91.75 M; 1.08 GPU-h	DECISIONS.md	D10
+A3 eval series	0.807,0.193,0.103,0.096,0.087	DECISIONS.md; runs/A3/progress.jsonl	D10 outcome; experiments.py S1
+A3 wall time	38.0 min	runs/A3/progress.jsonl; REPORT.md	last wall_s 2283 s; REPORT step 4
+B per-command errors	0.156 at +0.25 lateral (walks 0.09), 0.090 at -0.3; 0.022 vs 0.034 at 0.3	DECISIONS.md; REPORT.md	D12; REPORT step 6 table
+B vs A3 push	40 vs 15 N s	DECISIONS.md	D12
+D11 schedule	num_evals 10, reset 280 steps, stop after 114.7 M	DECISIONS.md	D11 plan
+ablation table	fixed/sweep/push/mass values	ablation.json	runs.<r>.fixed.exy_mean, sweep['0.25'|'1.0'].exy_mean, push_threshold_Ns, mass['+2'|'-1'|'+4'].exy_mean, rounded to 3 or 4 dp
+ablation no falls fixed, sweep, mass	0	ablation.json	fixed.falls, sweep_falls, mass[*].falls all 0
+B1 lower sweep error than A3 at every mu; B2 higher at every mu	True; True	ablation.json	python comparison over all 7 mu
+push test range	10 to 60 N s, step 5, both directions, 0.5 m/s	PREREG.md	addendum 2
+deadband and undershoot	|vx| <= 0.1 m/s; about 4 %	REPORT.md; DECISIONS.md	REPORT step 7; D14 problem
+gait-fixed flatness	+-0.013 per step at sigma 0.25, 0.1 to 0.5 m/s	DECISIONS.md	D14 correction
+fine kernel weights	1.0 lin, 0.5 ang	runs/C/config.json	args.env scales tracking_lin_vel_fine, tracking_ang_vel_fine
+sigma_f selection	0.02: +0.011 at 0.5 fails; 0.01: +0.026 to +0.426	DECISIONS.md	D14 outcome
+C-D band	max(0.05, 0.2|command|), >= 0.1 m/s or 0.2 rad/s	PREREG.md	addendum 3 C-D; addendum 1 usable range
+C in-place yaw	0.078, -0.069, 0.270, -0.309	runs/C/extend.json; DECISIONS.md	E3 rows wz at cmd +-0.2, +-0.4; D15
+module 09 mean error	0.0164 m/s	results.json	baselines_module16.m09_eval.exy_mean
+D15 tests	+0.28, +0.30; 0.173, 0.368, -0.196, -0.396; 1.26 % vs 15.0 %	DECISIONS.md	D15 cause items 1-3
+D sampler	p 0.15, (0,0,U(-1.2,1.2)), ~6 %, 0.16575 vs 0.16594	DECISIONS.md; runs/D/config.json	D15 choice; cmd_p_turn_in_place 0.15
+D in-place yaw	0.331, -0.380, 0.057, -0.129	runs/D/extend.json	E3 rows
+D vs C yaw-rate error fixed commands	0.068 vs 0.030	results.json	runs.D.fixed.ewz_max 0.0676; runs.C.fixed.ewz_max 0.0298
+5.08 of 5.3 used	5.08	DECISIONS.md; GPU_LEDGER.md	D15 outcome; ledger D export row
+C eval at 22.9 M	0.68 m/s	runs/C/progress.jsonl	eval/episode_vel_err_xy / avg_episode_length at 22937600 = 0.676
+D16 evidence sentence vs video checkpoints	video has 0, 45.9 M, not 22.9 M	DECISIONS.md; runs/C/checkpoint_video.json	D16 'Measured gap'; rows[*].step = 0, 45875200, ...
+Cd settings	num_evals 91, num_resets_per_eval 1, 14 steps/epoch	runs/Cd/config.json; DECISIONS.md	args.num_evals, ppo.num_resets_per_eval; D16 evidence
+Cd checkpoint spacing	14 x 163 840 = 2 293 760	PREREG.md	addendum 5; hand: 14*163840=2293760
+D17 plan	8 runs: C_s1, C_s2, N x3, NH x3 (15 frames)	DECISIONS.md; PREREG.md	D17; addendum 6
+no D17 run dirs	none	runs/	ls runs/ at build time
+eval curve facts	A, A2 between 0.74 and 0.84; A3 0.193 at 22.9 M; C, D near 0.68 at 22.9 M, ~0.13 at 68.8 M, ~0.12 end	runs/*/progress.jsonl	site/figscripts/experiments.py evals output
+standing score	0.807 m/s	DECISIONS.md	D8 'a standing policy scores 0.807'
+dashboard observations A/A2	return ~20; yaw ~0.18; value loss spikes > 1e3 at 35-65 M; std ~0.18 vs ~0.28; lr 3e-4	figures/step4_A_A2_A3_curves.png	read from the figure by eye
+brax sps overstatement	by num_resets_per_eval	REPORT.md	export and harness smoke, side finding
+ablation dashboard	entropy loss ~0.04 for B, B3 vs 0.06-0.07; lower KL; B speed error 0.155-0.195 after 45.9 M	figures/step6_ablation_curves.png; runs/B/progress.jsonl	figure by eye; evals output
+C/D dashboard	D 0.33 vs C 0.16 at 45.9 M; end ~0.12; value loss ~1e-3 vs A3 ~1e-4	figures/step9_C_D_curves.png; runs/C,D/progress.jsonl	evals output 0.3289, 0.1554; value loss by eye
+eval return C/D ~45 vs A3 ~32	45, 32	figures/step8_A3_B_C_curves.png; REPORT.md	figure; REPORT step 4 A3 return 32.0
+pre-PREREG smoke GPU time	<= 34 min (0.57 GPU-h)	GPU_LEDGER.md	first table total row
+ledger sum	5.136 (21 rows), running total 5.14	GPU_LEDGER.md	experiments.py S5
+phase sums	0.47, 0.61, 0.70, 0.65, 1.10, 0.78, 0.76, 0.06; cumulative 0.47 ... 5.14	GPU_LEDGER.md	hand sums of GPU-h column: 0.473, 0.609, 0.702, 0.645, 1.099, 0.784, 0.764, 0.06
+extension times	D11 07:19 < B1 08:27:02; D14 11:32 < C smoke 11:37; D16 13:43 < Cd smoke 13:43:12; D17 14:21	DECISIONS.md; GPU_LEDGER.md	entry titles; ledger start times
+2.43 GPU-h before B1-B3, 3.53 after	2.43, 3.53	GPU_LEDGER.md	cumulative column
+D11 estimate vs actual and ledger note	0.5 each estimated; 0.37 each, 1.099 total; ledger says 0.25	DECISIONS.md; GPU_LEDGER.md	D11 plan; ledger B1-B3 row note
+ledger excludes EGL rendering	about 0.2 GB contexts not counted	GPU_LEDGER.md	line after the table
+no Cd run row	last row Cd training smoke	GPU_LEDGER.md	tail of file
+Cd estimate	about 1.0 GPU-h	DECISIONS.md	D16 choice
+throughput range	91 870 (C) to 115 733 (A) steps/s	runs/*/progress.jsonl	experiments.py steps_per_s_after_first_eval
+D1-D16 table cells	see Table 6	DECISIONS.md	each row condensed from its entry; numbers: D1 22 keys MuJoCo 4.1.0; D2 35.6 mm, 3 mm, 7.5 mm; D3 188 304, 0.00055 mm, 23.1 mm; D4 92.4 %, 23 mm, 11.5 %; D7 6 881 280, 70 720; D11 0.036 m/s
+decision count	17 (D1-D17)	DECISIONS.md	grep -c '^## D' DECISIONS.md

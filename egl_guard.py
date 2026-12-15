@@ -15,7 +15,12 @@ def gpus_of(pid):
 
 
 def check():
+    """The allowed GPU is index 1 on the machine this was written for; set EGL_GUARD_GPU to another index elsewhere, or
+    to 'off' on a machine where no GPU is reserved for other work."""
+    want = os.environ.get('EGL_GUARD_GPU', '1')
+    if want == 'off':
+        return None
     g = gpus_of(os.getpid())
-    if g != {1}:
-        sys.exit(f'egl_guard: this process renders on GPU(s) {sorted(g)}, not GPU1 only; stopping')
+    if g != {int(want)}:
+        sys.exit(f'egl_guard: this process renders on GPU(s) {sorted(g)}, not GPU{want} only; stopping')
     return g

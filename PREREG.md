@@ -107,3 +107,89 @@ Reported, with no threshold: push threshold (addendum 2's test), fixed-command e
 Run D = run C's configuration plus `cmd_p_turn_in_place` 0.15 (DECISIONS D15), config `smoke/D_env.json`; same schedule and
 seed as C, final parameters evaluated, budget 0.7 GPU-h inside D14's 5.3, kill conditions K1 to K3.
 Success: D-P1 to D-P4 (P1 to P4, registered thresholds) and D-D (C-D's criterion, unchanged).
+
+## Addendum 5 (written 2026-12-15T13:43:05Z machine time, before run Cd starts or any learning-dynamics result is seen): learning dynamics
+
+**Run Cd** (DECISIONS D16) is C's configuration and seed with `--num_evals 91` and `num_resets_per_eval` 1.
+- Hand-computed known answer: one epoch is 14 × 163 840 = 2 293 760 environment steps. Checkpoint k is at k × 2 293 760
+  (k = 0 … 90), and the final checkpoint is at 206 438 400, as in C.
+- Reproducibility is reported, not thresholded: max |Δparam| between Cd's and C's checkpoint at 22 937 600 and at the
+  final checkpoint. Cd's final policy is evaluated with P1 to P4 and C-D, at the registered thresholds.
+
+**Evaluation battery**, the same for every checkpoint, in CPU MuJoCo with the repository scene and deterministic actions:
+- B1 course, 26 s with no reset: stand 2 s; vx 0.5 m/s for 4 s; vx 1.0 for 4 s; wz 0.8 rad/s for 3 s; vy 0.4 m/s for
+  3 s; vx −0.5 for 3 s; vx 0.5 with wz 0.5 for 4 s; stand 3 s. A fall ends the episode: base height below 0.15 m, or
+  roll or pitch above 60°.
+- B2 pushes: lateral impulses of 10, 20, 30, 40 and 50 N s while walking at 0.5 m/s, each from a fresh start.
+- B3 command grid: vx −1.0 to 1.5 in steps of 0.25, vy ±0.4 and ±0.8, wz ±0.4 and ±1.2, each held for 6 s.
+- B4 unseen terrain (the policy is blind and trained on flat ground): random height fields with RMS heights 1, 2, 3 and
+  4 cm; slopes of 5, 10 and 15° up and down; a single step of 3, 6 and 9 cm. Each at vx 0.5 m/s, 5 seeds per
+  setting, measuring fall rate and distance made good.
+- B5 friction μ 0.25, 0.5 and 1.0 on the B1 course.
+
+**Measured on every rollout:** falls and time to fall, base height, roll and pitch, velocity tracking, the footfall
+pattern from foot-floor contacts, normal contact forces, foot slip speed in stance, swing foot clearance, joint angles,
+actions, torques, power, and contacts of any body other than the feet.
+
+**Checkpoints for the side-by-side figures and videos**, fixed now: k = 0, 1, 2, 3, 5, 8, 13, 20, 45 and 90. The time-lapse
+and the emergence timeline use all 91 checkpoints.
+
+**Failures:** every fall in the battery is listed. Videos of failures follow this rule: for each test, the earliest and the
+latest checkpoint at which it fails.
+
+**Exploit indicators**, reported wherever observed, with no cherry-picking:
+- standing still under a non-zero command (speed below 20 % of the command while upright);
+- body parts other than the feet touching the ground (knees, base);
+- foot slip during stance above 0.1 m/s;
+- action saturation;
+- high-frequency chatter: action power above 10 Hz.
+
+**Smoke tests**, with known answers from independent sources:
+- standing, Σ normal contact force / g = total model mass within 2 %;
+- base velocity from qvel against the finite difference of position, within 1e-3 m/s;
+- terrain, mj_ray heights against the generated height field, within 1 mm;
+- frames = duration × fps.
+
+## Addendum 6 (written 2026-12-15T14:21:23Z machine time, before any of these runs starts): seeds and observation variants
+
+Runs (DECISIONS D17), each with C's configuration, schedule and budget per run, evaluated on its final parameters:
+- `C_s1`, `C_s2`: seeds 1 and 2
+- `N_s0`, `N_s1`, `N_s2`: `obs_linvel` false (`smoke/N_env.json`)
+- `NH_s0`, `NH_s1`, `NH_s2`: `obs_linvel` false and `obs_history` 15 (`smoke/NH_env.json`)
+
+**Per run:** P1 to P4 at the registered thresholds, the deadband criterion of addendum 3, and the evaluation battery of
+addendum 5 on the final checkpoint.
+
+**Across seeds:** for C, N and NH, mean, sample standard deviation and range over the three seeds of P2 (mean speed error),
+the largest push survived and the terrain survival rate. With three seeds, no significance test is claimed. C's result is
+called seed-robust if all three seeds pass P1 to P4.
+
+**Comparisons, fixed now:**
+- H1: removing base velocity raises P2. Effect = mean(N) − mean(C), reported together with whether the seed ranges
+  overlap
+- H2: history recovers part of it: mean(NH) < mean(N), with the same reporting
+- Determinism: max |Δparam| between Cd and C at the same steps, and Cd's P2 against C's
+
+**Exploratory, named now so it is not chosen after seeing results:** can a linear model recover body velocity from 0.3 s
+of proprioception, and are its error bars calibrated? Ridge regression from the 15-frame NH observation (without the
+command) to body vx, vy, fitted on CPU rollouts of NH_s0's battery course and tested on held-out rollouts (the grid). We
+report RMSE, and the calibration of a Bayesian linear-regression variance: the mean of z² = e² / σ² should be about 1
+when calibrated.
+
+## Addendum 7 (written 2026-12-15T15:18:48Z machine time, before any full G1 run): the humanoid study (DECISIONS D20)
+
+Runs: `G1` (Playground's G1JoystickFlatTerrain as published, seed 0) and `G1nv` (the same without pelvis linear
+velocity in the policy observation, seed 0). Each is evaluated with `humanoid/evaluate_g1.py` on its final parameters:
+deterministic policy, no observation noise, no pushes, ten fixed commands of 10 s each, scored over 2 to 10 s.
+
+Baseline for the thresholds, by hand: a policy that stands still has mean speed error 0.346 m/s and mean yaw-rate error
+0.15 rad/s over the ten commands.
+- G1-P1: 0 of 10 falls in MJX (the training simulator)
+- G1-P2: MJX mean speed error ≤ 0.15 m/s, under half the standing baseline
+- G1-P3: at most 1 of 10 falls in CPU MuJoCo 3.4 (float64), the same model with Playground's observation code
+- G1-P4: pelvis position, MJX against CPU, within 5 mm over the first 0.5 s at command (0.5, 0, 0)
+- H4 (reported, no threshold): G1nv minus G1 in MJX mean speed error, and in CPU falls. With one seed each, no
+  significance is claimed
+
+The evaluation's own smoke (before the full runs): the observation built on CPU from the reset state equals the MJX reset
+observation within 1e-5, and P4's trace runs on the G1 smoke checkpoint.

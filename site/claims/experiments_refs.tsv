@@ -1,0 +1,3 @@
+work	identifier	status
+MuJoCo Playground (Go1 joystick settings, rewards, command sampler)	https://github.com/google-deepmind/mujoco_playground	REPORT.md source P (commit f941964); not opened by me
+brax PPO	https://github.com/google/brax	REPORT.md source S (brax 0.14.2 training/agents/ppo); not opened by me

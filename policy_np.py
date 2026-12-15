@@ -14,28 +14,47 @@ import numpy as np
 Q_HOME = np.tile([0.0, 0.9, -1.8], 4)
 
 
-def export(pkl, npz):
-    """Run in .venv-rl (needs brax to unpickle). Writes the normaliser and layer weights as plain arrays."""
+def export(pkl, npz, dtype=np.float64, compressed=False):
+    """Run in .venv-rl (needs brax to unpickle). Writes the normaliser and layer weights as plain arrays. The parameters
+    are float32 in training, so dtype=np.float32 stores the same numbers in half the space (checked: 0.0 difference
+    in every array and in the policy output on run C's final checkpoint, REPORT step 10)."""
     import pickle
     ck = pickle.load(open(pkl, 'rb'))
     norm, pol = ck['params'][0], ck['params'][1]['params']
-    arrs = dict(mean=np.asarray(norm.mean['state'], np.float64), std=np.asarray(norm.std['state'], np.float64))
+    arrs = dict(mean=np.asarray(norm.mean['state'], dtype), std=np.asarray(norm.std['state'], dtype))
     for i in range(4):
-        arrs[f'W{i}'] = np.asarray(pol[f'hidden_{i}']['kernel'], np.float64); arrs[f'b{i}'] = np.asarray(pol[f'hidden_{i}']['bias'], np.float64)
+        arrs[f'W{i}'] = np.asarray(pol[f'hidden_{i}']['kernel'], dtype); arrs[f'b{i}'] = np.asarray(pol[f'hidden_{i}']['bias'], dtype)
     env = ck['env']
     arrs |= dict(kp=env['kp'], kd=env['kd'], action_scale=env['action_scale'], ctrl_dt=env['ctrl_dt'], pd_dt=env['pd_dt'],
-                 step=ck['step'])
-    np.savez(npz, **arrs)
+                 step=ck['step'], obs_linvel=bool(env.get('obs_linvel', True)), obs_history=int(env.get('obs_history', 1)))
+    (np.savez_compressed if compressed else np.savez)(npz, **arrs)
     return npz
 
 
 class NumpyPolicy:
     def __init__(self, npz):
         z = np.load(npz)
-        self.mean, self.std = z['mean'], z['std']
-        self.W = [z[f'W{i}'] for i in range(4)]; self.b = [z[f'b{i}'] for i in range(4)]
+        self.mean, self.std = z['mean'].astype(np.float64), z['std'].astype(np.float64)
+        self.W = [z[f'W{i}'].astype(np.float64) for i in range(4)]; self.b = [z[f'b{i}'].astype(np.float64) for i in range(4)]
         self.kp, self.kd, self.scale = float(z['kp']), float(z['kd']), float(z['action_scale'])
         self.ctrl_dt, self.pd_dt = float(z['ctrl_dt']), float(z['pd_dt'])
+        self.linvel = bool(z['obs_linvel']) if 'obs_linvel' in z.files else True      # D17 options; older exports: defaults
+        self.H = int(z['obs_history']) if 'obs_history' in z.files else 1
+        self.reset_obs()
+
+    def reset_obs(self):
+        self.hist = np.zeros((self.H, 48 if self.linvel else 45))
+
+    def obs(self, d, last_act, cmd):
+        """The policy's observation with this export's options (go2_env._obs without noise): call reset_obs() at the start
+        of every episode."""
+        o = observation(d, last_act, cmd)
+        if not self.linvel:
+            o = o[3:]
+        if self.H == 1:
+            return o
+        self.hist = np.vstack([o[None], self.hist[:-1]])
+        return self.hist.ravel()
 
     def __call__(self, obs):
         h = (np.asarray(obs, np.float64) - self.mean) / self.std
@@ -72,7 +91,7 @@ class HarnessController:
         self.k = 0; self.a = np.zeros(12); self.target = Q_HOME.copy(); self.log = [] if log else None
 
     def reset(self):
-        self.k = 0; self.a = np.zeros(12); self.target = Q_HOME.copy()
+        self.k = 0; self.a = np.zeros(12); self.target = Q_HOME.copy(); self.pi.reset_obs()
 
     def __call__(self, o):
         d = self.d
@@ -80,7 +99,7 @@ class HarnessController:
             self.reset()
         if self.k % self.every == 0:
             cmd = np.asarray(o[34:37], float)
-            self.a = self.pi(observation(d, self.a, cmd))
+            self.a = self.pi(self.pi.obs(d, self.a, cmd))
             self.target = Q_HOME + self.pi.scale * self.a
         self.k += 1
         tau = self.pi.kp * (self.target - d.qpos[7:19]) - self.pi.kd * d.qvel[6:18]

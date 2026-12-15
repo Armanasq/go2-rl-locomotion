@@ -2,7 +2,8 @@
 - results.json (written by validate.py) meets PREREG's thresholds, except the misses named in KNOWN_MISSES.
 - The numpy policy reproduces brax's own inference outputs (saved by export_check.py on the GPU) to 1e-5.
 - The module 09 known answer reproduced inside validate.py.
-- The adapter's observation matches the GPU env's first observation (saved by smoke/smoke_sim2sim_trace.py)."""
+- The adapter's observation matched the GPU env's first observation to 1e-5 in every saved sim-to-sim trace
+  (smoke/smoke_sim2sim_trace.py makes the comparison and records A1_obs0_maxdiff; this test reads the records)."""
 import json, pathlib, sys
 import numpy as np
 import pytest
@@ -33,3 +34,12 @@ def test_results_meet_prereg():
 def test_numpy_policy_matches_brax(vec):
     z = np.load(vec); pi = policy_np.NumpyPolicy(vec.parent / 'final.npz')
     assert np.abs(pi(z['obs']) - z['a_brax']).max() <= 1e-5
+
+
+TRACES = sorted(p for p in (HERE / 'runs').glob('*/sim2sim_trace_*.json') if 'smoke' not in p.parent.name)
+
+
+@pytest.mark.skipif(not TRACES, reason='no sim2sim trace records')
+@pytest.mark.parametrize('tr', TRACES, ids=lambda p: f'{p.parent.name}/{p.stem}')
+def test_observation_matches_gpu_env(tr):
+    assert json.loads(tr.read_text())['A1_obs0_maxdiff'] <= 1e-5

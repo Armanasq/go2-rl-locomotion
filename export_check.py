@@ -20,12 +20,13 @@ def check(pkl, npz=None):
     policy_np.export(pkl, npz)
     ck = pickle.load(open(pkl, 'rb'))
     n_priv = int(np.asarray(ck['params'][0].mean['privileged_state']).shape[-1])     # 80, or 81/82 with DR (critic only)
-    net = ppo_networks.make_ppo_networks({'state': (48,), 'privileged_state': (n_priv,)}, 12,
+    n_state = int(np.asarray(ck['params'][0].mean['state']).shape[-1])      # 48; 45 or 45 x H with the D17 options
+    net = ppo_networks.make_ppo_networks({'state': (n_state,), 'privileged_state': (n_priv,)}, 12,
                                          preprocess_observations_fn=running_statistics.normalize, **ck['net'])
     infer = ppo_networks.make_inference_fn(net)(ck['params'][:2], deterministic=True)
     norm = ck['params'][0]
     rng = np.random.default_rng(0)
-    obs = np.asarray(norm.mean['state']) + rng.normal(size=(1000, 48)) * np.asarray(norm.std['state'])
+    obs = np.asarray(norm.mean['state']) + rng.normal(size=(1000, n_state)) * np.asarray(norm.std['state'])
     priv = np.zeros((1000, n_priv))
     a_jax = np.asarray(jax.vmap(lambda o, p: infer({'state': o, 'privileged_state': p}, jax.random.PRNGKey(0))[0])(
         jp.asarray(obs, jp.float32), jp.asarray(priv, jp.float32)))

@@ -115,6 +115,12 @@ $$\hat A_t = \sum_{l \ge 0} (\gamma \lambda)^l\, \delta_{t+l},\qquad \lambda = 0
 cut at the end of the 20-step unroll and bootstrapped there with $V_\phi$. With $\lambda = 0$ it is the one-step TD error (low
 variance, biased by $V_\phi$); with $\lambda = 1$ it is the Monte Carlo return minus $V_\phi$ (unbiased, high variance).
 
+brax's `compute_gae` (brax 0.14.2, `ppo/losses.py`) computes the λ-returns $v^s_t = V_\phi(s_t) + \hat A_t$ as above, which
+train the critic, but the advantage it returns to the policy loss is $r_t + \gamma v^s_{t+1} - V_\phi(s_t) = \delta_t +
+\gamma \hat A_{t+1}$, not $\hat A_t = \delta_t + \gamma\lambda \hat A_{t+1}$. At $\lambda = 0.95$ that is
+$\hat A_t/\lambda - \delta_t (1-\lambda)/\lambda = 1.053\,\hat A_t - 0.053\,\delta_t$. Per-minibatch normalisation removes
+most of the scale; the policy is trained with brax's version (DECISIONS D18).
+
 ### The PPO update
 
 Each batch of $8192 \times 20$ transitions is used for four passes of 32 minibatches. After the first gradient step the data
@@ -302,7 +308,8 @@ measured.
 - J. Schulman, P. Moritz, S. Levine, M. Jordan, P. Abbeel, "High-dimensional continuous control using generalized advantage
   estimation", ICLR 2016: eq. 16 (GAE).
 - N. Rudin, D. Hoeller, P. Reist, M. Hutter, "Learning to walk in minutes using massively parallel deep reinforcement learning",
-  CoRL 2021: the reward terms, terrain-free setup, and code (leggedrobotics/legged_gym 8fa29ac).
+  CoRL 2021: the reward terms, the tracking kernel width σ 0.25 and the soft-limit form, from its code
+  (leggedrobotics/legged_gym 8fa29ac). The paper's main experiments use a rough-terrain curriculum; this study trains on flat ground.
 - K. Zakka et al., "MuJoCo Playground", 2025, and google-deepmind/mujoco_playground f941964 `rss2025/`: Go1 joystick
   environment, reward weights, command sampler and PPO settings.
 - Unitree, unitree_rl_gym 276801e, `go2_config.py`: Go2 gains and reward set.

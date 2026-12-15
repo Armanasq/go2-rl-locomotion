@@ -4,5 +4,14 @@ third_party/
 .venv-rl/
 __pycache__/
 .pytest_cache/
-# intermediate brax checkpoints (pickles, about 100 MB in all); their numpy exports (ckpt_*.npz) are kept, as are final.pkl
+# intermediate brax checkpoints (pickles, about 270 MB in all on 15 Dec); their numpy exports (ckpt_*.npz) are kept, as are final.pkl
 runs/*/ckpt_*.pkl
+_site/
+
+# humanoid venv (6.8 GB; rebuilt from humanoid_requirements.lock)
+.venv-hum/
+# battery traces (B*.npz, about 390 MB on 15 Dec): regenerated on CPU by dynamics/battery.py from the committed ckpt_*.npz;
+# the battery summaries (summary.json) are kept (DECISIONS D22)
+runs/*/battery/*/B*.npz
+# intermediate G1 checkpoints; final.pkl is kept
+humanoid/runs/*/ckpt_*.pkl

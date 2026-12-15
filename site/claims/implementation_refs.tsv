@@ -1,0 +1,4 @@
+key	citation	URL or identifier	opened or not
+go2-nav-sim	A. Asgharpoor Golroudbari, go2-nav-sim, commit 83fcb8558122515fef814be97dc38eadeb45e69c	https://github.com/Armanasq/go2-nav-sim/tree/83fcb8558122515fef814be97dc38eadeb45e69c	not opened online; local checkout third_party/go2-nav-sim read (paths.py, MODULE_SPEC.md, m16_learning); cited in README.md
+brax	brax 0.14.2, training/agents/ppo	requirements-rl.txt (brax==0.14.2)	not opened; cited in README.md and policy_np.py (named, not linked on the page)
+playground	K. Zakka et al., MuJoCo Playground, 2025; google-deepmind/mujoco_playground f941964	cited in REPORT.md and go2_env.py	not opened; named as "Playground", not linked on the page

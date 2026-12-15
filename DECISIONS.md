@@ -4,6 +4,165 @@ Each entry: decision, options, measured evidence, choice, why, what would revers
 `date -u` (tts), which runs 48 min 21 s behind real UTC (measured 2026-12-15 against an HTTPS `Date` header:
 machine 05:10:56Z, header 05:59:17 GMT). Real UTC = machine + 0:48:21.
 
+## D22. Battery traces stay out of git (machine 15:52Z)
+
+- Evidence: the files to commit total 607 MB. Of that, 387 MB is the 166 battery trace files (`runs/*/battery/*/B*.npz`, 250 Hz
+  rollouts). The repository is 108 MB before this commit.
+- Options: (a) commit everything; (b) commit the battery summaries (`summary.json`, which every figure's numbers come from) and
+  the checkpoint exports (`ckpt_*.npz`), and regenerate the traces with `dynamics/battery.py`; (c) Git LFS.
+- Choice: (b). The battery runs on CPU MuJoCo from the committed exports, so the traces can be rebuilt. LFS would add a
+  quota and a tool that readers need. Figures drawn from traces (footfall, joints, forces) stay committed as images.
+- Reverse if: a reader cannot regenerate a trace from a committed export. Then commit the traces of the checkpoints the
+  figures use.
+
+## D21. G1 alone, no G1nv: D20's reversal condition is met (machine 15:46Z)
+
+- Evidence: G1 training smoke 2, 10 M steps, measured 9,355 steps/s at 5.08 M steps (`runs_G1_smoke2.log`, 15:44:58).
+  At that rate a 200 M-step run takes 200e6 / 9,355 = 21,379 s = 5.9 h.
+- D20 said: reverse if the smoke rate puts one 200 M run above 3 GPU-h, and then run G1 alone, without G1nv.
+  5.9 h is above 3 h.
+- Options: (a) apply the rule as written; (b) remeasure the rate with GPU1 free and decide again. The smoke shared GPU1
+  with Go2 training (N_s0, then C_s1), so the unshared rate is higher.
+- Choice: (a). The rule names the smoke rate and the rate is measured. Re-measuring after the condition fired would move
+  a registered line after the result, the D2 mistake this study already reports. The humanoid no-velocity comparison (H4
+  in addendum 7) is not run. The Go2 runs N and NH (D17) still address the no-velocity question, with three seeds each.
+- Budget: G1 alone, 200 M steps, Playground's configuration, seed 0, started after the D17 queue. Extension of 6.0 GPU-h
+  (the shared-rate bound, rounded up) on top of D17's 12.5, so 18.5 in total. A G1 run that has not finished at 6.0 h is
+  stopped and its last checkpoint evaluated and reported as such.
+- Evaluation: addendum 7's G1-P1 to G1-P4 on the final policy, after the evaluation smoke passes.
+- Reverse if: Arman asks for G1nv; it would need its own budget line.
+
+## D20. A humanoid study on MuJoCo Playground's G1 task (machine 14:49Z)
+
+- Gap (assessment, 15 Dec): no humanoid or whole-body RL. Option A: build a G1 environment here from the Menagerie model,
+  with reward design and tests like go2_env. Option B: train Playground's G1 joystick task as published, and add this
+  study's own evaluation and one controlled change. Option C: no humanoid work.
+- Evidence:
+  - Playground 1.x needs torch, CUDA 13 wheels and a different warp-lang (pip dry run), so it is not installed.
+  - Playground 0.1.0 is pure JAX, but it calls the MJX 3.x API and breaks on MuJoCo 4.1 (make_data's nconmax).
+  - A separate venv, `.venv-hum` (MuJoCo/MJX 3.4.0, brax 0.13.0, JAX 0.8.3; `humanoid_requirements.lock`), runs it.
+    `.venv-rl` is untouched.
+  - G1 model: Menagerie `unitree_g1` only, sparse-fetched at Playground's pinned commit 1b86ece5 (38 MB).
+  - Smoke (`humanoid/smoke_g1_env.py`, H1 to H4): PASS.
+    - Compiled mass 33.341142 kg equals the XML sum read with ElementTree; 29 actuators equal the action size.
+    - 3,200 random-action steps are finite.
+    - The overflow warning was traced to MJX 3.4 `collision_convex.py:717`, where float64 max is cast to float32 at trace
+      time. No infinite contact distance occurred at run time.
+- Choice: B. Option A would duplicate months of tuning that Playground already did and published; B gives a working
+  humanoid policy in this study's budget. The page and README must say that the environment, reward and PPO settings
+  are Playground's. This study's own parts:
+  - an independent evaluation;
+  - the no-base-velocity variant (`--no_linvel`, the same question as N for the Go2);
+  - the reproduction itself, on a different MuJoCo version than Playground's release used.
+- Runs: G1 (Playground default, seed 0), then G1nv (no pelvis linear velocity, seed 0). Order after the D17 queue.
+- Budget: training smoke only, 0.1 GPU-h, inside D17's 12.5. The full-run budget is set from the smoke's measured rate and
+  recorded as a further extension before the runs start.
+- Reverse if: the smoke rate puts one 200 M run above 3 GPU-h. Then G1 alone, no G1nv.
+
+## D19. Changes to the registered code files since PREREG (machine 15:49Z)
+
+PREREG.sha256 holds the hashes of five code files at registration (05:55Z). None of the five matches now. Per file: where
+the registered version is kept, what changed, the decision that made each change, and the test that shows the default
+behaviour did not change.
+
+| File | Registered version kept? | Changes since registration, with their decisions | Evidence the defaults are unchanged |
+|---|---|---|---|
+| go2_env.py | yes: `smoke/go2_env_at_prereg.py` (hash equals PREREG.sha256) | Warp graph options and memory accounting (D7); domain randomisation, off by default (D5, D11); C's second tracking kernel, friction and kick options (D14); turn-in-place oversampling (D15); `obs_linvel` and `obs_history` (D17). 87 diff lines | `smoke/smoke_step4_dr_d0hlo.py`: with every option at its default, the jitted reset and step lower to the same StableHLO text as the registered file, and a changed option gives different text (negative control). Last run 14:50Z, after the D17 edit: PASS |
+| go2_model.py | yes: `~/go2-nav-sim/modules/m16b_rl/go2_model.py` | One import path: the model is found through `paths.py` after the move to its own repository | Model loading only. The compiled mass, 15.206475 kg, is unchanged (battery smoke S1) |
+| policy_np.py | yes: first commit 6e263b9 | float32 export option (step 10); `obs_linvel` and `obs_history` in the export, `NumpyPolicy.obs` and `reset_obs` (D17) | Exports without the new keys load with the old defaults. float32 against float64: difference 0.0 on C's final policy. `test_m16b.py`: the CPU observation equals the GPU environment's to 1e-5 on every recorded trace |
+| train.py | no | Memory accounting and `--graph_cache_max` (D7); `--env` JSON options, seeds and checkpoint options (D14, D16, D17) | No byte-level check is possible. The PPO block that train.py writes to each run's `config.json` is identical to run A's (trained at registration) for A, A2, A3, B, B1 to B3, C, D, N_s0 and C_s1. Cd differs only in `num_resets_per_eval` (10 to 1, D16) |
+| evaluate.py | no | Between registration and the 07:50Z copy kept in go2-nav-sim: unknown, no decision records one. From that copy to now: only the module import paths after the move to this repository (7 diff lines) | No byte-level check is possible. The known answer (module 09's controller through evaluate.py, 0.016446 m/s from module 16's own `results.json`) is reproduced to 2.2e-16 in the latest `results.json` |
+
+- Why two registered versions are lost: the repository's first commit (12:39Z) came 6.7 h after registration. train.py
+  and evaluate.py had been edited in place before it, and no copy was kept. A copy of each registered file should have been
+  taken at 05:55Z.
+- Choice: report the gap and do not rebuild the lost files from memory. Rebuilt files would not match the hashes and
+  would only look like evidence.
+- Reverse if: a copy matching either hash is found. Then its diff replaces that table row.
+
+## D18. Defects and wrong statements found while the website pages were checked (machine 14:31Z)
+
+The six page agents checked every number they wrote against files and code. They found the following. Each was confirmed by
+me with a test or by reading the code before anything changed.
+
+- **Battery B5 never changed friction.** battery.py set the floor's friction; the feet have priority 1 in go2.xml, so the
+  contact used μ 0.8 every time. Test: foot contacts read 0.8 with the floor at 0.25 and 0.25 with the feet at 0.25. Fix: B5
+  sets the foot friction, as module 16 does; smoke_battery S6 checks the contact friction (PASS). All 73 checkpoints rerun
+  for B5. Final A3, B, C, D: no falls at μ 0.25, 0.5, 1.0.
+- **The five slope seeds were one run.** terrain.py's slope had no seed term. Fix: the foot of the slope moves with the seed
+  as the step edge does (TERRAIN_VERSION 2); smoke_terrain_seeds T1 to T3 (distinct fields, two hand values) PASS. B4 rerun
+  for all checkpoints. The prereg's "5 seeds each" is kept; only the defect is fixed.
+- **brax's advantage is not textbook GAE** (formulation check, confirmed in brax 0.14.2 `compute_gae`): the policy loss gets
+  δ_t + γÂ_{t+1} = 1.053 Â_t − 0.053 δ_t at λ 0.95. README corrected. Nothing is retrained; every run uses the same code.
+- **REPORT step 2 described the critic input wrongly** (world angular velocity; the code has base height). Corrected.
+- **DR draws are not renewed after a fall.** μ and Δm are drawn in reset(). After a fall, brax's auto-reset restores the
+  stored first state, so the env keeps its draw. New draws come only when brax calls reset: with 10 resets per evaluation,
+  once per epoch, every 14 training steps × 20-step unroll = 280 control steps per env. Recorded as a limitation and not
+  changed, because changing it would alter B, B1 and B2.
+- **brax's training evaluation samples actions** (deterministic_eval false). The training curves are of the stochastic
+  policy; every CPU evaluation uses the mean action. Recorded on the site next to the curves.
+- **D16's sentence about 22.9 M was wrong** as written (see the correction inline).
+- **D2's reversal condition is met as written.** C and D stand 10.2 and 12.0 mm above the keyframe, past 1 cm. D2 was about the
+  PD gains failing to hold the body up (35.6 mm sag with plain PD); the policies hold it higher, not lower. Choice: not
+  reversed, because the cause D2 guarded against is absent; listed for Arman as a condition met by its letter.
+- **Push thresholds depend on the protocol**: the battery's push (at 2 s into a 0.5 m/s walk, both directions) gives 10 N s
+  less than evaluate.py's for B and D. Both are reported with their protocol; neither replaces the other.
+- **GPU ledger gaps**: rendering on GPU1 (videos, stills) was not timed; PREREG counts it. Added as an estimated row from
+  file timestamps, marked as an estimate.
+- **Registered code hashes**: go2_model.py, evaluate.py, policy_np.py, go2_env.py and train.py no longer match their
+  PREREG hashes. The changes are listed in D19 from the git history, so nothing that was registered changes silently.
+- Reverse if: none of these is a choice between options except D2's; D2 reverses if Arman reads its condition literally.
+
+## D17. Seeds, and policies without base velocity (machine 14:21Z)
+
+- Request (Arman, 15 Dec): close the gaps an assessment of the work named. Each run has one seed, and it is tested only in
+  simulation. Deployed policies in the target lab's code observe no base velocity, which is where calibrated state
+  estimation matters. No humanoid or whole-body work.
+- What training can address now:
+  1. **Seeds.** C with seeds 1 and 2 (`C_s1`, `C_s2`). With seed 0 that is three seeds for the headline configuration.
+     Cd, a second run of seed 0, shows what a changed reset schedule does at the same seed. [Corrected after Cd finished:
+     the line first said Cd isolates GPU nondeterminism. It cannot, because Cd resets once per evaluation where C resets
+     10 times, so the environment random streams differ from the first epoch.] Measured: identical step-0 parameters, and
+     relative parameter distance 0.40 at 22.9 M and 0.97 at the end (`runs/Cd/compare_C.json`).
+  2. **No base velocity.** `N` is C with the base linear velocity removed from the policy observation (45 numbers, not
+     48; the critic keeps it). On hardware this number needs an estimator, and noisy or biased estimates are a known
+     source of tracking error. Three seeds.
+  3. **No base velocity, with history.** `NH` is N with the last 15 frames stacked (0.3 s, about one stride at C's
+     3.0 Hz), so the policy can infer velocity from leg kinematics over a stride. Three seeds.
+  - Hardware is out of reach here. A humanoid study is a separate decision (D18), after a feasibility check that touches
+    neither this environment nor its venv.
+- Implementation: `obs_linvel` and `obs_history` in go2_env.py, matched in policy_np (`NumpyPolicy.obs`).
+  - Defaults are unchanged. The battery smoke JSON for C is bit-identical before and after, and the HLO test is rerun
+    before the queue starts.
+  - Unit test: sizes 45 and 135, newest frame first, zeros before the first step, critic input unchanged.
+- Budget: 8 runs × about 0.67 GPU-h plus checks is about 5.8 GPU-h. **Budget extended from 6.5 to 12.5 GPU-h**, recorded
+  here before spending.
+- Order, so that a partial queue stays balanced: N_s0, C_s1, NH_s0, C_s2, N_s1, NH_s1, N_s2, NH_s2.
+- Reverse if: a smoke run shows the MJX and CPU observations of N or NH disagree, or if N cannot stand. Then the variant is
+  reported as is and not given more seeds.
+
+## D16. A rerun of C with a checkpoint every epoch, to document how walking emerges (machine 13:43Z)
+
+- New request (Arman, 15 Dec): show how locomotion emerges during training, from random initialisation to the final policy.
+- Measured gap: C has 10 checkpoints, 22.9 M steps apart. C's checkpoint at 22.9 M already walks (step 4 video) [corrected in D18: the step 4 video has no 22.9 M checkpoint; on the battery course the 22.9 M checkpoint trots at 0.5 m/s with 0.12 m/s error and is irregular at 1.0 m/s with 0.67 m/s error], so the
+  emergence of the gait falls between its first two checkpoints and cannot be shown from them.
+- Options:
+  1. Use the existing 10 checkpoints per run. Cheap, but misses the emergence.
+  2. Rerun C with `--num_evals 91 --ppo '{"num_resets_per_eval": 1}'`. brax then saves after every epoch.
+  3. Change the epoch length to save more often. That changes the training itself (D8), so no.
+- Evidence that option 2 changes only the checkpoint spacing:
+  - In brax `ppo/train.py` (lines 374 to 380, 806 to 835), an epoch is ceil(T / ((num_evals − 1) × 163 840 × max(resets, 1)))
+    training steps. That gives 14 for C (9 × 10) and 14 for this rerun (90 × 1).
+  - All environments are reset after every epoch in both.
+  - The training keys are split in the same order. Evaluation uses its own key.
+  So the trajectory of parameters is the same algorithm, step for step. Whether it is bitwise the same depends on GPU
+  determinism, which is tested: the checkpoint at 22 937 600 is compared with C's.
+- Choice: option 2, run `Cd`. The cost is about 1.0 GPU-h: C's 0.67 plus 90 evaluations of about 11.5 s each.
+  **Budget extended from 5.3 to 6.5 GPU-h**, recorded here before spending. The rest of the work is CPU evaluation and EGL
+  rendering.
+- Reverse if: the smoke shows checkpoint steps that are not multiples of 2 293 760 (the hand value), or a run time well
+  above the estimate.
+
 ## D15. Run C fails C-D on slow turns in place; cause found by test; run D oversamples turning in place (machine 12:31Z)
 
 - Measured: C passes C-P1 to C-P4 (mean speed error 0.0120 m/s, below module 09's 0.0164) and has no linear deadband

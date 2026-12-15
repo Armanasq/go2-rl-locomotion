@@ -1,0 +1,157 @@
+claim	value on page	source file	how checked
+run D turning in place at +0.2 rad/s	0.057	runs/D/extend.json	E3.rows cmd[2]=0.2 -> wz 0.0572
+run D turning in place at -0.2 rad/s	-0.129	runs/D/extend.json	E3.rows cmd[2]=-0.2 -> wz -0.1288
+band at ±0.2 rad/s	±0.05	PREREG.md	addendum 1/3: max(0.05, 0.2|c|) at |c|=0.2
+run B P2 mean speed error	0.0442	results.json	runs.B.fixed.exy_mean 0.044219
+P2 threshold	0.033	results.json	accept.P2_exy_mean_max_mps
+number of self-reported errors	22	REPORT.md	section 'Self-reported errors', items 1-22
+A3 at vx 0.1 walks at	0.0043	runs/A3/extend.json	E1.rows cmd 0.1 -> vx 0.004337
+A3 at vy 0.2 walks at	0.0016	runs/A3/extend.json	E2.rows cmd 0.2 -> vy 0.001626
+A3 in place +0.2 / -0.2 rad/s	0.042 / -0.034	runs/A3/extend.json	E3.rows -> 0.0423, -0.0337
+fixed commands smallest linear command	0.25 m/s	REPORT.md	self-reported error 18; go2-nav-sim modules/m16_learning/validate.py EVAL_CMDS
+A3 tracks	-1.0 to 1.5 m/s	REPORT.md	self-reported error 17
+usable range A3 every axis	0	runs/A3/extend.json	E1/E2/E3.usable [0,0]
+step 7 table stand/m09/A3 at 0.1	1.919 / 1.853 / 1.928, speed 0.02	REPORT.md	step 7 table row 0.1
+step 7 table at 0.2	1.810 / 1.820 / 1.892, speed 0.147	REPORT.md	step 7 table row 0.2
+step 7 table at 0.3	1.655 / 1.777 / 1.878, speed 0.266	REPORT.md	step 7 table row 0.3
+0.1 m/s error costs 4 % of tracking reward at sigma 0.25	4 %	REPORT.md	step 7 'What the table shows'; exp(-0.01/0.25)=0.961
+A3 commanded 0.166 to walk at 0.1	0.166	smoke/diag_step4_reward_landscape_energy-0.0002_feet_clearance-0.5_cmd0.1_0_0_pcmd0.166_0_0.json	file name pcmd; S.vx 0.0969
+gait-fixed margin sigma 0.25 at 0.1/0.2/0.3/0.5	-0.0134 / +0.0021 / -0.0045 / -0.0037	smoke/diag_step4_reward_landscape_energy-0.0002_feet_clearance-0.5*.json	S.total_scaled_per_step(pcmd file) - S.total(cmd file); site/figscripts/failures.py K1 -> figures/site/failures_checks.json margin_sigma0.25
+D14 rounding	within ±0.013	DECISIONS.md	D14 'Correction to my step 7 explanation'
+exact walking at 0.1 below PD stand (sigma 0.25)	0.0046	smoke/diag_step4_reward_landscape_energy-0.0002_feet_clearance-0.5_cmd0.1_0_0_pcmd0.166_0_0.json vs ..._cmd0.1_0_0.json	S.total(pcmd) 1.91477 - H.total(cmd file) 1.91934 = -0.0046
+sigma 0.1 margins 0.1/0.2	+0.0222 / +0.0181	smoke/diag_step4_reward_landscape_energy-0.0002_feet_clearance-0.5_cmd0.{1,2}_0_0_sigma0.1*.json	failures_checks.json margin_sigma0.1
+sigma 0.1 margins 0.3/0.5	+0.0022 / -0.0019	smoke/diag_step4_reward_landscape_energy-0.0002_feet_clearance-0.5*_sigma0.1*.json	failures_checks.json margin_sigma0.1
+selection threshold	+0.02 per step	DECISIONS.md	D14 selection rule
+sigma_f 0.02 fails at 0.5 m/s	+0.011	DECISIONS.md	D14 outcome of the check
+sigma_f 0.02 margins	0.240/0.128/0.050/0.011/0.108/0.255	DECISIONS.md	D14; drawn in failures_margin from D14 (files overwritten)
+sigma_f 0.01 margins range	+0.026 to +0.426	DECISIONS.md	D14; files give 0.0252..0.4258, D14 rounds up (K2 in figscripts/failures.py)
+D14 quotes 0.2324 as	+0.233	DECISIONS.md + smoke/...fine...cmd0.2_0_0*.json	margin 0.2324 from files; D14 lists +0.233
+C mean speed error	0.0120	results.json	runs.C.fixed.exy_mean 0.01204
+C forward and lateral in band	-1.0 to 1.5, ±0.8	runs/C/extend.json	E1.usable [-1.0,1.5], E2.usable [-0.8,0.8]
+C in place +0.2/-0.2/+0.4/-0.4	0.078 / -0.069 / 0.270 / -0.309	runs/C/extend.json	E3.rows 0.0775, -0.0690, 0.2696, -0.3094
+band at ±0.4	±0.08	PREREG.md	max(0.05, 0.2*0.4)
+D15 reward test margins	+0.28 (0.2), +0.30 (0.4)	DECISIONS.md	D15 test 1
+D15 walking yaw tracked	0.173, 0.368, -0.196, -0.396	DECISIONS.md	D15 test 2
+D15 sampler frequency	1.26 % vs 15.0 %, 2 M draws	DECISIONS.md	D15 test 3
+slow in place definition	0 < |wz| <= 0.4, vx=vy=0	DECISIONS.md	D15 test 3
+cmd_p_turn_in_place	0.15	DECISIONS.md	D15 choice; PREREG addendum 4
+turn in place sample range	U(-1.2, 1.2)	DECISIONS.md	D15 choice
+slow turns in place after change	about 6 %	DECISIONS.md	D15 choice; REPORT step 9
+unit test in-place fraction	0.16575 vs 0.16594, 200 000 keys	REPORT.md	step 9 Tests
+D mean speed error	0.0118	results.json	runs.D.fixed.exy_mean 0.01177
+D in place ±0.4	0.331 / -0.380	runs/D/extend.json	E3.rows 0.3306, -0.3804
+D at -1.0 rad/s	-1.069	runs/D/extend.json	E3.rows cmd -1.0 -> -1.0686
+outside band A3,B,C at ±0.2,±0.4; D at ±0.2	sets	runs/{A3,B,C,D}/extend.json	figscripts/failures.py K3 -> figures/site/failures_checks.json E3_outside_band
+D vs C max yaw-rate error fixed	0.068 vs 0.030	REPORT.md	step 9 table
+D vs C max speed error fixed	0.036 vs 0.024	REPORT.md	step 9 table
+D vs C sweep error	0.018-0.021 vs 0.012-0.014	REPORT.md	step 9 table
+D vs C push module 16	50 vs 40 N s	REPORT.md	step 9 table; runs/{C,D}/eval_sweep_pushes_pushes_wide.json
+gyro noise	uniform ±0.2 rad/s	go2_env.py	DEFAULTS noise gyro=0.2, noise_level=1.0; _obs u() uniform in ±lvl*s
+budget left when D-D failed	0.22 of 5.3 GPU-h	REPORT.md	step 9
+B lateral +0.25 error	0.156	results.json	runs.B.fixed.rows[5][1] 0.15606 (EVAL_CMDS[5]=(0,0.25,0))
+B walks at lateral 0.25	about 0.09 m/s	DECISIONS.md	D12
+B backward -0.3 error	0.090	results.json	runs.B.fixed.rows[4][1] 0.09027 (EVAL_CMDS[4]=(-0.3,0,0))
+B other eight commands mean	0.0245	results.json	mean of runs.B.fixed.rows[i][1], i not in {4,5} = 0.024483
+B at vx -0.2	-0.0014	runs/B/extend.json	E1.rows cmd -0.2 -> -0.00138
+A3 at vx -0.2	-0.112	runs/A3/extend.json	E1.rows cmd -0.2 -> -0.1121
+B at vy 0.3	0.138	runs/B/extend.json	E2.rows cmd 0.3 -> 0.1378
+KNOWN_MISSES	{('B','P2')}	test_m16b.py	line 14
+ablation checkpoint	114 688 000 (114.7 M)	ablation.json	step
+ablation A3 fixed/+2/-1/+4/push	0.0274/0.0369/0.0275/0.0463/15	ablation.json	runs.A3.fixed.exy_mean, mass.*.exy_mean, push_threshold_Ns
+ablation B1	0.0269/0.0318/0.0279/0.0474/15	ablation.json	runs.B1
+ablation B2	0.0375/0.0516/0.0451/0.0570/15	ablation.json	runs.B2
+ablation B3	0.0313/0.0271/0.0399/0.0354/50	ablation.json	runs.B3
+ablation B	0.0479/0.0433/0.0552/0.0392/45	ablation.json	runs.B
+no ablation run fell	0	ablation.json	all fixed.falls, sweep_falls, mass.*.falls = 0
+A3 vs B difference	0.02 m/s	REPORT.md	step 6 'one seed each'
+not claimed below	about 0.005 m/s	REPORT.md	step 6
+epoch formula	ceil(T/((num_evals-1)*163840*resets))	DECISIONS.md	D8
+num_evals 21 epoch / episode	7 steps, 140 policy steps (2.8 s)	DECISIONS.md	D8
+Playground num_evals 10	14 steps, 280 policy steps (5.6 s)	DECISIONS.md	D8
+A2 speed error at 91.75 M	0.744 m/s	DECISIONS.md	D9 outcome
+EGL pin time	08:33	DECISIONS.md	D13 heading
+test render GPU1	bus 41:00.0, 182 MiB	DECISIONS.md	D13 evidence
+MuJoCo installed	4.1.0	REPORT.md	self-reported error 20; requirements-eval.txt mujoco==4.1.0
+MuJoCo 4.0 RK4	fourth order on free joints	REPORT.md	self-reported error 20
+module 10 timing	1.2 s vs 15 ms	REPORT.md	self-reported error 21
+error 1 cost	0.47 GPU-h of 3.0	REPORT.md	error 1; GPU_LEDGER.md cumulative 0.47 after A_cap2_diag
+error 4 GPU nondeterminism	4.4e-4 m after 100 steps	REPORT.md	error 4
+error 5	63 of 64; 1e15	REPORT.md	error 5
+error 7	128 x 24	REPORT.md	error 7; train.py docstring line 9
+error 8	1.2 x	REPORT.md	error 8
+error 12	75 %	REPORT.md	error 12
+error 13	1.0e-3 vs 1e-5; 5.7e-7	REPORT.md	error 13; Export and harness smoke table
+error 14	0.61 GPU-h; energy x0.2, clearance x0.25	REPORT.md	error 14; step 4
+S1b sink	35.6 mm; Kp 35 Kd 0.5	REPORT.md	step 1 S1b table
+statics torque	6.18 N m	REPORT.md	step 1 T2b
+feed-forward hold	7.5 mm	REPORT.md	step 1 T3
+policy standing height error	5 mm	REPORT.md	step 5 Standing height
+contact flag	95 % criterion; 92.4 % at 23 mm; 11.5 % at 0 N	REPORT.md	step 2
+C1	2.65 mm vs 2 mm; 8.8e-5 mm at 50 iterations	REPORT.md	step 1 table C1, C1b
+E2	0 of 64 in 100 steps	REPORT.md	step 2 E2
+mj_ray gaps	1 of 1200; 0.09; 1e-9 m; slope 15, x=1.88, 0.0 for 0.37; 1e-12; 1600	dynamics/smoke_battery.py	docstring S3 history
+ray misses final run	0	dynamics/smoke_battery.json	S3_ray_misses
+probe check	1 cm within 0.5 mm; 4 cm rough 3.2 mm; 1.974 x penetration at r=10,3,1 mm	dynamics/smoke_battery.py	docstring S3 history
+zero-size criterion	0.1 mm	dynamics/smoke_battery.py	docstring S3
+largest intercept	7.3e-8 m	dynamics/smoke_battery.json	S3.zero_size_intercept_m.slope15 7.28e-8
+B5 frictions	0.25, 0.5, 1.0	dynamics/battery.py	FRICTIONS
+course length	26 s	dynamics/battery.py	COURSE durations sum; summary B1.T 26.0
+foot priority and friction	priority 1, mu 0.8	go2-nav-sim modules/assets/unitree_go2/go2.xml	default class foot: priority="1" friction="0.8 0.02 0.01"; floor mu 1.0, priority 0 from model
+B5 test: contact mu with floor 0.25/1.0	0.8	site/figscripts/failures.py K5 -> figures/site/failures_checks.json B5_cause	T1 output {0.25:[0.8],1.0:[0.8]}
+B5 test control	0.25	site/figscripts/failures.py K5 -> figures/site/failures_checks.json B5_cause	T2 output [0.25]
+B5 test rollout	bitwise identical; foot edit 0.022 rad	site/figscripts/failures.py K5 -> figures/site/failures_checks.json B5_cause	T3 max|dq| 0.0 and 0.022407, 2 s of runs/C/final.npz
+glog lines runs_C.log	9	runs_C.log	grep -c DynamicSliceFusionRewriterV2
+glog lines runs_D.log	9	runs_D.log	grep -c DynamicSliceFusionRewriterV2
+grep -i warning	0 lines	runs_C.log, runs_D.log	grep -ci warning -> 0, 0
+other glog W/E lines	none	runs_C.log, runs_D.log	grep -cE '^[WE][0-9]{4} ' = 9 = rewriter lines
+crashed logs count	7	runs_A_crash1.log, runs_A_crash2.log, runs_A_memdiag.log, runs_A_memdiag2.log	grep -c each = 7; other training logs 9
+died at	6.88 M steps	DECISIONS.md	D7
+ffi_call ids	178, 260, 445, 548	runs_C.log	grep DynamicSliceFusionRewriterV2 lines
+quoted log line	W1215 11:44:32.838210 ...	runs_C.log	line 1 verbatim
+export check C / D	1.3e-6 / 1.2e-6	runs/C/export_check.json, runs/D/export_check.json	max_abs_diff 1.3105e-6, 1.2434e-6
+sim2sim 0.5 s max	0.0008 mm	runs/{C,D}/sim2sim_trace_*.json	max pos_mm_0.5s = 0.000783 (D 0_0.25_0)
+sim2sim 2 s max	0.0052 mm	runs/{C,D}/sim2sim_trace_*.json	max pos_mm_2s = 0.005182 (D 0_0.25_0)
+nan placeholder	train.py	train.py	progress printer m.get(..., float('nan')); runs_C.log line 55
+final checkpoint	206 438 400	runs/{C,D}/battery/ckpt_00206438400/summary.json	step
+grid commands	19, no fall	runs/{C,D}/battery/ckpt_00206438400/summary.json	len(B3)=19, all fell_t null
+course no fall	B1.fell_t null	runs/{C,D}/battery/ckpt_00206438400/summary.json	B1.fell_t
+push t	t = 2 s, walking 0.5 m/s	dynamics/battery.py	run(): push=(2.0, J, s), sched (0.5,0,0)
+terrain schedule	1 s stand, 9 s at 0.5 m/s, 5 seeds	dynamics/battery.py	B4 sched_fn; range(5)
+C push ±50 fall	2.34 s	runs/C/battery/ckpt_00206438400/summary.json	B2 J=±50 fell_t 2.34
+D push ±50 fall	2.32 / 2.30 s	runs/D/battery/ckpt_00206438400/summary.json	B2 J=50 2.32, J=-50 2.30
+C rough 3 cm	1/5, seed 3 at 8.90 s	runs/C/battery/ckpt_00206438400/summary.json	B4 rough 0.03
+C rough 4 cm	1/5, seed 2 at 3.66 s	runs/C/battery/ckpt_00206438400/summary.json	B4 rough 0.04
+D rough 3 cm	2/5, seed 3 at 9.86 s, seed 4 at 4.34 s	runs/D/battery/ckpt_00206438400/summary.json	B4 rough 0.03
+D rough 4 cm	1/5, seed 0 at 7.92 s	runs/D/battery/ckpt_00206438400/summary.json	B4 rough 0.04
+rough 1,2 cm	0/10 each run	runs/{C,D}/battery/ckpt_00206438400/summary.json	B4 rough 0.01, 0.02
+step 6/9 cm stall x	C 0.94-1.25; D 0.94-1.32	runs/{C,D}/battery/ckpt_00206438400/summary.json	B4 step 0.06/0.09 x min-max; other lists
+fall test	0.15 m, 60°	dynamics/battery.py	FALL_Z, FALL_TILT
+step edge	x = 1.0 to 1.3 m	dynamics/terrain.py	docstring: x > 1.0 + 0.3*seed/4, seed 0..4
+commanded distance	4.5 m	site/figscripts/results.py	docstring: 9 s at 0.5 m/s
+module 16 push C/D at 50	C falls +50 not -50; D survives ±50	runs/{C,D}/eval_sweep_pushes_pushes_wide.json	pushes_wide impulse ±50 fallen
+budget extensions	3.0 -> 4.5 -> 5.3; 6.5	DECISIONS.md	D11, D14, D16
+budget used when D finished	5.08 of 5.3	DECISIONS.md	D15 outcome; GPU_LEDGER.md
+GPU	12 GB	REPORT.md	step 0: GPU1 RTX 5070 12 GB
+A3 friction trend	0.024 at 0.25 to 0.040 at 1.0	REPORT.md	step 5 Friction sweep
+base mass range B2	U(-1,+2) kg	PREREG.md	runs B2
+first B5 identical to B1 (historical)	every segment, every digit	dynamics/battery.py; dynamics/smoke_battery.py	checked 15 Dec on the pre-fix summaries (B5[i].segments == B1 tracks for C and D final); recorded in battery.py B5 comment and smoke_battery.py S6 docstring ('contacts read 0.8 at every mu'); summaries since replaced by the re-run
+B5 fix	foot_ids; B5_friction_set_on feet	dynamics/battery.py	run(): mf.geom_friction[foot_ids(mf), 0] = mu; res['B5_friction_set_on'] = 'feet'
+S6 contact mu at 0.25/0.5/1.0	pass	dynamics/smoke_battery.json	S6.contact_mu {0.25:[0.25],0.5:[0.5],1.0:[1.0]}, pass_ true
+corrected B5 mean segment error A3	0.0200 / 0.0216 / 0.0242 / 0.0266	runs/A3/battery/ckpt_00206438400/summary.json	mean of 8 B5[mu].segments exy, B1 for 0.8; figscripts/failures.py K4 -> failures_checks.json B5_mean_seg_err
+corrected B5 mean segment error B	0.0324 / 0.0393 / 0.0395 / 0.0437	runs/B/battery/ckpt_00206438400/summary.json	as above
+corrected B5 mean segment error C	0.0111 / 0.0109 / 0.0114 / 0.0114	runs/C/battery/ckpt_00206438400/summary.json	as above
+corrected B5 mean segment error D	0.0125 / 0.0129 / 0.0128 / 0.0138	runs/D/battery/ckpt_00206438400/summary.json	as above
+no B5 fall, final A3/B/C/D	0	runs/{A3,B,C,D}/battery/ckpt_00206438400/summary.json	B5[*].fell_t null (K4)
+C mu 0.25 first four segment errors vs B1	0.002, 0.013, 0.016, 0.012 vs 0.001, 0.011, 0.016, 0.016	runs/C/battery/ckpt_00206438400/summary.json	B5[0].segments[:4].exy and B1.segments[:4].track.exy rounded to 3 decimals (K4)
+module 16 sweep A3 / C	0.024 to 0.040; 0.012 to 0.014	REPORT.md	step 5 friction sweep; step 8 table
+slope seeds identical in terrain version 1	x0 = 0.5 for every seed	dynamics/terrain.py	docstring slope; TERRAIN_VERSION = 2
+every summary re-run with B5 on feet	all	runs/*/battery/*/summary.json	152 files at build time, all B5_friction_set_on == 'feet'
+B5 falls across all summaries	3, at intermediate checkpoints of A and A2	runs/*/battery/*/summary.json	152 files: A ckpt_00080281600 mu 1.0; A2 ckpt_00045875200 mu 0.25 and 0.5
+B4 terrain version on every summary	2	runs/*/battery/*/summary.json	152 of 152 have B4_terrain_version == 2, 65 B4 rows each; figscripts/failures.py K4 on the final A3/B/C/D summaries
+slope rollouts differ per seed	five distinct	runs/{C,D}/battery/ckpt_00206438400/summary.json	B4 slope 15 x: C 2.437..2.568, D 0.813..1.129 (K4)
+rough and step numbers unchanged by version 2	unchanged	runs/{C,D}/battery/ckpt_00206438400/summary.json	rough/step x and fell_t identical to the pre-rerun tabulation (same values as rows above)
+C +15 deg final x	2.44 to 2.57 m	runs/C/battery/ckpt_00206438400/summary.json	B4 slope 15 x min-max; failures_checks.json C_slope15
+D +15 deg final x	0.81 to 1.13 m	runs/D/battery/ckpt_00206438400/summary.json	B4 slope 15 x min-max; failures_checks.json D_slope15
+distance past foot of slope D / C	0.31 to 0.35 m / 1.8 to 1.9 m	runs/{C,D}/battery/ckpt_00206438400/summary.json + dynamics/terrain.py	x - (0.5 + 0.3*seed/4): D 0.313..0.347, C 1.768..1.937 (failures_checks.json past_foot)
+foot of slope	x = 0.5 + 0.075 x seed	dynamics/terrain.py	docstring slope: x0 = 0.5 + 0.3 * seed / 4
+slopes no fall C, D	0 / 30 each	runs/{C,D}/battery/ckpt_00206438400/summary.json	B4 slope fell_t all null

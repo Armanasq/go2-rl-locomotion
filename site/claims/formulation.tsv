@@ -1,0 +1,157 @@
+claim	value on page	source file	how it was checked
+policy rate	50 Hz (20 ms policy step)	go2_env.py	DEFAULTS ctrl_dt=0.02; runs/*/config.json env.ctrl_dt
+observation size	48	go2_env.py	observation_size 'state': 48; check K4 normaliser mean['state'] shape (48,) in every run's last checkpoint (site/figscripts/formulation.py checks)
+action size	12	go2_env.py	action_size returns 12; check K4 policy output 24 = 2 x 12
+number of reward terms	16 to 18	runs/A/config.json, runs/C/config.json	len(env.scales): 16 for A to B3, 18 for C and D
+critic input size range	80 to 82	go2_env.py; runs/*/ckpt	check K4: privileged_state normaliser shape 80/81/82
+physics step	2 ms	third_party/go2-nav-sim/modules/assets/unitree_go2/go2.xml, scene.xml; go2_model.py docstring	no timestep attribute in MJCF (grep); check K5 compiled model opt.timestep == 0.002
+PD recomputed and held	4 ms	go2_env.py	DEFAULTS pd_dt=0.004; n_hold = round(0.004/0.002) = 2 (check K5)
+PD ticks per policy step	5 (k = 0..4)	go2_env.py	n_pd = n_sub // n_hold = 10 // 2 = 5 (check K5)
+longest training episode	280 steps, 5.6 s	brax ppo/train.py; runs/A3/config.json	check K3: n_epoch 14 x unroll 20 = 280; x 0.02 s = 5.6 s; checkpoint spacing 22 937 600 on disk
+solver settings	elliptic cone, impratio 100, Newton 100 iterations, all collision geoms	go2_model.py docstring; go2.xml line 4	read docstring of 'repo' variant; go2.xml <option cone="elliptic" impratio="100"/>
+action scale	0.5	go2_env.py	DEFAULTS action_scale=0.5; target = q_home + action * action_scale in step
+home joint angles	(0, 0.9, -1.8) rad per leg	go2.xml keyframe home	check K5: key_qpos[0][7:] == tile([0,0.9,-1.8],4)
+base height at home	0.27 m	go2.xml keyframe home	check K5 base_z 0.27
+Kp	35 N m/rad	go2_env.py	DEFAULTS kp=35.0; units as README Theory
+Kd	0.5 N m s/rad	go2_env.py	DEFAULTS kd=0.5
+torque limit hip and thigh	23.7 N m	go2.xml	motor ctrlrange -23.7 23.7 (line 10); check K5
+torque limit knee	45.43 N m	go2.xml	knee class motor ctrlrange -45.43 45.43 (line 24); check K5
+Kp/Kd kept after stand-sag test failed	D2	DECISIONS.md	D2 entry
+held for two physics steps	2	go2_env.py	n_hold, tick() fori_loop over n_hold mjx.step
+reward torque is last PD tick	tau_4	go2_env.py	tau = taus[-1] in step
+noise level	1.0	go2_env.py; runs/*/config.json	DEFAULTS noise_level=1.0; unchanged in all configs
+noise linvel	0.1 m/s	go2_env.py	DEFAULTS noise linvel=0.1
+noise gyro	0.2 rad/s	go2_env.py	DEFAULTS noise gyro=0.2
+noise gravity	0.05	go2_env.py	DEFAULTS noise gravity=0.05
+noise joint_pos	0.03 rad	go2_env.py	DEFAULTS noise joint_pos=0.03
+noise joint_vel	1.5 rad/s	go2_env.py	DEFAULTS noise joint_vel=1.5
+observation order and indices	0-2 linvel, 3-5 gyro, 6-8 gravity, 9-20 q, 21-32 dq, 33-44 last action, 45-47 command	go2_env.py	_obs: hstack order of 'state'; block sizes 3,3,3,12,12,12,3
+noise uniform U(-1,1) times amplitude	eq. 2	go2_env.py	_obs lambda u: x + (2*uniform - 1) * lvl * s
+smallest yaw command of the evaluation grid	0.2 rad/s	PREREG.md	Addendum 1 E3 grid -1.2 to 1.2 step 0.2; C-D criterion >= 0.2 rad/s
+D fails turn in place at +-0.2; gyro noise hypothesis untested	0.2 rad/s	DECISIONS.md	D15 Outcome: 'untested hypothesis, gyro observation noise (+-0.2 rad/s) as large as the command'
+critic block sizes	48+3+3+12+4+4+4+2 = 80	go2_env.py	_obs priv hstack; observation_size privileged_state formula
+critic sizes per run	80 A, A2, A3, B3; 81 B1, B2, C, D; 82 B	runs/*/final.pkl or last ckpt; runs/*/config.json	check K4: normaliser mean['privileged_state'] shape and value first kernel (n,512)
+REPORT lists world angular velocity in critic	correction	REPORT.md step 2 table; go2_env.py _obs	REPORT row 'Critic observation (80)'; code priv contains d.qvel[:3] only and d.qpos[:3]*[0,0,1]
+command ranges	1.5 m/s, 0.8 m/s, 1.2 rad/s	go2_env.py	DEFAULTS cmd_a=(1.5,0.8,1.2)
+reset command uniform	U(-a,a)	go2_env.py	reset: cmd = jax.random.uniform(k4, (3,), minval=-cmd_a, maxval=cmd_a)
+resample interval	round(5 X / 0.02), mean 250 steps (5 s)	go2_env.py	steps_until_next_cmd = round(exponential * cmd_mean_s / dt); cmd_mean_s=5.0; 5/0.02 = 250
+countdown redrawn after resample and fall		go2_env.py	jp.where(done | resample, new countdown, ...)
+b parameters	(0.9, 0.25, 0.5)	go2_env.py	DEFAULTS cmd_b
+sampler outcome probabilities	vx 0.5/0.45/0.05; vy 0.5/0.125/0.375; wz 0.5/0.25/0.25	go2_env.py sample_command; test_go2_env.py	hand: keep 1/2, uniform b/2, zero (1-b)/2; test_sample_command_keeps_or_resamples asserts kept 0.5 and zeroed 0.5(1-b)
+slow turns in place under P's sampler	1.26 %	DECISIONS.md	D15 cause test 3
+cmd_p_turn_in_place	0.15	runs/D/config.json; smoke/D_env.json	env.cmd_p_turn_in_place = 0.15
+turn in place distribution	(0, 0, U(-1.2, 1.2))	go2_env.py	sample_command_turn: wz uniform in (-a[2], a[2])
+slow turns in place in D	about 6 %	DECISIONS.md	D15 Choice
+turn option applies to resamples only		go2_env.py	sample_command_turn called only in step() resample branch; reset uses uniform
+reset xy noise	U(-0.5, 0.5) m	go2_env.py	DEFAULTS reset_xy=0.5
+reset yaw	U(-3.14, 3.14) rad	go2_env.py	DEFAULTS reset_yaw=3.14
+reset base velocity	U(-0.5, 0.5) for 6 components	go2_env.py	qvel[0:6] uniform +-reset_vel=0.5
+fall height	0.15 m	go2_env.py	DEFAULTS fall_z=0.15
+fall tilt	60 deg, cos 60 = 0.5	go2_env.py	DEFAULTS fall_tilt_deg=60; fallen(): up_z < cos(deg2rad(60))
+non-finite position terminates		go2_env.py	done = fallen(...) | ~all(isfinite(qpos))
+Playground terminates on upside-down	upvector z < 0	go2_env.py	module docstring 'CHANGED from P (upvector z < 0)'
+episode length	1000 steps (20 s)	go2_env.py; train.py	DEFAULTS episode_length=1000; passed to ppo.train
+in-training evaluation envs	128	train.py; runs/*/config.json	argparse num_eval_envs default 128; args.num_eval_envs 128
+auto-reset restores physics and obs only		brax/envs/wrappers/training.py	AutoResetWrapper.step: where_done on first_pipeline_state and first_obs only; info passed through
+reward convention	dt * max(0, sum w phi)	go2_env.py	reward = jp.clip(sum(terms.values()) * self.dt, 0.0, 1e4)
+dt	0.02 s	go2_env.py	self.dt = ctrl_dt
+upper clip	1e4	go2_env.py	same line
+termination weight	-1	go2_env.py	DEFAULTS scales termination=-1.0
+weights A, A2	Playground values listed in table	runs/A/config.json, runs/A2/config.json	env.scales equals go2_env.DEFAULTS scales (script diff: no difference)
+weights A3, B, B1-B3	energy -0.0002, feet_clearance -0.5, rest as A	runs/A3,B,B1,B2,B3/config.json	scales diff vs A: energy, feet_clearance only
+weights C, D	as A3 plus tracking_lin_vel_fine 1.0, tracking_ang_vel_fine 0.5	runs/C/config.json, runs/D/config.json	scales diff vs A: energy, feet_clearance, two fine terms
+tracking sigma	0.25	go2_env.py	DEFAULTS tracking_sigma=0.25
+sigma_f	0.01	runs/C/config.json; runs/D/config.json	env.tracking_sigma_fine 0.01
+pose weights per leg	(1, 1, 0.1)	go2_env.py	r_pose w = [1.0, 1.0, 0.1]*4
+air time threshold	0.1 s	go2_env.py	r_feet_air_time (air_time - 0.1)
+command gate	0.01	go2_env.py	c_stand_still norm < 0.01; foot terms norm > 0.01
+max foot height h	0.1 m	go2_env.py	DEFAULTS max_foot_height=0.1
+foot radius	0.022 m	go2_env.py	FOOT_R = 0.022
+contact threshold	0.023 m	go2_env.py; DECISIONS.md D4	CONTACT_Z = FOOT_R + 0.001; D4 (b)
+foot velocity finite difference over 20 ms		go2_env.py	foot_v_xy = (fp - foot_pos)/self.dt
+soft limit factor	95 %	go2_env.py	DEFAULTS soft_limit_factor=0.95; mid +- half*0.95
+knee range	-2.72 to -0.84 rad	go2_env.py comment; go2.xml	knee range -2.7227 -0.83776
+D9 stand score	1.309	DECISIONS.md	D9 H
+D9 trot score	1.162	DECISIONS.md	D9 W
+D9 command	(0.5, 0, 0) m/s	DECISIONS.md	D9 measurement
+energy and clearance scale factors	0.2 and 0.25	DECISIONS.md	D9 rule; A3 config -0.0002 = 0.2 x -0.001; -0.5 = 0.25 x -2.0
+trot vs stand with A3 weights	1.659 vs 1.326	DECISIONS.md	D9 Outcome
+0.1 m/s error earns	0.961	hand	exp(-0.01/0.25) = 0.96079; figure script known-answer check F
+gait-fixed flatness	within +-0.013 per step, 0.1 to 0.5 m/s	DECISIONS.md	D14 Problem
+A3 deadband and undershoot	about 0.15 m/s; about 4 %	DECISIONS.md	D14 Problem
+fine kernel below 1e-4 above	0.30 m/s	hand	exp(-e^2/0.01) < 1e-4 <=> e > sqrt(0.01 ln 1e4) = 0.3035
+fine weights	1.0 linear, 0.5 yaw	runs/C/config.json	scales tracking_lin_vel_fine 1.0, tracking_ang_vel_fine 0.5
+D14 rule commands	vx 0.1, 0.2, 0.3, 0.5, -0.3; vy 0.25	DECISIONS.md	D14 Selection rule
+D14 rule margin	0.02 per step	DECISIONS.md	D14 Selection rule
+sigma_f 0.02 margin at 0.5 m/s	+0.011	DECISIONS.md	D14 Outcome
+sigma_f 0.01 margins	+0.026 to +0.426	DECISIONS.md	D14 Outcome list +0.401/+0.233/+0.098/+0.026/+0.205/+0.426
+figure: curves coincide above	about 0.3 m/s	hand	exp(-0.09/0.01) = 1.2e-4
+figure: broad kernel drop below 0.15	less than 0.09	hand	1 - exp(-0.0225/0.25) = 0.086
+figure: C's sum drop below 0.15	about 1	hand	2 - (exp(-0.09) + exp(-2.25)) = 0.98
+DR off: compiled programs identical		REPORT.md step 4; smoke/smoke_step4_dr_d0hlo.py	D0 row PASS
+friction range	U(0.2, 1.2)	runs/B,B1,C,D/config.json	env.dr_friction [0.2, 1.2]
+nominal foot friction	0.8	go2.xml	foot class friction="0.8 0.02 0.01"
+module 16 sweep changes foot friction		REPORT.md step 4	'Why this design' paragraph
+mass range	U(-1, 2) kg	runs/B,B2/config.json	env.dr_mass [-1.0, 2.0]
+base mass	6.921 kg	go2.xml	base inertial mass="6.921" (line 65)
+kick	U(0, 1.5) m/s every U(1, 3) s	runs/B,B3,C,D/config.json; go2_env.py	env.dr_kick [1.5, 1.0, 3.0]; step() kick law
+A stopped at	103.2 M	runs/A ckpt names; DECISIONS.md D8	last ckpt_00103219200.pkl; D8 outcome 103.2 M
+A2 stopped at	91.8 M	runs/A2 ckpt names; DECISIONS.md D9	last ckpt_00091750400.pkl
+B1-B3 stopped at	114.7 M	runs/B1,B2,B3 ckpt names; DECISIONS.md D11	last ckpt_00114688000.pkl
+full runs final step	206.4 M	runs/A3, B, C, D	final checkpoint ckpt_00206438400 (check K3 for A3, C)
+num_evals per run	A 21, others 10, Cd 91	runs/*/config.json	args.num_evals
+mass DR dropped for C, reasons		DECISIONS.md D14; REPORT.md step 6	D14 'DR for C' bullet
+policy output	24 = 12 means + 12 scale params	brax distribution.py; train.py docstring	NormalTanhDistribution param_size = 2*event_size; check K4 last kernel 128x24
+std	softplus + 0.001	brax/training/distribution.py	create_dist: (softplus(scale) + min_std) * var_scale, min_std=0.001, var_scale=1
+tanh log-det identity	2(log 2 - u - softplus(-2u))	brax/training/distribution.py	TanhBijector.forward_log_det_jacobian
+log_prob check	relative error 5e-7 on 200 cases	site/figscripts/formulation.py	check K2a
+mode = tanh(mu)		brax/training/distribution.py	ParametricDistribution.mode; check K2b
+entropy estimate	Gaussian entropy + log-det at one sample	brax/training/distribution.py	ParametricDistribution.entropy
+ratio uses stored raw action		brax/training/agents/ppo/losses.py; networks.py	log_prob(policy_logits, raw_action) vs extras log_prob from make_policy at raw_actions
+deterministic_eval default false	false	brax/training/agents/ppo/train.py	signature line 229; train.py does not pass it
+PREREG evaluation deterministic, no noise		PREREG.md	Evaluation section
+policy layers	48-512-256-128-24	train.py NET; check K4	kernel shapes
+value layers	80/81/82-512-256-128-1	train.py NET; check K4	kernel shapes
+activation swish		brax ppo/networks.py	make_ppo_networks activation default linen.swish; train.py does not override
+init LeCun uniform		brax ppo/networks.py	policy_network_kernel_init_fn default lecun_uniform
+normaliser	Welford, no clip, std in [1e-6, 1e6]	brax ppo/train.py; acme/running_statistics.py	normalize_observations_mode 'welford'; normalize max_abs_value None; update std_min_value/std_max_value
+normaliser updated before SGD		brax ppo/train.py	training_step: running_statistics.update before sgd scan (non adaptive-KL)
+unroll T	20	train.py	PPO unroll_length=20
+gamma	0.97	train.py	PPO discounting=0.97
+lambda	0.95	brax ppo/train.py	gae_lambda default 0.95; not in train.py PPO
+GAE check K1	vs to 2e-7; advantage matches eq.10 to 2e-7; differs from GAE by up to 0.03	site/figscripts/formulation.py	checks K1a, K1b, K1c output (max_err 1.77e-7; err_vs_one_step 2.09e-7; err_vs_gae_sum 0.0296)
+brax advantage form	r + gamma vs_{t+1} - V	brax ppo/losses.py	compute_gae advantages line (verbatim excerpt)
+1/lambda and (1-lambda)/lambda	1.053 and 0.053	hand	1/0.95 = 1.0526; 0.05/0.95 = 0.0526
+advantage normalised per minibatch		brax ppo/losses.py	normalize_advantage default True; (adv - mean)/(std + 1e-8) inside compute_ppo_loss
+epsilon	0.3	brax ppo/train.py	clipping_epsilon default 0.3
+value coefficient	0.25 = 0.5 x 0.5	brax ppo/losses.py; train.py	v_loss = mean * 0.5 * vf_coefficient; vf_loss_coefficient default 0.5
+value loss not clipped		brax ppo/train.py	clipping_epsilon_value default None
+entropy cost	0.01	train.py	PPO entropy_cost=1e-2
+environments	8192	train.py; runs/*/config.json	args.num_envs 8192
+minibatches	32	train.py	PPO num_minibatches=32
+batch size	256	train.py	bs = num_envs // num_minibatches = 8192 // 32
+passes	4	train.py	num_updates_per_batch=4
+Adam betas eps	(0.9, 0.999), 1e-8	optax 0.2.9 _src/alias.py	adam signature defaults
+learning rate	3e-4 fixed	train.py; brax ppo/train.py	PPO learning_rate=3e-4; learning_rate_schedule default None
+gradient clipping	1.0	train.py	max_grad_norm=1.0
+reward scaling	1.0	train.py	reward_scaling=1.0
+action repeat	1	train.py	action_repeat=1
+resets per eval	10 (1 for Cd)	train.py; runs/Cd/config.json	num_resets_per_eval=10; Cd ppo override 1
+timesteps requested	200 000 000	runs/*/config.json	args.num_timesteps
+seed	0	runs/*/config.json	args.seed
+transitions per training step	163 840	brax ppo/train.py	env_step_per_training_step = 256*20*32*1
+Adam steps per training step	128	brax ppo/train.py	num_updates_per_batch 4 x num_minibatches 32
+transitions per minibatch	5120	hand	163840 / 32
+epoch formula	eq. 12	brax ppo/train.py	num_training_steps_per_epoch (lines 370-380)
+epoch table A	7, 140, 2.8 s, 11 468 800	site/figscripts/formulation.py	check K3 A
+epoch table A3/C	14, 280, 5.6 s, 22 937 600	site/figscripts/formulation.py	check K3 A3, C
+epoch table Cd	14, 280, 5.6 s, 2 293 760	site/figscripts/formulation.py; PREREG.md addendum 5	check K3 Cd
+full run counts	1260 training steps, 206 438 400 env steps, 161 280 Adam steps	hand; runs/A3 ckpt	9 x 10 x 14 = 1260; x 163840 = 206438400 (= final ckpt); x 128 = 161280
+Playground num_evals	10	DECISIONS.md	D8 finding
+D8 self-reported error		DECISIONS.md; REPORT.md	D8 'self-reported configuration error'
+discount time constant	33 steps (0.67 s)	hand	1/(1-0.97) = 33.3; x 0.02 = 0.67 s
+about one resample per window	about one	hand	280 / 250 = 1.12
+A2 did not walk		REPORT.md step 4; DECISIONS.md D9	A2 speed error 0.744 at 91.8 M
+Cd same algorithm		DECISIONS.md	D16 evidence
+Playground commit	f941964	go2_env.py docstring; REPORT.md	Sources P
+legged_gym commit	8fa29ac	go2_env.py docstring; REPORT.md	Sources R

@@ -1,0 +1,22 @@
+{
+ "step0": {
+  "max_abs_dparam": 0.0,
+  "rel_norm": 0.0,
+  "step_C": 0,
+  "step_Cd": 0
+ },
+ "22.9M": {
+  "max_abs_dparam": 0.18840277567505836,
+  "rel_norm": 0.40049075050883115,
+  "step_C": 22937600,
+  "step_Cd": 22937600
+ },
+ "final": {
+  "max_abs_dparam": 0.6547439694404602,
+  "rel_norm": 0.9666749234580906,
+  "step_C": 206438400,
+  "step_Cd": 206438400
+ },
+ "R1_pass": true,
+ "R2_pass": true
+}

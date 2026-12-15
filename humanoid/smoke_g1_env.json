@@ -1,0 +1,24 @@
+{
+ "H1": {
+  "xml": 33.341142,
+  "compiled": 33.341142000000005,
+  "pass_": true
+ },
+ "H2": {
+  "xml": 29,
+  "action_size": 29,
+  "pass_": true
+ },
+ "H4": {
+  "f32_of_f64_max_is_inf": true,
+  "pass_": true
+ },
+ "H3": {
+  "all_finite": true,
+  "inf_dist_contacts": 0,
+  "inf_dist_active": 0,
+  "pass_": true
+ },
+ "impl": "jax",
+ "all_pass": true
+}
