@@ -66,6 +66,18 @@ per second require, counted with ffmpeg.</p>
 
 <h2 id="timelapse">Time-lapse from the initial to the final policy</h2>
 
+<figure class="wide"><video src="media/dynamics/Cd_progression.mp4" poster="media/dynamics/Cd_progression.jpg" controls muted playsinline preload="metadata" aria-label="Evolution of a Locomotion Policy During Reinforcement Learning"></video>
+<figcaption><b>Evolution of a Locomotion Policy During Reinforcement Learning</b> (48 s). Twenty checkpoints of run Cd,
+from the random initial policy to the final one, each replayed in CPU MuJoCo under one condition: the same start, a forward
+command of 0.5 m/s and a lateral push of −30 N s at 2.0 s, shown from 1.6 to 4.0 s in real time with the same camera. The
+checkpoints follow a fixed rule: every second one to 4, every one from 5 to 12, then 15, 20, 30, 45, 60, 75 and 90, plus
+every later checkpoint that falls in this test (31) and the one after 12 with the largest training-evaluation tracking error
+(13). Checkpoints 0 to 5 fall after the push, 6 onwards recover, steps appear at 9 and a trot at 10 (gait labels from the battery course), and checkpoint 31
+falls again at 2.52 s. Overlays: PPO iteration, environment steps, and the training evaluation's episodic return and
+tracking error at that checkpoint, also marked on the learning curve. Fall or no fall in every one of the 91 rollouts
+matches the battery's stored result at −30 N s (<code>dynamics/progression_video.py</code>, smoke checks P1 to P4).</figcaption></figure>
+
+
 <figure class="wide"><video src="media/dynamics/Cd_timelapse.mp4" controls muted loop playsinline preload="metadata"></video>
 <figcaption>Every checkpoint of run Cd in training order, on the battery course from t = 3 s, where the command is vx 0.5 m/s,
 in real time: 1.2 s per checkpoint for k 0 to 30 and 0.4 s for k 31 to 90 (61.2 s in all). Right: the training evaluation

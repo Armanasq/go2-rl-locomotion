@@ -59,3 +59,8 @@ CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2
 | G1 evaluation smoke (addendum 7): E1 FAIL, E2 and E3 PASS (D23) | 15:55:42 → 16:20:01 | 0.405 | 9.19 | shared GPU1 with the D17 queue |
 | G1 E1 diagnosis (diag_reset_obs.py, diag_reset_qacc.py), CPU only | 16:02 → 16:21 | 0 | 9.19 | no GPU |
 | NH_s0 (D17: NH, seed 0) + export check + 3 traces | 16:15:16 → 16:53:17 | 0.634 | 9.82 | finished 200 M |
+| C_s2 (D17: C, seed 2) + export check + 3 traces | 16:53:17 → 17:34:03 | 0.679 | | finished 200 M |
+| Progression video smoke (EGL rendering, GPU1), two attempts | 18:01:20 → 18:02:22 | 0.02 | | rendering, timed |
+| Progression video smoke 3 (EGL rendering, GPU1) | 18:02:54 → 18:03:16 | 0.01 | | rendering, timed |
+| Progression video, full (EGL rendering, GPU1; 91 CPU rollouts, 20 rendered) | 18:03:37 → 18:05:28 | 0.031 | | rendering, timed |
+| N_s1 (D17: N, seed 1) + export check + 3 traces | 17:34:03 → 18:07:11 | 0.552 | | finished 200 M |

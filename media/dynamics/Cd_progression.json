@@ -1,0 +1,216 @@
+{
+ "run": "Cd",
+ "title": "Evolution of a Locomotion Policy During Reinforcement Learning",
+ "test": {
+  "cmd": [
+   0.5,
+   0.0,
+   0.0
+  ],
+  "push_Ns": -30.0,
+  "t_push": 2.0,
+  "window_s": [
+   1.6,
+   4.0
+  ]
+ },
+ "P2_mismatch": [],
+ "checkpoints": [
+  {
+   "k": 0,
+   "step": 0,
+   "iteration": 0,
+   "episodic_return": 6.601669788360596,
+   "tracking_error": 0.8099861063119097,
+   "fell_t": 2.239999999999975,
+   "npz_sha256": "3056359a74b956c9710a9fc1a5250abb610d2649cb5d5669f087dbc812925747"
+  },
+  {
+   "k": 2,
+   "step": 4587520,
+   "iteration": 28,
+   "episodic_return": 13.492059707641602,
+   "tracking_error": 0.8405668070328743,
+   "fell_t": 2.219999999999977,
+   "npz_sha256": "f93f42d456afee284ee304039cb7c816f3af698c030cf5cd848e7cfa40863fce"
+  },
+  {
+   "k": 4,
+   "step": 9175040,
+   "iteration": 56,
+   "episodic_return": 18.344438552856445,
+   "tracking_error": 0.7889461052446158,
+   "fell_t": 2.2799999999999705,
+   "npz_sha256": "eb4d716ce1385b9bbfbddb9d5109de2ce59849a824978bacec08c256c9afb341"
+  },
+  {
+   "k": 5,
+   "step": 11468800,
+   "iteration": 70,
+   "episodic_return": 20.14584732055664,
+   "tracking_error": 0.7657529351625151,
+   "fell_t": 2.319999999999966,
+   "npz_sha256": "a3705d4aba2b12c4d38fcf06472669716ab967d7a588572e39deae5646cf0948"
+  },
+  {
+   "k": 6,
+   "step": 13762560,
+   "iteration": 84,
+   "episodic_return": 20.831892013549805,
+   "tracking_error": 0.7910066435616832,
+   "fell_t": null,
+   "npz_sha256": "4e5d4070fbb433189693d107870a5f6bb63caa8910fa279b27e8e3527892d546"
+  },
+  {
+   "k": 7,
+   "step": 16056320,
+   "iteration": 98,
+   "episodic_return": 22.957979202270508,
+   "tracking_error": 0.7754856229052562,
+   "fell_t": null,
+   "npz_sha256": "a1e0a19dbb38709b2c10888e66f431d4f49483a089a7d8fb330166962c7fc566"
+  },
+  {
+   "k": 8,
+   "step": 18350080,
+   "iteration": 112,
+   "episodic_return": 25.149518966674805,
+   "tracking_error": 0.6923979857138259,
+   "fell_t": null,
+   "npz_sha256": "4734f55b911f0b1e6d9b70f9404add42064741115c8e3cc895bcad6ceaba65ab"
+  },
+  {
+   "k": 9,
+   "step": 20643840,
+   "iteration": 126,
+   "episodic_return": 25.52520751953125,
+   "tracking_error": 0.7170221396652008,
+   "fell_t": null,
+   "npz_sha256": "9d58c46ab274e7d03bfdff9fc11bf6d5f355e1e689cbd0a66c4944b54c6d3779"
+  },
+  {
+   "k": 10,
+   "step": 22937600,
+   "iteration": 140,
+   "episodic_return": 28.040143966674805,
+   "tracking_error": 0.6253016726111155,
+   "fell_t": null,
+   "npz_sha256": "22027f85f95f64181024d15d2854f4c7187fa99b91ce8e8f7533d40065fdfb8b"
+  },
+  {
+   "k": 11,
+   "step": 25231360,
+   "iteration": 154,
+   "episodic_return": 30.287940979003906,
+   "tracking_error": 0.5429199476292442,
+   "fell_t": null,
+   "npz_sha256": "cf30f3a01dac724776c8588de3b592b98fbbfd4dd6bf7a18ee0b86009a166846"
+  },
+  {
+   "k": 12,
+   "step": 27525120,
+   "iteration": 168,
+   "episodic_return": 31.03107452392578,
+   "tracking_error": 0.5073519512813203,
+   "fell_t": null,
+   "npz_sha256": "2a942df92a523aebbf8e1020e96e4f5349f06f5b2e806f74bd416bc003876183"
+  },
+  {
+   "k": 13,
+   "step": 29818880,
+   "iteration": 182,
+   "episodic_return": 32.99012756347656,
+   "tracking_error": 0.4563727366100109,
+   "fell_t": null,
+   "npz_sha256": "a115730324c9444417dc706720b9f0f3eaa25e7532c720f9332b936b43fe6388"
+  },
+  {
+   "k": 15,
+   "step": 34406400,
+   "iteration": 210,
+   "episodic_return": 38.22409439086914,
+   "tracking_error": 0.2404269301650307,
+   "fell_t": null,
+   "npz_sha256": "7e896ef03ba3b857d01e6cfc5b3310928f232ad6d2d58c6ff50e5e4c2597d22d"
+  },
+  {
+   "k": 20,
+   "step": 45875200,
+   "iteration": 280,
+   "episodic_return": 41.853675842285156,
+   "tracking_error": 0.1460178157350103,
+   "fell_t": null,
+   "npz_sha256": "00a366aea0bd8f336dc3006cb478c68a5a384ec339f540f78a67ab8a5e5dc85b"
+  },
+  {
+   "k": 30,
+   "step": 68812800,
+   "iteration": 420,
+   "episodic_return": 44.19398498535156,
+   "tracking_error": 0.12308062300011852,
+   "fell_t": null,
+   "npz_sha256": "02a0c8bd4dd1d067e449a1b16d939b1d5887b5ce645aa78bf55f907cc49d5802"
+  },
+  {
+   "k": 31,
+   "step": 71106560,
+   "iteration": 434,
+   "episodic_return": 43.54304504394531,
+   "tracking_error": 0.12211727082148094,
+   "fell_t": 2.519999999999944,
+   "npz_sha256": "96e06a71656325d70b1a86cd1401d252f18a10aefce39cb0d804c579f46b1070"
+  },
+  {
+   "k": 45,
+   "step": 103219200,
+   "iteration": 630,
+   "episodic_return": 44.33319091796875,
+   "tracking_error": 0.12646210676893468,
+   "fell_t": null,
+   "npz_sha256": "eab051d5a1975eeaf46e05f1d0b860846f7adf1b7e5b0a510b6033d4cb9580f1"
+  },
+  {
+   "k": 60,
+   "step": 137625600,
+   "iteration": 840,
+   "episodic_return": 45.13150405883789,
+   "tracking_error": 0.12415937025622266,
+   "fell_t": null,
+   "npz_sha256": "8715b32bfb90688fb7d7827886f2195c517f69a57e7e9b5af0af039baa80351a"
+  },
+  {
+   "k": 75,
+   "step": 172032000,
+   "iteration": 1050,
+   "episodic_return": 44.96710968017578,
+   "tracking_error": 0.11629271378353487,
+   "fell_t": null,
+   "npz_sha256": "2c2fd72036e448231710cf310f436e86c70655b79e83b47a4cdeb188fd8f338c"
+  },
+  {
+   "k": 90,
+   "step": 206438400,
+   "iteration": 1260,
+   "episodic_return": 45.8393669128418,
+   "tracking_error": 0.1146947902372084,
+   "fell_t": null,
+   "npz_sha256": "25ee580db61b4d03b233627ad77e020d3cf75d3ab24e4c947383d7b54416676d"
+  }
+ ],
+ "mp4": "media/dynamics/Cd_progression.mp4",
+ "frames": 1440,
+ "frames_decoded": 1440,
+ "seconds": 48.0,
+ "size": [
+  720,
+  1280
+ ],
+ "mb": 24.89,
+ "checks": {
+  "P1": true,
+  "P3": true,
+  "P2": true,
+  "P4": true
+ },
+ "pass_": true
+}

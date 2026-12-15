@@ -1,0 +1,72 @@
+{
+ "run": "Cd",
+ "title": "Evolution of a Locomotion Policy During Reinforcement Learning",
+ "test": {
+  "cmd": [
+   0.5,
+   0.0,
+   0.0
+  ],
+  "push_Ns": -30.0,
+  "t_push": 2.0,
+  "window_s": [
+   1.6,
+   4.0
+  ]
+ },
+ "P2_mismatch": [],
+ "checkpoints": [
+  {
+   "k": 0,
+   "step": 0,
+   "iteration": 0,
+   "episodic_return": 6.601669788360596,
+   "tracking_error": 0.8099861063119097,
+   "fell_t": 2.239999999999975,
+   "npz_sha256": "3056359a74b956c9710a9fc1a5250abb610d2649cb5d5669f087dbc812925747"
+  },
+  {
+   "k": 10,
+   "step": 22937600,
+   "iteration": 140,
+   "episodic_return": 28.040143966674805,
+   "tracking_error": 0.6253016726111155,
+   "fell_t": null,
+   "npz_sha256": "22027f85f95f64181024d15d2854f4c7187fa99b91ce8e8f7533d40065fdfb8b"
+  },
+  {
+   "k": 32,
+   "step": 73400320,
+   "iteration": 448,
+   "episodic_return": 43.9205322265625,
+   "tracking_error": 0.12947571480212336,
+   "fell_t": null,
+   "npz_sha256": "94fd3b2c43aae8faf54359386212e4040f7445f7178163e2dd98da9f2181015e"
+  },
+  {
+   "k": 90,
+   "step": 206438400,
+   "iteration": 1260,
+   "episodic_return": 45.8393669128418,
+   "tracking_error": 0.1146947902372084,
+   "fell_t": null,
+   "npz_sha256": "25ee580db61b4d03b233627ad77e020d3cf75d3ab24e4c947383d7b54416676d"
+  }
+ ],
+ "mp4": "media/dynamics/Cd_progression_smoke.mp4",
+ "frames": 384,
+ "frames_decoded": 384,
+ "seconds": 12.8,
+ "size": [
+  720,
+  1280
+ ],
+ "mb": 5.41,
+ "checks": {
+  "P1": true,
+  "P3": true,
+  "P2": true,
+  "P4": true
+ },
+ "pass_": true
+}

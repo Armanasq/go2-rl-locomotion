@@ -11,6 +11,12 @@ before the run (PREREG.md) and every decision recorded with its evidence (DECISI
 **Website:** <https://armanasq.github.io/go2-rl-locomotion/> has the figures and videos, a learning-dynamics page with a
 91-checkpoint explorer, the failure analysis, and the reproduction steps. It is built from `site/` by `site/build.py`.
 
+**Video:** [Evolution of a Locomotion Policy During Reinforcement Learning](media/dynamics/Cd_progression.mp4) (48 s): 20
+checkpoints of one training run, from random weights to the final policy, replayed in CPU MuJoCo under one condition
+(forward 0.5 m/s, lateral push −30 N s at 2 s), next to the learning curve; falls and the regression at checkpoint 31 are
+kept. Rebuild with `MUJOCO_GL=egl .venv-rl/bin/python -W error dynamics/progression_video.py` (`--smoke` for the 4-checkpoint
+check).
+
 This project builds on [go2-nav-sim](https://github.com/Armanasq/go2-nav-sim) (Go2 model loader, the pinned MuJoCo Menagerie
 Go2 model, module 09's model-based trot and module 16's evaluation harness). It does not copy that code:
 `scripts/setup.sh` checks it out at a pinned commit into `third_party/`. Inside go2-nav-sim's curriculum this work is

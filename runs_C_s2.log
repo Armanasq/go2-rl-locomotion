@@ -61,3 +61,11 @@ W1215 17:00:31.861504 1439426 dynamic_slice_fusion_rewriter_v2.cc:190] DynamicSl
 [17:00:48Z] step  22,937,600 ( 11.5%) wall    7.4 min ETA   57.0 min | eval reward    26.95 len  965.6 | sps    886828 std 0.270 v_loss 0.0008
 [17:05:04Z] step  45,875,200 ( 22.9%) wall   11.7 min ETA   39.2 min | eval reward    42.20 len  978.1 | sps    934089 std 0.328 v_loss 0.0016
 [17:09:17Z] step  68,812,800 ( 34.4%) wall   15.9 min ETA   30.3 min | eval reward    44.16 len  997.3 | sps    954479 std 0.355 v_loss 0.0015
+[17:13:27Z] step  91,750,400 ( 45.9%) wall   20.0 min ETA   23.7 min | eval reward    44.26 len  994.9 | sps    961380 std 0.357 v_loss 0.0014
+[17:17:36Z] step 114,688,000 ( 57.3%) wall   24.2 min ETA   18.0 min | eval reward    44.80 len  987.5 | sps    967722 std 0.358 v_loss 0.0014
+[17:21:45Z] step 137,625,600 ( 68.8%) wall   28.3 min ETA   12.8 min | eval reward    44.77 len  982.0 | sps    966149 std 0.363 v_loss 0.0014
+[17:25:46Z] step 160,563,200 ( 80.3%) wall   32.4 min ETA    7.9 min | eval reward    46.41 len 1000.0 | sps   1088998 std 0.359 v_loss 0.0014
+[17:28:33Z] step 183,500,800 ( 91.8%) wall   35.1 min ETA    3.2 min | eval reward    45.51 len  997.7 | sps   1567083 std 0.367 v_loss 0.0014
+[17:32:01Z] step 206,438,400 (103.2%) wall   38.6 min ETA   -1.2 min | eval reward    45.14 len  994.1 | sps   1115010 std 0.366 v_loss 0.0014
+done in 38.6 min
+EXIT 0
