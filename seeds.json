@@ -1,0 +1,416 @@
+{
+ "known_answer": {
+  "C_deadband_pass": false,
+  "failing_axes": [
+   "E3"
+  ],
+  "failing_abs_wz": [
+   0.2,
+   0.4
+  ],
+  "pass_": true
+ },
+ "runs": {
+  "C": {
+   "P1_P4": true,
+   "P2": 0.011955225858621589,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E3",
+     -0.4,
+     -0.309
+    ],
+    [
+     "E3",
+     -0.2,
+     -0.069
+    ],
+    [
+     "E3",
+     0.2,
+     0.078
+    ],
+    [
+     "E3",
+     0.4,
+     0.27
+    ]
+   ],
+   "push": 40.0,
+   "terrain": 0.9692307692307692,
+   "battery": "runs/C/battery/ckpt_00206438400/summary.json"
+  },
+  "C_s1": {
+   "P1_P4": true,
+   "P2": 0.012945958891723341,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E3",
+     -0.4,
+     -0.294
+    ],
+    [
+     "E3",
+     -0.2,
+     -0.079
+    ],
+    [
+     "E3",
+     0.2,
+     0.078
+    ],
+    [
+     "E3",
+     0.4,
+     0.28
+    ]
+   ],
+   "push": 30.0,
+   "terrain": 0.9384615384615385,
+   "battery": "runs/C_s1/battery/final/summary.json"
+  },
+  "C_s2": {
+   "P1_P4": true,
+   "P2": 0.011888742082813125,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E3",
+     -0.2,
+     -0.086
+    ],
+    [
+     "E3",
+     0.2,
+     0.108
+    ],
+    [
+     "E3",
+     0.4,
+     0.31
+    ]
+   ],
+   "push": 30.0,
+   "terrain": 0.8153846153846154,
+   "battery": "runs/C_s2/battery/final/summary.json"
+  },
+  "N_s0": {
+   "P1_P4": true,
+   "P2": 0.01743730523473576,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E2",
+     0.1,
+     -0.0
+    ],
+    [
+     "E3",
+     -0.4,
+     -0.249
+    ],
+    [
+     "E3",
+     -0.2,
+     -0.046
+    ],
+    [
+     "E3",
+     0.2,
+     0.079
+    ],
+    [
+     "E3",
+     0.4,
+     0.279
+    ]
+   ],
+   "push": 30.0,
+   "terrain": 0.9846153846153847,
+   "battery": "runs/N_s0/battery/final/summary.json"
+  },
+  "N_s1": {
+   "P1_P4": true,
+   "P2": 0.013826534917862402,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E1",
+     -0.1,
+     0.002
+    ],
+    [
+     "E1",
+     0.1,
+     0.001
+    ],
+    [
+     "E1",
+     0.2,
+     0.132
+    ],
+    [
+     "E2",
+     0.1,
+     0.042
+    ],
+    [
+     "E3",
+     -0.4,
+     -0.218
+    ],
+    [
+     "E3",
+     -0.2,
+     -0.05
+    ],
+    [
+     "E3",
+     0.2,
+     0.081
+    ]
+   ],
+   "push": 30.0,
+   "terrain": 1.0,
+   "battery": "runs/N_s1/battery/final/summary.json"
+  },
+  "N_s2": {
+   "P1_P4": true,
+   "P2": 0.023472049102466478,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E1",
+     -0.2,
+     -0.137
+    ],
+    [
+     "E3",
+     -0.4,
+     -0.307
+    ],
+    [
+     "E3",
+     -0.2,
+     -0.106
+    ],
+    [
+     "E3",
+     0.2,
+     0.077
+    ],
+    [
+     "E3",
+     0.4,
+     0.28
+    ]
+   ],
+   "push": 30.0,
+   "terrain": 1.0,
+   "battery": "runs/N_s2/battery/final/summary.json"
+  },
+  "NH_s0": {
+   "P1_P4": true,
+   "P2": 0.016499505417745745,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E3",
+     -0.4,
+     -0.32
+    ],
+    [
+     "E3",
+     -0.2,
+     -0.105
+    ],
+    [
+     "E3",
+     0.2,
+     0.147
+    ]
+   ],
+   "push": 30.0,
+   "terrain": 1.0,
+   "battery": "runs/NH_s0/battery/final/summary.json"
+  },
+  "NH_s1": {
+   "P1_P4": true,
+   "P2": 0.014320818669027577,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E3",
+     -0.4,
+     -0.312
+    ],
+    [
+     "E3",
+     -0.2,
+     -0.113
+    ]
+   ],
+   "push": 30.0,
+   "terrain": 0.9692307692307692,
+   "battery": "runs/NH_s1/battery/final/summary.json"
+  },
+  "NH_s2": {
+   "P1_P4": true,
+   "P2": 0.012995267279715048,
+   "deadband_pass": false,
+   "deadband_fail": [
+    [
+     "E3",
+     -0.2,
+     -0.118
+    ],
+    [
+     "E3",
+     0.2,
+     0.138
+    ]
+   ],
+   "push": 30.0,
+   "terrain": 0.9538461538461539,
+   "battery": "runs/NH_s2/battery/final/summary.json"
+  }
+ },
+ "groups": {
+  "C": {
+   "P2": {
+    "values": [
+     0.012,
+     0.0129,
+     0.0119
+    ],
+    "mean": 0.0123,
+    "sd": 0.0006,
+    "range": [
+     0.0119,
+     0.0129
+    ]
+   },
+   "push": {
+    "values": [
+     40.0,
+     30.0,
+     30.0
+    ],
+    "mean": 33.3333,
+    "sd": 5.7735,
+    "range": [
+     30.0,
+     40.0
+    ]
+   },
+   "terrain": {
+    "values": [
+     0.9692,
+     0.9385,
+     0.8154
+    ],
+    "mean": 0.9077,
+    "sd": 0.0814,
+    "range": [
+     0.8154,
+     0.9692
+    ]
+   },
+   "seed_robust": true
+  },
+  "N": {
+   "P2": {
+    "values": [
+     0.0174,
+     0.0138,
+     0.0235
+    ],
+    "mean": 0.0182,
+    "sd": 0.0049,
+    "range": [
+     0.0138,
+     0.0235
+    ]
+   },
+   "push": {
+    "values": [
+     30.0,
+     30.0,
+     30.0
+    ],
+    "mean": 30.0,
+    "sd": 0.0,
+    "range": [
+     30.0,
+     30.0
+    ]
+   },
+   "terrain": {
+    "values": [
+     0.9846,
+     1.0,
+     1.0
+    ],
+    "mean": 0.9949,
+    "sd": 0.0089,
+    "range": [
+     0.9846,
+     1.0
+    ]
+   },
+   "seed_robust": true
+  },
+  "NH": {
+   "P2": {
+    "values": [
+     0.0165,
+     0.0143,
+     0.013
+    ],
+    "mean": 0.0146,
+    "sd": 0.0018,
+    "range": [
+     0.013,
+     0.0165
+    ]
+   },
+   "push": {
+    "values": [
+     30.0,
+     30.0,
+     30.0
+    ],
+    "mean": 30.0,
+    "sd": 0.0,
+    "range": [
+     30.0,
+     30.0
+    ]
+   },
+   "terrain": {
+    "values": [
+     1.0,
+     0.9692,
+     0.9538
+    ],
+    "mean": 0.9744,
+    "sd": 0.0235,
+    "range": [
+     0.9538,
+     1.0
+    ]
+   },
+   "seed_robust": true
+  }
+ },
+ "H1_N_minus_C": {
+  "effect": 0.0059,
+  "ranges_overlap": false
+ },
+ "H2_NH_minus_N": {
+  "effect": -0.0036,
+  "ranges_overlap": true
+ }
+}

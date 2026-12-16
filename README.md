@@ -221,7 +221,7 @@ XLA_PYTHON_CLIENT_PREALLOCATE=false .venv-rl/bin/python smoke/smoke_sim2sim_trac
   × 3 s), 10 random command profiles of 6 s, and lateral pushes while walking at 0.5 m/s.
 - Load average during evaluation is recorded in `results.json`.
 
-Extensions after the main study (DECISIONS D16 to D22; status on 15 Dec):
+Extensions after the main study (DECISIONS D16 to D25; status on 16 Dec):
 
 | Run | What it tests | Status |
 |---|---|---|
@@ -229,7 +229,46 @@ Extensions after the main study (DECISIONS D16 to D22; status on 15 Dec):
 | C_s1, C_s2 | seeds 1 and 2 of C | done; P1 to P4 PASS, 0.0129 and 0.0119 m/s |
 | N_s0 to N_s2 | C without the base linear velocity in the policy observation | N_s0, N_s1, N_s2 done: P1 to P4 PASS, 0.0174, 0.0138 and 0.0235 m/s |
 | NH_s0 to NH_s2 | as N, with the last 15 observations stacked | NH_s0, NH_s1, NH_s2 done: P1 to P4 PASS, 0.0165, 0.0143 and 0.0130 m/s |
-| G1 | Playground's Unitree G1 joystick task, with this study's CPU evaluation | training smoke done; evaluation smoke E1 FAIL on the critic-only accelerometer at reset, cause found by test and waived by Arman (D23); done (200 M steps in 97.8 min, rerun on a free GPU1 after D25): G1-P1 to P4 PASS. MJX 0/10 falls, mean speed error 0.120 m/s (limit 0.15; standing still 0.346); CPU MuJoCo 0/10 falls, 0.125 m/s; pelvis MJX against CPU 3.4 mm at 0.5 s (limit 5). Turning is weak: mean yaw-rate error 0.205 rad/s, worse than standing still (0.15) |
+| G1 | Playground's Unitree G1 joystick task, with this study's CPU evaluation | done; G1-P1 to P4 PASS, weak turning (below) |
+
+### Seeds and the hidden base velocity (PREREG addendum 6; `analyse_seeds.py`, `seeds.json`)
+
+All nine runs pass P1 to P4, so C is seed-robust by the registered definition. P2 is the mean speed error on the 10 fixed
+commands; push is the largest lateral impulse survived in both directions (N s); terrain is the fraction of the 65 terrain
+rollouts survived.
+
+| Group | P2 per seed (m/s) | P2 mean ± sd | Push per seed | Terrain per seed |
+|---|---|---|---|---|
+| C, base velocity observed | 0.0120, 0.0129, 0.0119 | 0.0123 ± 0.0006 | 40, 30, 30 | 0.97, 0.94, 0.82 |
+| N, no base velocity | 0.0174, 0.0138, 0.0235 | 0.0182 ± 0.0049 | 30, 30, 30 | 0.98, 1.00, 1.00 |
+| NH, no base velocity, 15 frames of history | 0.0165, 0.0143, 0.0130 | 0.0146 ± 0.0018 | 30, 30, 30 | 1.00, 0.97, 0.95 |
+
+- H1: removing base velocity raises P2 by 0.0059 m/s, and the seed ranges of C and N do not overlap
+- H2: history lowers P2 by 0.0036 m/s against N, but the ranges of N and NH overlap
+- No significance test is claimed with three seeds per group
+
+The deadband criterion (addendum 3) fails for all nine runs, because turning in place at 0.2 rad/s stays below the
+band in every run. The hidden velocity adds a second failure that P2 does not show. All three N seeds miss a slow
+translation command: N_s0 does not move at a lateral 0.1 m/s, N_s1 does not move at ±0.1 m/s forward, reaches 0.13 at
+0.2 and 0.04 at a lateral 0.1, and N_s2 reaches −0.14 at −0.2. No NH seed and no C seed fails a translation command. With history, the policy tracks
+slow translation again, which supports the reading that the N policies cannot sense low body speed from one frame of
+proprioception. This is an observation on three seeds, not a tested mechanism.
+
+### Humanoid: Playground's G1 (PREREG addendum 7; `humanoid/runs/G1/evaluate.json`)
+
+Playground's G1JoystickFlatTerrain task as published, seed 0, 200 M steps in 97.8 min on one RTX 5070. Ten fixed commands
+of 10 s, scored over 2 to 10 s, in MJX and in CPU MuJoCo:
+
+| Check | Measured | Acceptance |
+|---|---|---|
+| G1-P1, falls in MJX | 0 of 10 | 0 |
+| G1-P2, MJX mean speed error | 0.120 m/s | ≤ 0.15 (standing still: 0.346) |
+| G1-P3, falls in CPU MuJoCo | 0 of 10 (0.125 m/s) | ≤ 1 |
+| G1-P4, pelvis MJX against CPU at 0.5 s | 3.4 mm | ≤ 5 mm |
+
+The G1 passes on a drift floor: on the zero command it still moves at about 0.11 m/s. It turns poorly. The mean yaw-rate
+error is 0.205 rad/s, worse than standing still (0.15), and on ±0.5 rad/s turns the error is 0.40 to 0.42 rad/s. G1nv,
+the variant without pelvis velocity, was not run (D21), so the humanoid gives no answer to H4.
 
 ## Validation
 

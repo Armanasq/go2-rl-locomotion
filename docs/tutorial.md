@@ -132,6 +132,32 @@ Each randomisation buys robustness on its own axis, and the cost lands on tracki
 measurable: even the policy trained without it carries an extra 4 kg without falling. Randomise against a test the nominal
 policy fails, not by habit.
 
+## Is it the seed? Three seeds, and a hidden velocity
+
+One run per configuration cannot separate a method from a lucky seed. Before any of these runs started, the PREREG fixed
+three seeds for C and two variants (addendum 6). N removes the base linear velocity from the policy's observation, which
+a real Go2 does not measure directly. NH removes it too but gives the policy its last 15 observations, 0.3 s of
+proprioception.
+
+All nine runs pass P1 to P4. Mean speed error over the three seeds is 0.0123 m/s for C, 0.0182 for N and 0.0146 for NH.
+C's three values lie between 0.0119 and 0.0129, and N's between 0.0138 and 0.0235, so removing the velocity costs
+accuracy and widens the spread between seeds. History recovers part of that, but N's and NH's ranges overlap, and three
+seeds do not support a firmer statement.
+
+The fixed commands hide where the N policies fail. Every N seed ignores some slow translation command of 0.1 or 0.2 m/s:
+asked to walk sideways at 0.1 m/s, N_s0 stands still. No C or NH seed does this. A single frame of joint angles and
+an IMU says little about slow body speed, and 15 frames apparently say enough. Turning in place at 0.2 rad/s fails in
+all nine runs, so the yaw deadband from run C is a property of the setup, not of one seed.
+
+## A humanoid with the same discipline
+
+The same checks transfer to MuJoCo Playground's Unitree G1 task, trained as published for 200 M steps (98 min). The
+evaluation runs the policy in MJX and in CPU MuJoCo on ten fixed commands. It never falls in either, its mean speed
+error is 0.120 m/s against 0.346 for standing still, and the pelvis paths of the two simulators agree to 3.4 mm after
+0.5 s. Those numbers pass the preregistered thresholds, but the policy is not precise. It drifts at about 0.11 m/s when
+told to stand, and its yaw-rate error on a commanded 0.5 rad/s turn is 0.40, so it turns at about a fifth of the command if it turns the right way. A pass on a threshold states what was tested,
+and here the yaw rate was reported without one.
+
 ## Pitfalls and checks
 
 - **Read the batch semantics of every buffer.** Warp's `naconmax` is a budget for the whole batch, not per environment. Sized

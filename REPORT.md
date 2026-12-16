@@ -864,3 +864,12 @@ floor, not on precise tracking. The critic-only reset observation differs by 0.5
 so H4 has no data. One seed only. The evaluation log has 42 `overflow encountered in cast` lines, all from the MJX
 box-box collision path described above.
 
+**Addendum 6 result (seeds and observation variants; `analyse_seeds.py`, `seeds.json`, `runs/*/extend.json`).** All nine
+runs pass P1 to P4, so C is seed-robust as registered. P2 mean ± sd over three seeds: C 0.0123 ± 0.0006, N 0.0182 ±
+0.0049, NH 0.0146 ± 0.0018 m/s. H1: +0.0059 m/s, the C and N ranges do not overlap. H2: −0.0036 m/s, the N and NH ranges
+overlap. Push threshold 30 N s in eight runs, 40 in C. Terrain survival 0.82 to 1.00. The deadband criterion C-D fails in
+all nine runs on turning in place at 0.2 rad/s. The N seeds also miss slow translation commands (N_s0 lateral 0.1, N_s1
+forward ±0.1 and 0.2 and lateral 0.1, N_s2 forward −0.2); no C or NH seed does. P2 on the fixed commands does not show
+this. The deadband check was not run on the seed runs when they finished; it was run on 16 Dec, after the results above
+were known, with the registered criterion and the known answer on run C (REPORT's C-D verdict reproduced exactly).
+
