@@ -845,3 +845,22 @@ episodes, so this does not affect training.
 | Turning, backward, lateral (extensions) | done (steps 7 to 9). Forward −1.0 to 1.5 m/s and lateral ±0.8 m/s tracked from C on. **Slow turning in place at ±0.2 rad/s is not fixed** (C-D and D-D FAIL). |
 | Terrain | **not done**: no budget (5.08 of 5.3 GPU-h used) |
 | Best policies | C (registered commands: 0.0120 m/s, below module 09 and DAgger) and D (slow turns, pushes up to 50 N s) |
+
+**G1 result (PREREG addendum 7; `humanoid/runs/G1/evaluate.json`, `humanoid/runs_G1_eval.log`).** G1 trained for 200 M
+steps in 97.8 min, alone on GPU1 (D25). Ten fixed commands, 10 s each, scored over 2 to 10 s:
+
+| Check | Measured | Acceptance |
+|---|---|---|
+| G1-P1, falls in MJX | 0 of 10 | 0 |
+| G1-P2, MJX mean speed error | 0.120 m/s | ≤ 0.15 m/s (standing still: 0.346, checked by hand) |
+| G1-P3, falls in CPU MuJoCo | 0 of 10 (mean speed error 0.125 m/s) | ≤ 1 |
+| G1-P4, pelvis MJX against CPU at 0.5 s | 3.39 mm | ≤ 5 mm |
+| Reset observation, CPU against MJX (policy input) | 3.0e-8 | ≤ 1e-5 |
+
+Weaknesses. The policy turns poorly. Mean yaw-rate error is 0.205 rad/s in MJX and 0.213 in CPU, worse than a robot that
+stands still (0.15). On the pure turn commands ±0.5 rad/s the error is 0.40 and 0.42 rad/s, so the G1 turns at about 0.1 rad/s,
+a fifth of the commanded rate, if it turns in the commanded direction (the log does not record the sign). Speed error is about 0.1 m/s even on the zero command (0.110 MJX), so P2 passes on a drift
+floor, not on precise tracking. The critic-only reset observation differs by 0.589 (waived, D23). G1nv was not run (D21),
+so H4 has no data. One seed only. The evaluation log has 42 `overflow encountered in cast` lines, all from the MJX
+box-box collision path described above.
+

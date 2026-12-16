@@ -229,7 +229,7 @@ Extensions after the main study (DECISIONS D16 to D22; status on 15 Dec):
 | C_s1, C_s2 | seeds 1 and 2 of C | done; P1 to P4 PASS, 0.0129 and 0.0119 m/s |
 | N_s0 to N_s2 | C without the base linear velocity in the policy observation | N_s0, N_s1, N_s2 done: P1 to P4 PASS, 0.0174, 0.0138 and 0.0235 m/s |
 | NH_s0 to NH_s2 | as N, with the last 15 observations stacked | NH_s0, NH_s1, NH_s2 done: P1 to P4 PASS, 0.0165, 0.0143 and 0.0130 m/s |
-| G1 | Playground's Unitree G1 joystick task, with this study's CPU evaluation | training smoke done; evaluation smoke E1 FAIL on the critic-only accelerometer at reset, cause found by test and waived by Arman (D23); a first training run on a GPU1 shared with another project's job (D24) projected past the 6.0 h cap and was stopped at 10.6 M steps; it reruns when GPU1 is free (D25) |
+| G1 | Playground's Unitree G1 joystick task, with this study's CPU evaluation | training smoke done; evaluation smoke E1 FAIL on the critic-only accelerometer at reset, cause found by test and waived by Arman (D23); done (200 M steps in 97.8 min, rerun on a free GPU1 after D25): G1-P1 to P4 PASS. MJX 0/10 falls, mean speed error 0.120 m/s (limit 0.15; standing still 0.346); CPU MuJoCo 0/10 falls, 0.125 m/s; pelvis MJX against CPU 3.4 mm at 0.5 s (limit 5). Turning is weak: mean yaw-rate error 0.205 rad/s, worse than standing still (0.15) |
 
 ## Validation
 

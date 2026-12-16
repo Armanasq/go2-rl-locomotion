@@ -1,0 +1,113 @@
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+Failed to import mujoco_warp: No module named 'warp.context'
+reset obs {'state': 2.9802322387695312e-08, 'privileged_state': 0.5891599655151367}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(0.0, 0.0, 0.0) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.10951385233097616, 'ewz': 0.10638377070426941}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.11727013989416289, 'ewz': 0.12774638831615448}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(0.5, 0.0, 0.0) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.11625522591434542, 'ewz': 0.12387590110301971}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.12546593021362085, 'ewz': 0.12855136394500732}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(1.0, 0.0, 0.0) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.12678300097210457, 'ewz': 0.2278733253479004}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.13101865812622918, 'ewz': 0.25780871510505676}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(-0.5, 0.0, 0.0) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.1207410329158703, 'ewz': 0.11893603950738907}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.12177759413015682, 'ewz': 0.10989052057266235}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(0.0, 0.3, 0.0) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.1344237247932312, 'ewz': 0.15580041706562042}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.1382643259237649, 'ewz': 0.1640336662530899}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(0.0, -0.3, 0.0) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.21601580599123182, 'ewz': 0.07069025188684464}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.22183492825065762, 'ewz': 0.07456168532371521}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(0.0, 0.0, 0.5) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.08298123015144288, 'ewz': 0.3956161439418793}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.08739778263956163, 'ewz': 0.3997952938079834}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(0.0, 0.0, -0.5) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.094545638432092, 'ewz': 0.4162284731864929}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.09456645935602655, 'ewz': 0.42145153880119324}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(0.5, 0.0, 0.5) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.08756098689055394, 'ewz': 0.3125265836715698}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.08582794008628614, 'ewz': 0.3166511654853821}}
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+(0.3, 0.2, 0.0) {'mjx': {'fell': False, 't_fall': None, 'exy': 0.11210822510101172, 'ewz': 0.12374940514564514}, 'cpu': {'fell': False, 't_fall': None, 'exy': 0.1300958286327496, 'ewz': 0.12733741104602814}}
+{
+ "mjx": {
+  "falls": 0,
+  "exy_mean": 0.120092872349286,
+  "ewz_mean": 0.20516803115606308
+ },
+ "cpu": {
+  "falls": 0,
+  "exy_mean": 0.12535195872532162,
+  "ewz_mean": 0.2127827748656273
+ },
+ "trace_pos_mm_0.5s": 3.3929845495284106,
+ "reset_obs_maxdiff": {
+  "state": 2.9802322387695312e-08,
+  "privileged_state": 0.5891599655151367
+ }
+}

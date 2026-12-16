@@ -69,3 +69,5 @@ CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2
 | NH_s2 (D17: NH, seed 2) + export check + 3 traces | 19:25:00 → 20:03:04 | 0.634 | | finished 200 M |
 | Note (D24): from about 19:36Z GPU1 also ran another project's job (attitude-inductive-bias, 2.9 GB); NH_s2's last 27 min and G1 ran on a shared GPU1 | | | | |
 | G1 (D24, shared GPU1), stopped by D25 at 10.6 M steps | 20:03:05 → 20:23:59 | 0.348 | | stopped; rerun queued |
+| G1 (D21: Playground G1 joystick, seed 0, 200 M) | 05:41:48 → 07:19:58 | 1.636 | | finished 200 M |
+| G1 evaluation, MJX and CPU (D21) | 07:19:58 → 07:58:58 | 0.65 | | humanoid/runs/G1/final.pkl |
