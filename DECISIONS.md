@@ -4,6 +4,14 @@ Each entry: decision, options, measured evidence, choice, why, what would revers
 `date -u` (tts), which runs 48 min 21 s behind real UTC (measured 2026-12-15 against an HTTPS `Date` header:
 machine 05:10:56Z, header 05:59:17 GMT). Real UTC = machine + 0:48:21.
 
+## D28. G1nv starts on a near-idle shared GPU1, by Arman (machine 16:47Z, 16 Dec)
+
+- Evidence: at 16:46Z GPU1 showed 0% use and one process from another project (explore/e47_fewshot_calib.py, 684 MiB).
+  D25's queue waits for GPU1 to have no process at all, so it would have kept waiting.
+- Choice: Arman said to start. `SKIP_WAIT=1 scripts/queue_G1nv.sh` skips the wait; its log line "GPU1 free for 10 min"
+  is therefore wrong for this start. Same 6.0 h cap and evaluation as D26.
+- Reverse if: the training speed projects past the cap (G1 alone took 97.8 min for 200 M steps).
+
 ## D27. G1nv smoke S3 waived for XLA's compile-time alarm, by Arman (machine 15:24Z, 16 Dec)
 
 - Evidence: S1 PASS (policy inputs 103 → 100; G1nv 'state' equals G1's without its first 3 numbers, max difference 0).

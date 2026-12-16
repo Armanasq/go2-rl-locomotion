@@ -6,7 +6,8 @@ export CUDA_VISIBLE_DEVICES=1 XLA_PYTHON_CLIENT_PREALLOCATE=false
 log() { echo "[$(date -u +%H:%M:%SZ)] $*"; }
 ledger() { echo "| $1 | $2 → $(date -u +%H:%M:%S) | $(python3 -c "import datetime as d; a=d.datetime.strptime('$2','%H:%M:%S'); b=d.datetime.strptime('$(date -u +%H:%M:%S)','%H:%M:%S'); print(round(((b-a).seconds)/3600, 3))") | | $3 |" >> GPU_LEDGER.md; }
 # D25: start G1nv once GPU1 runs no other compute process (checked every 60 s; free for 10 checks in a row).
-free=0; while [ $free -lt 10 ]; do
+# D28: SKIP_WAIT=1 starts at once (Arman, GPU1 near idle).
+free=0; [ "${SKIP_WAIT:-0}" = 1 ] && free=10; while [ $free -lt 10 ]; do
   n=$(nvidia-smi --id=1 --query-compute-apps=pid --format=csv,noheader | grep -c .)
   [ "$n" = 0 ] && free=$((free+1)) || free=0; sleep 60; done
 log "GPU1 free for 10 min"
