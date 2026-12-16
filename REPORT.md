@@ -843,8 +843,11 @@ episodes, so this does not affect training.
 | DR run B | P2 FAIL (known miss, D12) |
 | DR ablation, one change at a time | done (step 6), one seed per run |
 | Turning, backward, lateral (extensions) | done (steps 7 to 9). Forward −1.0 to 1.5 m/s and lateral ±0.8 m/s tracked from C on. **Slow turning in place at ±0.2 rad/s is not fixed** (C-D and D-D FAIL). |
-| Terrain | **not done**: no budget (5.08 of 5.3 GPU-h used) |
+| Terrain | **no terrain training**. The blind flat-ground policies were tested on unseen terrain (battery B4, 65 rollouts): survival 0.82 to 1.00 over the nine D17 runs |
+| Seeds and hidden base velocity (addendum 6) | done: all nine runs pass P1 to P4; H1 +0.0059 m/s (ranges do not overlap), H2 −0.0036 m/s (ranges overlap); C-D fails in all nine; the N seeds also miss slow translation commands |
+| G1 humanoid (addendum 7) | G1-P1 to P4 PASS; weak yaw tracking; G1nv not run (D21) |
 | Best policies | C (registered commands: 0.0120 m/s, below module 09 and DAgger) and D (slow turns, pushes up to 50 N s) |
+| GPU budget | 15.68 of 18.5 GPU-h (sum of GPU_LEDGER.md rows, 16 Dec 07:59 machine time) |
 
 **G1 result (PREREG addendum 7; `humanoid/runs/G1/evaluate.json`, `humanoid/runs_G1_eval.log`).** G1 trained for 200 M
 steps in 97.8 min, alone on GPU1 (D25). Ten fixed commands, 10 s each, scored over 2 to 10 s:
