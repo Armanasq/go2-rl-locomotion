@@ -46,17 +46,22 @@ the first 0.5 s on three commands.</figcaption>
 <tr><td>D</td><td class="r">0</td><td class="r">0.0118</td><td class="r">0</td><td class="r">0.00078</td><td class="r">2.6e-5</td><td><span class="pass">PASS</span></td></tr>
 <tr class="sep"><td>Cd (C, seed 0 again)</td><td class="r">0</td><td class="r">0.0117</td><td class="r">0</td><td class="r">0.00048</td><td class="r">9.3e-6</td><td><span class="pass">PASS</span></td></tr>
 <tr><td>C_s1 (C, seed 1)</td><td class="r">0</td><td class="r">0.0129</td><td class="r">0</td><td class="r">0.0013</td><td class="r">2.7e-5</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>C_s2 (C, seed 2)</td><td class="r">0</td><td class="r">0.0119</td><td class="r">0</td><td class="r">0.00065</td><td class="r">1.4e-5</td><td><span class="pass">PASS</span></td></tr>
 <tr><td>N_s0 (C without base velocity)</td><td class="r">0</td><td class="r">0.0174</td><td class="r">0</td><td class="r">0.029</td><td class="r">8.6e-4</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>N_s1</td><td class="r">0</td><td class="r">0.0138</td><td class="r">0</td><td class="r">0.0017</td><td class="r">1.4e-5</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>N_s2</td><td class="r">0</td><td class="r">0.0235</td><td class="r">0</td><td class="r">0.0010</td><td class="r">2.8e-5</td><td><span class="pass">PASS</span></td></tr>
 <tr><td>NH_s0 (N with 15 frames of history)</td><td class="r">0</td><td class="r">0.0165</td><td class="r">0</td><td class="r">0.0030</td><td class="r">8.5e-6</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>NH_s1</td><td class="r">0</td><td class="r">0.0143</td><td class="r">0</td><td class="r">0.0015</td><td class="r">4.8e-6</td><td><span class="pass">PASS</span></td></tr>
+<tr><td>NH_s2</td><td class="r">0</td><td class="r">0.0130</td><td class="r">0</td><td class="r">0.0016</td><td class="r">4.6e-6</td><td><span class="pass">PASS</span></td></tr>
 </tbody></table></figure>
 
 <p>None of these runs is the registered run. Runs A and A2 used the registered reward and never walked; A3 changed two
 reward weights after that (DECISIONS D9), and C and D descend from A3. Their thresholds did not move. B misses P2 by
 0.011 m/s. Its miss comes from commands near its deadband (D12) and is kept as a known miss in <code>test_m16b.py</code>.
-D's P2 is 0.0002 m/s below C's. The three runs of C's configuration span 0.0117 to 0.0129 m/s, six times that
-difference, so the data do not show D tracking the fixed commands better than C. The last four rows are later runs of C's configuration: Cd
-repeats C with a checkpoint every epoch (DECISIONS D16), and of the D17 runs, C_s1 changes the seed, N_s0 removes the base
-linear velocity from the policy observation, and NH_s0 adds the last 15 frames to N's observation
+D's P2 is 0.0002 m/s below C's. The four runs of C's configuration span 0.0117 to 0.0129 m/s, six times that
+difference, so the data do not show D tracking the fixed commands better than C. The last nine rows are later runs of C's configuration: Cd
+repeats C with a checkpoint every epoch (DECISIONS D16), and of the D17 runs, C_s1 and C_s2 change the seed, N_s0 to N_s2 remove the base
+linear velocity from the policy observation, and NH_s0 to NH_s2 add the last 15 frames to N's observation
 (<a href="experiments.html#extensions">experiments</a>). The rest of this page covers A3, B, C and D.</p>
 <p>The ten fixed commands contain nothing slower than 0.25 m/s, so P1 to P4 cannot see the deadbands that the command
 sweeps below find. Passing them says the policies track these ten commands, not every command in the training range.</p>
@@ -349,11 +354,11 @@ D on the first 20 s of the fixed-command profile, as in the run C clip in sectio
 
 <h2 id="limits"><span class="n">9</span>What these results do not show</h2>
 <ul>
-<li>A3, B and D were trained once, with seed 0. C's configuration has three runs (C, Cd and C_s1), whose P2 values span
+<li>A3, B and D were trained once, with seed 0. C's configuration has four runs (C, Cd, C_s1 and C_s2), whose P2 values span
 0.0012 m/s; differences between runs smaller than that are not claimed. The robustness tests on this page use C's first run</li>
 <li>Every number is sim-to-sim: MJX/Warp training and CPU MuJoCo evaluation on the same Menagerie model. No policy has run on
 a Go2, and the trace checks above say nothing about a gap between this model and the robot</li>
-<li>The registered criteria were passed by A3, C and D, and by the later runs Cd, C_s1, N_s0 and NH_s0. None of these is the
+<li>The registered criteria were passed by A3, C and D, and by the later runs Cd and all eight D17 runs (C_s1, C_s2, N_s0 to N_s2, NH_s0 to NH_s2). None of these is the
 registered run, whose reward did not walk.
 C-D and D-D, the criteria for slow turning in place, fail</li>
 <li>The policies are blind. B4 shows where a flat-ground gait stops, not a terrain capability</li>
