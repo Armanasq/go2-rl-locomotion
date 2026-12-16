@@ -1,0 +1,17 @@
+{
+ "S1": {
+  "inputs_G1": 103,
+  "inputs_G1nv": 100,
+  "state_len_G1": 103,
+  "state_len_G1nv": 100,
+  "state_maxdiff": 0.0,
+  "pass_": true
+ },
+ "S2": {
+  "E1_policy_obs": 0.0,
+  "E2": true,
+  "E3": true,
+  "pass_": true
+ },
+ "pass_": true
+}

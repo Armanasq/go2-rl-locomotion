@@ -823,8 +823,9 @@ ffi_call`, 9 per run). XLA skipped an optimisation around the Warp FFI calls. Th
 traces pass on every run, so these lines are a performance note, not a numerical one.
 
 **A finding in the G1 logs.** The G1 smoke and training logs contain `RuntimeWarning: overflow encountered in cast`
-(jax `abstract_arrays.py:135`; 6 lines in the smoke log, 3 at the start of training). I first missed it, because my
-warning scans did not cover the G1 logs. `humanoid/diag/diag_cast_overflow.py` traces the jitted G1 `reset` and `step` on
+(jax `abstract_arrays.py:135`; 6 lines in the smoke log, 3 at the start of training). The G1 environment smoke had already
+tested this cast (`humanoid/smoke_g1_env.json`, H3 and H4 PASS); no Markdown file recorded it, which I took for
+"not investigated" on 15 Dec. `humanoid/diag/diag_cast_overflow.py` traces the jitted G1 `reset` and `step` on
 CPU with the warning raised as an error. The source is MuJoCo MJX's box-box collision
 (`mujoco/mjx/_src/collision_convex.py:717`, `jp.where(jp.isinf(dist), jp.finfo(float).max, dist)`): the float64 maximum
 (1.8e308) is cast to float32 and becomes `inf`, so that line replaces `inf` by `inf` and has no effect. The G1's feet are

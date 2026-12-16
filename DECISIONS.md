@@ -4,6 +4,22 @@ Each entry: decision, options, measured evidence, choice, why, what would revers
 `date -u` (tts), which runs 48 min 21 s behind real UTC (measured 2026-12-15 against an HTTPS `Date` header:
 machine 05:10:56Z, header 05:59:17 GMT). Real UTC = machine + 0:48:21.
 
+## D26. G1nv after all, with its own budget line (machine 14:36Z, 16 Dec)
+
+- Evidence: alone on GPU1, G1 trained 200 M steps in 97.8 min and was evaluated in 39 min (1.64 + 0.65 GPU-h, ledger).
+  D21 dropped G1nv on the shared-GPU smoke rate (5.9 h per run) and named the reversal: Arman asks for G1nv.
+- Choice: Arman asked for G1nv. Budget line: 3.0 GPU-h, so 18.5 → 21.5 GPU-h in total. The same 6.0 h cap, configuration
+  (Playground's G1 joystick, seed 0, 200 M steps), start rule (GPU1 free of other compute processes for 10 checks, D25)
+  and addendum 7 evaluation. H4 (G1nv minus G1: MJX mean speed error and CPU falls) is then reported, one seed each,
+  no significance claimed.
+- Smoke first (G1nv has never run). Criteria, written before the smoke:
+  - S1, shape accounting: the first policy layer of the G1nv smoke checkpoint has 3 fewer inputs than G1's final.pkl,
+    and the G1nv 'state' observation equals G1's 'state' without its first 3 numbers, exactly, at the same reset key
+  - S2: addendum 7's evaluation smoke on the G1nv smoke checkpoint: E1 on the policy observation ≤ 1e-5, E2 and E3 PASS
+    (D23's waiver covers only the critic-only observation)
+  - S3: no warning in the smoke logs other than the known MJX cast overflow
+- Reverse if: the smoke fails; then G1nv does not start until the cause is found by a test.
+
 ## D25. G1 stopped on the shared GPU1; rerun when GPU1 is free (machine 20:24Z)
 
 - Evidence: G1 on the shared GPU1 (D24) reached 10 649 600 steps in 19.3 min (first evaluation at 6.2 min). Its own ETA

@@ -29,7 +29,7 @@ def velocimeter_check(env, infer, key, n=50):
     return float(max(err)), float(np.linalg.norm(v))
 
 
-def main(pkl):
+def main(pkl, out_json=None):
     out = {}
     env, infer, ck = E.load(pkl); key = jax.random.PRNGKey(0)
     e2, speed = velocimeter_check(env, infer, key)
@@ -44,9 +44,9 @@ def main(pkl):
     # DECISIONS D23: E1 waived for the critic-only privileged_state (cause found by test); the policy observation still <= 1e-5
     out['E1_policy_obs_pass'] = bool(d1['state'] <= 1e-5)
     out['pass_with_D23_waiver'] = bool(out['E1_policy_obs_pass'] and out['E2']['pass_'] and out['E3']['pass_'])
-    (HERE / 'smoke_evaluate_g1.json').write_text(json.dumps(out, indent=1))
+    pathlib.Path(out_json or HERE / 'smoke_evaluate_g1.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1)); print('SMOKE', 'PASS' if out['pass_'] else 'FAIL')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

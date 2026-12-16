@@ -1,0 +1,25 @@
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+Failed to import mujoco_warp: No module named 'warp.context'
+[14:45:28Z] step           0 (  0.0%) wall    7.2 min ETA    nan min | eval reward    -6.99 len   48.7 | sps       nan
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+E1216 14:56:44.397533 1774256 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_generate_eval_unroll for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1216 14:57:15.698742 1774086 slow_operation_alarm.cc:140] The operation took 2m31.30132615s
+
+********************************
+[Compiling module jit_generate_eval_unroll for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+[14:57:49Z] step   5,079,040 (101.6%) wall   19.6 min ETA   -0.3 min | eval reward    -3.13 len   42.8 | sps     13042
+done in 19.7 min

@@ -1,0 +1,63 @@
+{
+ "pkl": "humanoid/runs/G1nv_smoke/final.pkl",
+ "no_linvel": true,
+ "cmds": {
+  "(0.0, 0.0, 0.0)": {
+   "mjx": {
+    "fell": true,
+    "t_fall": 0.68,
+    "exy": null,
+    "ewz": null
+   },
+   "cpu": {
+    "fell": true,
+    "t_fall": 0.74,
+    "exy": null,
+    "ewz": null
+   }
+  },
+  "(0.5, 0.0, 0.0)": {
+   "mjx": {
+    "fell": true,
+    "t_fall": 0.68,
+    "exy": null,
+    "ewz": null
+   },
+   "cpu": {
+    "fell": true,
+    "t_fall": 0.72,
+    "exy": null,
+    "ewz": null
+   }
+  },
+  "(1.0, 0.0, 0.0)": {
+   "mjx": {
+    "fell": true,
+    "t_fall": 0.68,
+    "exy": null,
+    "ewz": null
+   },
+   "cpu": {
+    "fell": true,
+    "t_fall": 0.72,
+    "exy": null,
+    "ewz": null
+   }
+  }
+ },
+ "reset_obs_maxdiff": {
+  "state": 0.0,
+  "privileged_state": 0.5891599655151367
+ },
+ "trace_pos_mm_0.5s": 7.016644465194233,
+ "mjx": {
+  "falls": 3,
+  "exy_mean": null,
+  "ewz_mean": null
+ },
+ "cpu": {
+  "falls": 3,
+  "exy_mean": null,
+  "ewz_mean": null
+ }
+}
