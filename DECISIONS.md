@@ -4,6 +4,16 @@ Each entry: decision, options, measured evidence, choice, why, what would revers
 `date -u` (tts), which runs 48 min 21 s behind real UTC (measured 2026-12-15 against an HTTPS `Date` header:
 machine 05:10:56Z, header 05:59:17 GMT). Real UTC = machine + 0:48:21.
 
+## D27. G1nv smoke S3 waived for XLA's compile-time alarm, by Arman (machine 15:24Z, 16 Dec)
+
+- Evidence: S1 PASS (policy inputs 103 → 100; G1nv 'state' equals G1's without its first 3 numbers, max difference 0).
+  S2 PASS (E1 policy observation 0.0, E2 3.5e-4 m/s, E3 complete). S3 FAIL as written: the training smoke log has 2 lines
+  from XLA's slow_operation_alarm (compiling jit_generate_eval_unroll took 2 min 31 s), besides the known MJX overflow.
+  The same 2 lines are in G1 smoke 2 (shared GPU1) and absent from the full G1 run (GPU1 alone), which passed G1-P1 to P4.
+- Choice: Arman waived S3 for this alarm only. Any other new warning still counts against the G1nv run.
+- Risk recorded now: the smoke checkpoint's MJX-against-CPU pelvis trace is 7.0 mm at 0.5 s (G1's smoke: 1.7 mm). E3
+  only requires a finite number, but G1-P4 requires ≤ 5 mm on the final policy.
+
 ## D26. G1nv after all, with its own budget line (machine 14:36Z, 16 Dec)
 
 - Evidence: alone on GPU1, G1 trained 200 M steps in 97.8 min and was evaluated in 39 min (1.64 + 0.65 GPU-h, ledger).
