@@ -1,0 +1,52 @@
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+E1216 16:51:40.284520 1808617 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call_wrapped for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1216 16:51:44.505049 1808465 slow_operation_alarm.cc:140] The operation took 2m4.220911789s
+
+********************************
+[Compiling module jit_call_wrapped for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+Failed to import mujoco_warp: No module named 'warp.context'
+[16:59:05Z] step           0 (  0.0%) wall   11.9 min ETA    nan min | eval reward    -6.99 len   49.1 | sps       nan
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+/home/arisa/go2-rl-locomotion/.venv-hum/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:135: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+[17:12:42Z] step  10,649,600 (  5.3%) wall   25.5 min ETA  453.2 min | eval reward    -2.76 len   52.9 | sps     17845
+E1216 17:16:06.465779 1808617 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call_wrapped for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1216 17:16:33.818880 1808465 slow_operation_alarm.cc:140] The operation took 2m27.353197155s
+
+********************************
+[Compiling module jit_call_wrapped for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+[17:21:41Z] step  21,299,200 ( 10.6%) wall   34.5 min ETA  289.2 min | eval reward    -2.43 len   61.6 | sps     20364
+[17:26:32Z] step  31,948,800 ( 16.0%) wall   39.3 min ETA  206.8 min | eval reward    -2.18 len   66.3 | sps     38429
+[17:31:46Z] step  42,598,400 ( 21.3%) wall   44.6 min ETA  164.6 min | eval reward    -1.75 len   94.8 | sps     35433
+[17:36:56Z] step  53,248,000 ( 26.6%) wall   49.7 min ETA  137.0 min | eval reward    -1.73 len  171.5 | sps     36136
+[17:41:49Z] step  63,897,600 ( 31.9%) wall   54.6 min ETA  116.3 min | eval reward     0.13 len  298.9 | sps     37861
+[17:46:15Z] step  74,547,200 ( 37.3%) wall   59.0 min ETA   99.4 min | eval reward     0.80 len  379.1 | sps     42000
+[17:50:39Z] step  85,196,800 ( 42.6%) wall   63.4 min ETA   85.5 min | eval reward     1.33 len  395.8 | sps     42239
+[17:55:09Z] step  95,846,400 ( 47.9%) wall   67.9 min ETA   73.8 min | eval reward     2.73 len  468.4 | sps     41740
+[17:59:52Z] step 106,496,000 ( 53.2%) wall   72.7 min ETA   63.8 min | eval reward     2.50 len  456.6 | sps     39649
+[18:04:43Z] step 117,145,600 ( 58.6%) wall   77.5 min ETA   54.8 min | eval reward     4.16 len  519.4 | sps     38582
+[18:09:33Z] step 127,795,200 ( 63.9%) wall   82.3 min ETA   46.5 min | eval reward     4.77 len  549.2 | sps     38600
+[18:14:11Z] step 138,444,800 ( 69.2%) wall   87.0 min ETA   38.7 min | eval reward     5.04 len  564.0 | sps     40521
+[18:18:54Z] step 149,094,400 ( 74.5%) wall   91.7 min ETA   31.3 min | eval reward     5.09 len  543.2 | sps     39419
+[18:23:12Z] step 159,744,000 ( 79.9%) wall   96.0 min ETA   24.2 min | eval reward     4.47 len  564.9 | sps     43398
+[18:27:28Z] step 170,393,600 ( 85.2%) wall  100.3 min ETA   17.4 min | eval reward     5.58 len  576.3 | sps     43617
+[18:31:53Z] step 181,043,200 ( 90.5%) wall  104.7 min ETA   11.0 min | eval reward     6.61 len  632.0 | sps     42656
+[18:36:15Z] step 191,692,800 ( 95.8%) wall  109.0 min ETA    4.7 min | eval reward     7.25 len  617.1 | sps     42783
+[18:40:35Z] step 202,342,400 (101.2%) wall  113.4 min ETA   -1.3 min | eval reward     5.95 len  574.2 | sps     43201
+done in 113.4 min

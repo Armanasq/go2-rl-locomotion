@@ -229,7 +229,7 @@ Extensions after the main study (DECISIONS D16 to D25; status on 16 Dec):
 | C_s1, C_s2 | seeds 1 and 2 of C | done; P1 to P4 PASS, 0.0129 and 0.0119 m/s |
 | N_s0 to N_s2 | C without the base linear velocity in the policy observation | N_s0, N_s1, N_s2 done: P1 to P4 PASS, 0.0174, 0.0138 and 0.0235 m/s |
 | NH_s0 to NH_s2 | as N, with the last 15 observations stacked | NH_s0, NH_s1, NH_s2 done: P1 to P4 PASS, 0.0165, 0.0143 and 0.0130 m/s |
-| G1 | Playground's Unitree G1 joystick task, with this study's CPU evaluation | done; G1-P1 to P4 PASS, weak turning (below) |
+| G1, G1nv | Playground's Unitree G1 joystick task, with this study's CPU evaluation; G1nv without pelvis velocity | done; G1 passes G1-P1 to P4 with weak turning; G1nv fails P2 and P4 (below) |
 
 ### Seeds and the hidden base velocity (PREREG addendum 6; `analyse_seeds.py`, `seeds.json`)
 
@@ -267,8 +267,24 @@ of 10 s, scored over 2 to 10 s, in MJX and in CPU MuJoCo:
 | G1-P4, pelvis MJX against CPU at 0.5 s | 3.4 mm | ≤ 5 mm |
 
 The G1 passes on a drift floor: on the zero command it still moves at about 0.11 m/s. It turns poorly. The mean yaw-rate
-error is 0.205 rad/s, worse than standing still (0.15), and on ±0.5 rad/s turns the error is 0.40 to 0.42 rad/s. G1nv,
-the variant without pelvis velocity, was not run (D21), so the humanoid gives no answer to H4.
+error is 0.205 rad/s, worse than standing still (0.15), and on ±0.5 rad/s turns the error is 0.40 to 0.42 rad/s.
+
+G1nv, the same task without pelvis linear velocity in the policy observation (D26 to D28; `humanoid/runs/G1nv/evaluate.json`),
+seed 0, 200 M steps on a shared GPU1:
+
+| Check | G1 | G1nv | Acceptance |
+|---|---|---|---|
+| G1-P1, falls in MJX | 0 of 10 | 0 of 10 | 0 |
+| G1-P2, MJX mean speed error | 0.120 m/s | **0.158 m/s, FAIL** | ≤ 0.15 |
+| G1-P3, falls in CPU MuJoCo | 0 of 10 | 0 of 10 (0.157 m/s) | ≤ 1 |
+| G1-P4, pelvis MJX against CPU at 0.5 s | 3.4 mm | **10.7 mm, FAIL** | ≤ 5 mm |
+
+H4 (G1nv minus G1, one seed each, no significance claimed): +0.038 m/s in MJX mean speed error, 0 more CPU falls. G1nv's
+speed error is higher on 9 of the 10 commands, and 0.148 m/s on the zero command. The P4 gap was tested
+(`humanoid/diag/diag_trace_g1nv.py`): replaying the MJX actions open loop in CPU MuJoCo already gives 4.1 mm for G1nv
+against 1.8 mm for G1, and a 1e-6 rad nudge grows to only 1e-4 mm in 0.5 s. So G1nv's motion makes the two simulators
+differ more, and the feedback loop multiplies that by 2 to 3, as it does for G1. Which part of the motion does it is not
+tested.
 
 ## Validation
 

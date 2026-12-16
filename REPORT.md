@@ -846,9 +846,9 @@ episodes, so this does not affect training.
 | Turning, backward, lateral (extensions) | done (steps 7 to 9). Forward −1.0 to 1.5 m/s and lateral ±0.8 m/s tracked from C on. **Slow turning in place at ±0.2 rad/s is not fixed** (C-D and D-D FAIL). |
 | Terrain | **no terrain training**. The blind flat-ground policies were tested on unseen terrain (battery B4, 65 rollouts): survival 0.82 to 1.00 over the nine D17 runs |
 | Seeds and hidden base velocity (addendum 6) | done: all nine runs pass P1 to P4; H1 +0.0059 m/s (ranges do not overlap), H2 −0.0036 m/s (ranges overlap); C-D fails in all nine; the N seeds also miss slow translation commands |
-| G1 humanoid (addendum 7) | G1-P1 to P4 PASS; weak yaw tracking; G1nv not run (D21) |
+| G1 humanoid (addendum 7) | G1: G1-P1 to P4 PASS, weak yaw tracking. G1nv: P1 and P3 PASS, **P2 FAIL (0.158 m/s), P4 FAIL (10.7 mm)**; H4 +0.038 m/s |
 | Best policies | C (registered commands: 0.0120 m/s, below module 09 and DAgger) and D (slow turns, pushes up to 50 N s) |
-| GPU budget | 15.68 of 18.5 GPU-h (sum of GPU_LEDGER.md rows, 16 Dec 07:59 machine time) |
+| GPU budget | 19.25 of 21.5 GPU-h (sum of GPU_LEDGER.md rows, 16 Dec 19:42 machine time); G1nv used 3.57 of its 3.0 GPU-h line (D26) |
 
 **G1 result (PREREG addendum 7; `humanoid/runs/G1/evaluate.json`, `humanoid/runs_G1_eval.log`).** G1 trained for 200 M
 steps in 97.8 min, alone on GPU1 (D25). Ten fixed commands, 10 s each, scored over 2 to 10 s:
@@ -864,9 +864,38 @@ steps in 97.8 min, alone on GPU1 (D25). Ten fixed commands, 10 s each, scored ov
 Weaknesses. The policy turns poorly. Mean yaw-rate error is 0.205 rad/s in MJX and 0.213 in CPU, worse than a robot that
 stands still (0.15). On the pure turn commands ±0.5 rad/s the error is 0.40 and 0.42 rad/s, so the G1 turns at about 0.1 rad/s,
 a fifth of the commanded rate, if it turns in the commanded direction (the log does not record the sign). Speed error is about 0.1 m/s even on the zero command (0.110 MJX), so P2 passes on a drift
-floor, not on precise tracking. The critic-only reset observation differs by 0.589 (waived, D23). G1nv was not run (D21),
-so H4 has no data. One seed only. The evaluation log has 42 `overflow encountered in cast` lines, all from the MJX
+floor, not on precise tracking. The critic-only reset observation differs by 0.589 (waived, D23). One seed only. The evaluation log has 42 `overflow encountered in cast` lines, all from the MJX
 box-box collision path described above.
+
+**G1nv result and H4 (D26 to D28; `humanoid/runs/G1nv/evaluate.json`, `humanoid/runs_G1nv_eval.log`).** G1nv is G1 without
+pelvis linear velocity in the policy observation (100 inputs instead of 103). Smoke: S1 and S2 PASS, S3 FAIL on XLA's
+slow-compile alarm only, waived by Arman (D27). It trained 200 M steps from 16:47 to 18:41 on a GPU1 shared with another
+project (D28). Same evaluation as G1:
+
+| Check | G1 | G1nv | Acceptance |
+|---|---|---|---|
+| G1-P1, falls in MJX | 0 of 10 | 0 of 10 | 0 |
+| G1-P2, MJX mean speed error | 0.120 m/s | **0.158 m/s, FAIL** | ≤ 0.15 m/s |
+| G1-P3, falls in CPU MuJoCo | 0 of 10 (0.125 m/s) | 0 of 10 (0.157 m/s) | ≤ 1 |
+| G1-P4, pelvis MJX against CPU at 0.5 s | 3.39 mm | **10.68 mm, FAIL** | ≤ 5 mm |
+| Mean yaw-rate error, MJX / CPU | 0.205 / 0.213 rad/s | 0.222 / 0.231 rad/s | none |
+| Reset observation, CPU against MJX (policy input) | 3.0e-8 | 0.0 | ≤ 1e-5 |
+
+H4, reported without a threshold and with one seed each: G1nv minus G1 is +0.038 m/s in MJX mean speed error and 0 in CPU
+falls. G1nv is worse on 9 of 10 commands (all but lateral −0.3, 0.228 against 0.216), and drifts 0.148 m/s on the zero
+command. MJX and CPU agree on its speed error (0.158 and 0.157), so the P4 failure does not show up in the scores.
+
+P4 diagnosis (`humanoid/diag/diag_trace_g1nv.py`, `.json`; criteria and reading written before the run). D1, known
+answer: CPU closed loop against itself differs by 0.0 mm (PASS). D2, MJX actions replayed open loop in CPU MuJoCo: 1.82 mm
+for G1, 4.06 mm for G1nv. D3, CPU closed loop with qpos[7] nudged by 1e-6 rad: 5.0e-5 mm for G1, 1.0e-4 mm for G1nv. The
+pre-written reading (open-loop gaps alike, nudge gap much larger for G1nv) did not happen. Instead, the open-loop gap
+itself doubles, and feedback multiplies it by about 1.9 (G1) and 2.7 (G1nv). So G1nv's own action sequence makes MJX and
+CPU MuJoCo part faster; which contact or joint does it is not tested. The rerun gave 10.80 mm and 3.38 mm for P4, not the
+evaluation's 10.68 and 3.39: MJX on the GPU is not bit-reproducible between runs here. Both values fail by a wide margin.
+
+Weaknesses. One seed each, so H4 says nothing about variance. G1nv trained on a shared GPU; the ledger charges its wall
+time (1.90 GPU-h training, 1.02 evaluation), and with the 0.65 GPU-h smoke it overran its 3.0 GPU-h line by 0.57. The
+evaluation log has the same 42 overflow lines as G1's and no other warning.
 
 **Addendum 6 result (seeds and observation variants; `analyse_seeds.py`, `seeds.json`, `runs/*/extend.json`).** All nine
 runs pass P1 to P4, so C is seed-robust as registered. P2 mean ± sd over three seeds: C 0.0123 ± 0.0006, N 0.0182 ±

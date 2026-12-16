@@ -158,6 +158,12 @@ error is 0.120 m/s against 0.346 for standing still, and the pelvis paths of the
 told to stand, and its yaw-rate error on a commanded 0.5 rad/s turn is 0.40, so it turns at about a fifth of the command if it turns the right way. A pass on a threshold states what was tested,
 and here the yaw rate was reported without one.
 
+Removing the pelvis velocity from the observation (G1nv, one seed) costs the humanoid more than it cost the Go2. The speed
+error rises to 0.158 m/s, past the 0.15 threshold, and the two simulators' pelvis paths part by 10.7 mm in 0.5 s against
+a 5 mm limit. A test separated the causes: replaying the same actions without feedback already gives 4.1 mm (1.8 for G1),
+while a 1e-6 rad nudge grows to only 1e-4 mm. The policy's own motion makes MJX and CPU MuJoCo disagree more; the
+feedback loop only multiplies the gap, as it does for G1. Two failed checks, reported as failed.
+
 ## Pitfalls and checks
 
 - **Read the batch semantics of every buffer.** Warp's `naconmax` is a budget for the whole batch, not per environment. Sized

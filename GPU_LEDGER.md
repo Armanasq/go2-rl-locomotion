@@ -72,3 +72,5 @@ CPU-only work (evaluation, analysis, rendering on GPU1 EGL contexts of about 0.2
 | G1 (D21: Playground G1 joystick, seed 0, 200 M) | 05:41:48 → 07:19:58 | 1.636 | | finished 200 M |
 | G1 evaluation, MJX and CPU (D21) | 07:19:58 → 07:58:58 | 0.65 | | humanoid/runs/G1/final.pkl |
 | G1nv smoke (D26: training 5 M, S1, S2; shared GPU1) | 14:38:09 → 15:17:05 | 0.649 | | smoke |
+| G1nv (D26: Playground G1 joystick, seed 0, 200 M) | 16:47:06 → 18:41:02 | 1.899 | | finished 200 M |
+| G1nv evaluation, MJX and CPU (D26) | 18:41:02 → 19:42:02 | 1.017 | | humanoid/runs/G1nv/final.pkl |

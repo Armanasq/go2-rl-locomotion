@@ -590,7 +590,7 @@ sessions before 15:05 as an estimated row of at most 0.42 GPU-hours, taken from 
 
 <h2 id="humanoid"><span class="n">9</span>Humanoid code, no results yet</h2>
 
-<p>A humanoid study on MuJoCo Playground's Unitree G1 joystick task is set up (DECISIONS D20), with no trained policy yet. Its
+<p>A humanoid study on MuJoCo Playground's Unitree G1 joystick task (DECISIONS D20 to D28) trained two policies, G1 and G1nv; their results are on the <a href="experiments.html#extensions">experiments page</a>. Its
 code is in <code>humanoid/</code>: <code>smoke_g1_env.py</code> checks the environment before training,
 <code>train_g1.py</code> trains with PPO, and <code>evaluate_g1.py</code> evaluates a policy in MJX and in CPU MuJoCo.
 The environment, reward, domain randomisation and PPO settings are Playground's, unchanged. The study's own option is
